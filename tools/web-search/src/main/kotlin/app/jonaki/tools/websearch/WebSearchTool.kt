@@ -26,8 +26,12 @@ import kotlinx.serialization.json.putJsonObject
 /**
  * Searches the web through the user's search services in order, moving to
  * the next one when a service fails or runs out of quota (D-011).
+ * [resultFilter], when set, leaves out off-topic results (D-022).
  */
-class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
+class WebSearchTool(
+    private val backends: List<SearchBackend>,
+    private val resultFilter: SearchResultFilter? = null,
+) : Tool {
     override val name: String = "web_search"
 
     override val promptLine: String =
@@ -109,7 +113,9 @@ class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
         for (backend in backends) {
             when (val outcome = backend.search(query)) {
                 is SearchOutcome.Success -> {
-                    val text = formatResults(backend.name, query, outcome.results, skippedBackends)
+                    val kept = keptResults(query.text, outcome.results)
+                    val leftOut = outcome.results.size - kept.size
+                    val text = formatResults(backend.name, query, kept, leftOut, skippedBackends)
                     return ToolOutput.success(context.outputLimiter.limit(text, MAX_OUTPUT_CHARACTERS, name))
                 }
                 is SearchOutcome.QuotaExceeded -> skippedBackends += SkippedBackend(backend.name, outcome.message)
@@ -123,15 +129,31 @@ class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
         )
     }
 
+    /** A filter that rejects every result is more likely wrong than the search, so then all are kept. */
+    private suspend fun keptResults(queryText: String, results: List<SearchResult>): List<SearchResult> {
+        val filter = resultFilter ?: return results
+        if (results.isEmpty()) {
+            return results
+        }
+        val kept = filter.keep(queryText, results)
+        if (kept.isEmpty()) {
+            return results
+        }
+        return kept
+    }
+
     private fun formatResults(
         backendName: String,
         query: SearchQuery,
         results: List<SearchResult>,
+        leftOutCount: Int,
         skippedBackends: List<SkippedBackend>,
     ): String {
         val builder = StringBuilder()
         builder.append("${results.size} results from $backendName for \"${query.text}\"")
         if (query.site != null) builder.append(" on ${query.site}")
+        if (leftOutCount == 1) builder.append(" (1 off-topic result left out)")
+        if (leftOutCount > 1) builder.append(" ($leftOutCount off-topic results left out)")
         builder.append(":\n")
         for (skipped in skippedBackends) {
             builder.append("(${skipped.name} skipped: ${skipped.reason})\n")

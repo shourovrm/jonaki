@@ -127,6 +127,28 @@ class WebSearchToolTest {
     }
 
     @Test
+    fun aFilterLeavesOutOffTopicResultsAndSaysHowMany() = runBlocking {
+        val filter = SearchResultFilter { _, results -> results.filter { result -> result.title != "Metro news" } }
+        val tool = WebSearchTool(listOf(FakeBackend("Tavily", twoResults)), filter)
+
+        val output = tool.run(arguments("""{"query":"Dhaka MRT line 1"}"""), context)
+
+        assertTrue(output.text, output.text.startsWith("1 results from Tavily for \"Dhaka MRT line 1\" (1 off-topic result left out):"))
+        assertTrue(output.text.contains("1. MRT Line 1"))
+        assertFalse(output.text.contains("Metro news"))
+    }
+
+    @Test
+    fun aFilterThatRejectsEveryResultKeepsThemAll() = runBlocking {
+        val tool = WebSearchTool(listOf(FakeBackend("Tavily", twoResults)), SearchResultFilter { _, _ -> emptyList() })
+
+        val output = tool.run(arguments("""{"query":"Dhaka MRT line 1"}"""), context)
+
+        assertTrue(output.text, output.text.startsWith("2 results from Tavily"))
+        assertTrue(output.text.contains("Metro news"))
+    }
+
+    @Test
     fun guidelinesKeepPersonalDetailsOutOfQueries() {
         val guidelines = WebSearchTool(emptyList()).guidelines.joinToString(" ")
 
