@@ -52,6 +52,9 @@ import app.jonaki.feature.settings.AddModelsUiState
 import app.jonaki.feature.settings.AddableModelUi
 import app.jonaki.feature.settings.AddableServiceUi
 import app.jonaki.feature.settings.ChatServiceCardUi
+import app.jonaki.feature.settings.JevActions
+import app.jonaki.feature.settings.JevEndpointUi
+import app.jonaki.feature.settings.JevUi
 import app.jonaki.feature.settings.KeySlot
 import app.jonaki.feature.settings.RoutingUi
 import app.jonaki.feature.settings.SearchServiceRow
@@ -71,6 +74,8 @@ import app.jonaki.feature.threads.ThreadRunState
 import app.jonaki.providers.openaicompatible.OpenRouterRouting
 import app.jonaki.settings.ChatModels
 import app.jonaki.settings.ChatService
+import app.jonaki.settings.JevEndpointChoice
+import app.jonaki.settings.JevSettings
 import app.jonaki.settings.SearchService
 import app.jonaki.settings.SecretName
 import app.jonaki.settings.SettingsSnapshot
@@ -78,6 +83,7 @@ import app.jonaki.settings.ThemeChoice
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
@@ -657,6 +663,7 @@ private fun SettingsRoute(
         themeMode = themeModeOf(snapshot.theme),
         showStatusStrip = snapshot.showStatusStrip,
         linkedFolderName = linkedFolder?.name,
+        jev = jevUiOf(snapshot.jev, ::slotFor),
     )
     val actions = SettingsActions(
         onBack = onBack,
@@ -704,8 +711,45 @@ private fun SettingsRoute(
                 current.copy(thinkingLevels = levels)
             }
         },
+        jev = JevActions(
+            onEnabledChange = { on -> settings.update { current -> current.copy(jev = current.jev.copy(enabled = on)) } },
+            onPickSkillsChange = { on -> settings.update { current -> current.copy(jev = current.jev.copy(pickSkills = on)) } },
+            onPickMemoriesChange = { on -> settings.update { current -> current.copy(jev = current.jev.copy(pickMemories = on)) } },
+            onFilterSearchResultsChange = { on ->
+                settings.update { current -> current.copy(jev = current.jev.copy(filterSearchResults = on)) }
+            },
+            onEndpointChange = { endpoint ->
+                val choice = when (endpoint) {
+                    JevEndpointUi.OPENROUTER -> JevEndpointChoice.OPENROUTER
+                    JevEndpointUi.TYPESAFE -> JevEndpointChoice.TYPESAFE
+                }
+                settings.update { current -> current.copy(jev = current.jev.copy(endpoint = choice)) }
+            },
+        ),
     )
     SettingsScreen(state = state, actions = actions)
+}
+
+/** OpenRouter's Jev is paid from the chat key, so that slot is shown; TypeSafe has its own (D-022). */
+private fun jevUiOf(jev: JevSettings, slotFor: (SecretName) -> KeySlot): JevUi {
+    val endpoint = when (jev.endpoint) {
+        JevEndpointChoice.OPENROUTER -> JevEndpointUi.OPENROUTER
+        JevEndpointChoice.TYPESAFE -> JevEndpointUi.TYPESAFE
+    }
+    val secret = when (jev.endpoint) {
+        JevEndpointChoice.OPENROUTER -> SecretName.OPENROUTER
+        JevEndpointChoice.TYPESAFE -> SecretName.TYPESAFE
+    }
+    return JevUi(
+        enabled = jev.enabled,
+        pickSkills = jev.pickSkills,
+        pickMemories = jev.pickMemories,
+        filterSearchResults = jev.filterSearchResults,
+        endpoint = endpoint,
+        key = slotFor(secret),
+        // Jev calls cost about a hundredth of a cent, so four decimals.
+        costSoFar = String.format(Locale.US, "$%.4f", jev.costUsd),
+    )
 }
 
 /** Some folder pickers give a folder whose access cannot be kept; then nothing is linked. */

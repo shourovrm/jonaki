@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import app.jonaki.ToolRegistry
 import app.jonaki.ToolServices
 import app.jonaki.core.agent.AgentLoop
+import app.jonaki.core.agent.PromptSkill
 import app.jonaki.core.agent.AgentSettings
 import app.jonaki.core.agent.ApprovalDecision
 import app.jonaki.core.agent.ImageMessages
@@ -81,6 +82,8 @@ class AgentRunner(
     private val threadCompactor: ThreadCompactor,
     private val skillLibrary: SkillLibrary,
     private val fileDestinations: FileDestinations,
+    /** Jev's hints, extraction gate and search filter (D-022); inactive while Jev is off. */
+    private val jevHelper: JevHelper,
 ) {
     private val runningJobs = mutableMapOf<String, Job>()
 
@@ -267,21 +270,23 @@ class AgentRunner(
             threadDao.rename(threadId, titleFrom(text))
         }
         val messageDao = database.messageDao()
-        messageDao.upsert(
-            MessageEntity(
-                id = UUID.randomUUID().toString(),
-                threadId = threadId,
-                position = messageDao.nextPosition(threadId),
-                role = Role.USER.name,
-                // The time goes into the message, not the system prompt, so the prompt cache holds (D-005).
-                text = promptBuilder.userMessageWithContext(text, ZonedDateTime.now()),
-                toolCallsJson = "[]",
-                toolCallId = null,
-                isComplete = true,
-                createdAtMillis = System.currentTimeMillis(),
-            ),
+        val saved = MessageEntity(
+            id = UUID.randomUUID().toString(),
+            threadId = threadId,
+            position = messageDao.nextPosition(threadId),
+            role = Role.USER.name,
+            // The time goes into the message, not the system prompt, so the prompt cache holds (D-005).
+            text = promptBuilder.userMessageWithContext(text, ZonedDateTime.now()),
+            toolCallsJson = "[]",
+            toolCallId = null,
+            isComplete = true,
+            createdAtMillis = System.currentTimeMillis(),
         )
+        messageDao.upsert(saved)
         threadDao.touch(threadId, System.currentTimeMillis())
+        val jevMode = jevHelper.mode() ?: return
+        // Jev's hints go into the message, never the system prompt (D-022, D-005).
+        jevHelper.annotate(jevMode, threadId, saved, text, enabledSkillsFor(thread))
     }
 
     private suspend fun runWithOneRetry(threadId: String) {
@@ -326,6 +331,7 @@ class AgentRunner(
             saveError(threadId, "No ${service.displayName} API key. Add one in Settings.")
             return null
         }
+        val jevMode = jevHelper.mode()
         // Unknown models count as not taking images (D-049).
         val modelAcceptsImages = catalog.find(modelKey)?.acceptsImages == true
         val threadFolder = ThreadFolders.create(context, threadId)
@@ -337,6 +343,7 @@ class AgentRunner(
                 memoryStore = RoomMemoryStore(database, threadId, System::currentTimeMillis),
                 fileDestinations = fileDestinations,
                 modelAcceptsImages = modelAcceptsImages,
+                searchResultFilter = jevMode?.let { mode -> jevHelper.resultFilter(mode, threadId) },
             ),
         )
         val allowedForThread = thread.toolsAllowedForThread.split(",").filter { it.isNotBlank() }.toSet()
@@ -356,8 +363,9 @@ class AgentRunner(
                 ),
                 systemPrompt = promptBuilder.systemPrompt(
                     activeTools = tools,
-                    memorySection = memorySectionFor(threadId),
-                    skillSection = skillSectionFor(thread),
+                    // With Jev picking them, skills and unpinned facts come in each message's note instead.
+                    memorySection = memorySectionFor(threadId, pinnedOnly = jevMode?.pickMemories == true),
+                    skillSection = if (jevMode?.pickSkills == true) "" else skillSectionFor(thread),
                 ),
             ),
             imageMessages = ImageMessages(
@@ -383,9 +391,10 @@ class AgentRunner(
      * the prompt stays the same for every request of the run (D-005). Facts
      * the memory tool saves during the run reach the next run.
      */
-    private suspend fun memorySectionFor(threadId: String): String {
+    private suspend fun memorySectionFor(threadId: String, pinnedOnly: Boolean): String {
         val memoryDao = database.memoryDao()
-        val facts = memoryDao.listVisibleFrom(threadId).map { memory ->
+        val visible = memoryDao.listVisibleFrom(threadId)
+        val facts = visible.filter { memory -> memory.pinned || !pinnedOnly }.map { memory ->
             PromptFact(
                 id = memory.id,
                 text = memory.text,
@@ -407,9 +416,11 @@ class AgentRunner(
      * the prompt stays the same for every request of the run (D-005). A
      * skill edited or imported during a run reaches the next run.
      */
-    private suspend fun skillSectionFor(thread: ThreadEntity): String {
+    private suspend fun skillSectionFor(thread: ThreadEntity): String = SkillSection.build(enabledSkillsFor(thread))
+
+    private suspend fun enabledSkillsFor(thread: ThreadEntity): List<PromptSkill> {
         val entries = withContext(Dispatchers.IO) { skillLibrary.list() }
-        return SkillSection.build(ThreadSkills.forPrompt(entries, thread.disabledSkills))
+        return ThreadSkills.forPrompt(entries, thread.disabledSkills)
     }
 
     /** Switches one skill on or off for one thread; the next run's prompt follows (D-040). */

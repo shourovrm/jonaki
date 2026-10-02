@@ -34,6 +34,24 @@ data class SettingsSnapshot(
     val reviewExtractedMemories: Boolean = false,
     /** Thinking level per model key; a model without an entry keeps its own default (D-057). */
     val thinkingLevels: Map<String, ThinkingLevel> = emptyMap(),
+    /** Jev as a helper for skills, memory and search (D-022); off by default. */
+    val jev: JevSettings = JevSettings(),
+)
+
+/** Where Jev is called; OpenRouter uses the OpenRouter key, TypeSafe its own (D-022). */
+enum class JevEndpointChoice {
+    OPENROUTER,
+    TYPESAFE,
+}
+
+data class JevSettings(
+    val enabled: Boolean = false,
+    val pickSkills: Boolean = true,
+    val pickMemories: Boolean = true,
+    val filterSearchResults: Boolean = true,
+    val endpoint: JevEndpointChoice = JevEndpointChoice.OPENROUTER,
+    /** Every Jev call's cost added up, in USD. */
+    val costUsd: Double = 0.0,
 )
 
 /** Plain settings in app preferences; keys live in [SecretStore]. */
@@ -78,7 +96,26 @@ class AppSettings(
             showStatusStrip = preferences.getBoolean(SHOW_STATUS_STRIP, true),
             reviewExtractedMemories = preferences.getBoolean(REVIEW_EXTRACTED_MEMORIES, false),
             thinkingLevels = ThinkingLevels.fromText(preferences.getString(THINKING_LEVELS, "").orEmpty()),
+            jev = readJev(),
         )
+    }
+
+    private fun readJev(): JevSettings = JevSettings(
+        enabled = preferences.getBoolean(JEV_ENABLED, false),
+        pickSkills = preferences.getBoolean(JEV_PICK_SKILLS, true),
+        pickMemories = preferences.getBoolean(JEV_PICK_MEMORIES, true),
+        filterSearchResults = preferences.getBoolean(JEV_FILTER_SEARCH, true),
+        endpoint = enumOrDefault(preferences.getString(JEV_ENDPOINT, null), JevEndpointChoice.OPENROUTER),
+        costUsd = preferences.getString(JEV_COST_USD, null)?.toDoubleOrNull() ?: 0.0,
+    )
+
+    /** Adds one Jev call's cost to the total shown in Settings. */
+    @Synchronized
+    fun addJevCost(costUsd: Double) {
+        if (costUsd <= 0.0) {
+            return
+        }
+        update { current -> current.copy(jev = current.jev.copy(costUsd = current.jev.costUsd + costUsd)) }
     }
 
     private fun readChatModels(presetDefaultModel: (ChatService) -> String): ChatModels {
@@ -123,6 +160,13 @@ class AppSettings(
         editor.putBoolean(SHOW_STATUS_STRIP, snapshot.showStatusStrip)
         editor.putBoolean(REVIEW_EXTRACTED_MEMORIES, snapshot.reviewExtractedMemories)
         editor.putString(THINKING_LEVELS, ThinkingLevels.toText(snapshot.thinkingLevels))
+        editor.putBoolean(JEV_ENABLED, snapshot.jev.enabled)
+        editor.putBoolean(JEV_PICK_SKILLS, snapshot.jev.pickSkills)
+        editor.putBoolean(JEV_PICK_MEMORIES, snapshot.jev.pickMemories)
+        editor.putBoolean(JEV_FILTER_SEARCH, snapshot.jev.filterSearchResults)
+        editor.putString(JEV_ENDPOINT, snapshot.jev.endpoint.name)
+        // As text, because preferences store only 32-bit floats.
+        editor.putString(JEV_COST_USD, snapshot.jev.costUsd.toString())
         editor.apply()
     }
 
@@ -146,5 +190,11 @@ class AppSettings(
         const val SHOW_STATUS_STRIP = "show_status_strip"
         const val REVIEW_EXTRACTED_MEMORIES = "review_extracted_memories"
         const val THINKING_LEVELS = "thinking_levels"
+        const val JEV_ENABLED = "jev_enabled"
+        const val JEV_PICK_SKILLS = "jev_pick_skills"
+        const val JEV_PICK_MEMORIES = "jev_pick_memories"
+        const val JEV_FILTER_SEARCH = "jev_filter_search"
+        const val JEV_ENDPOINT = "jev_endpoint"
+        const val JEV_COST_USD = "jev_cost_usd"
     }
 }

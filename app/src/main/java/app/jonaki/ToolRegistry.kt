@@ -14,6 +14,7 @@ import app.jonaki.tools.sharefile.FileDestinations
 import app.jonaki.tools.sharefile.ShareFileTool
 import app.jonaki.tools.viewimage.ViewImageTool
 import app.jonaki.tools.webfetch.WebFetchTool
+import app.jonaki.tools.websearch.SearchResultFilter
 import app.jonaki.tools.websearch.WebSearchTool
 import app.jonaki.tools.writefile.WriteFileTool
 import app.jonaki.tools.youtubesummarize.VideoSummarizer
@@ -33,6 +34,8 @@ data class ToolServices(
     val fileDestinations: FileDestinations? = null,
     /** From the model catalog; view_image is offered only to models that take images (D-050). */
     val modelAcceptsImages: Boolean = false,
+    /** Leaves out off-topic search results (D-022); null keeps every result. */
+    val searchResultFilter: SearchResultFilter? = null,
 )
 
 /** Every tool the app offers. Adding a tool is one module plus one line here (D-007). */
@@ -51,7 +54,7 @@ object ToolRegistry {
             tools += ViewImageTool()
         }
         if (services.webAccessEnabled && services.searchBackends.isNotEmpty()) {
-            tools += WebSearchTool(services.searchBackends)
+            tools += WebSearchTool(services.searchBackends, services.searchResultFilter)
         }
         if (services.webAccessEnabled) {
             tools += WebFetchTool()

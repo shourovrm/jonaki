@@ -23,6 +23,8 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:tool-api"))
     implementation(project(":core:agent"))
+    implementation(project(":core:decider-api"))
+    implementation(project(":deciders:jev"))
     implementation(project(":tools:read-file"))
     implementation(project(":tools:write-file"))
     implementation(project(":tools:edit-file"))

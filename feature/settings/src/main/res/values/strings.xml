@@ -11,6 +11,15 @@
     <string name="settings_move_up">Move %1$s up</string>
     <string name="settings_move_down">Move %1$s down</string>
     <string name="settings_search_off_new">Off in new threads</string>
+    <string name="settings_section_jev">Jev</string>
+    <string name="settings_jev_use">Use Jev</string>
+    <string name="settings_jev_use_detail">Sends each message to Jev</string>
+    <string name="settings_jev_skills">Pick skills</string>
+    <string name="settings_jev_memories">Pick memories</string>
+    <string name="settings_jev_search">Filter search results</string>
+    <string name="settings_jev_openrouter">OpenRouter</string>
+    <string name="settings_jev_typesafe">TypeSafe</string>
+    <string name="settings_jev_cost">Cost so far</string>
     <string name="settings_section_appearance">Theme</string>
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>

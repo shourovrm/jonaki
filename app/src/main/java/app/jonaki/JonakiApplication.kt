@@ -8,7 +8,9 @@ import app.jonaki.files.AttachmentDrafts
 import app.jonaki.files.IncomingShares
 import app.jonaki.files.LinkedFolder
 import app.jonaki.files.VisibleActivity
+import app.jonaki.memory.ExtractionGate
 import app.jonaki.memory.MemoryExtractor
+import app.jonaki.run.JevHelper
 import app.jonaki.run.AgentRunner
 import app.jonaki.run.BackgroundModel
 import app.jonaki.run.ChatProviders
@@ -102,11 +104,13 @@ class JonakiApplication : Application() {
         skillImporter = SkillImporter(skillLibrary, SkillDownloader(httpClient))
         catalog = ModelCatalog(File(cacheDir, "openrouter-models.json"), httpClient)
         backgroundModel = BackgroundModel(database, settings, secrets, httpClient, catalog)
+        val extractionGate = ExtractionGate()
         val memoryExtractor = MemoryExtractor(
             database = database,
             backgroundModel = backgroundModel,
             reviewMode = { settings.snapshot.value.reviewExtractedMemories },
             clock = System::currentTimeMillis,
+            gate = extractionGate,
         )
         val threadCompactor = ThreadCompactor(database, backgroundModel, catalog, clock = System::currentTimeMillis)
         runner = AgentRunner(
@@ -121,6 +125,7 @@ class JonakiApplication : Application() {
             threadCompactor,
             skillLibrary,
             AndroidFileDestinations(this, visibleActivity, linkedFolder),
+            JevHelper(settings, secrets, httpClient, database, extractionGate),
         )
         balances = AccountBalances(secrets, httpClient, UsdRates(httpClient))
         applicationScope.launch {

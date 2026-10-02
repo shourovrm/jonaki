@@ -625,3 +625,30 @@ and its `usage.cost`; TypeSafe `api.typesafe.ai/v1/systemone`, model
 skill name count as unsure; the whole call is given up after 1.5 s (OkHttp
 call timeout) and returns Failed. Unsure facts and results are kept; only a
 confident "no" removes one. Why: D-022, D-JEV-1. Outcome: pending.
+
+## D-JEV-3 · 2026-10-03 · Jev in the app: notes, gate, filter and settings — proposed
+Jev serves a run only when it is on and the chosen endpoint has a key;
+otherwise prompts, extraction and search are as before. Pick skills: the
+system prompt drops its Skills section; the new user message gets a note
+naming the picked skill's SKILL.md, nothing for a confident "none", and the
+full skill list when Jev is unsure or fails. Pick memories: the Memory
+section keeps pinned facts only; candidates are full-text matches on the
+message's 8 longest words (4+ code points), then the most recently used
+facts, unpinned, at most 15; the note lists the kept ones (all candidates
+if the call fails). The same switch asks the durable-fact question: a
+confident "no" marks the message, and extraction skips its call (marking
+the messages read) when every unread user message is marked; the marks live
+in memory, so after a restart extraction runs as before. Filter search
+results: one Jev call per web_search; a confidently off-topic result is
+left out and the tool says "(n off-topic results left out)"; if all would
+go, all stay. The note starts "[Notes from Jonaki for this message, not
+written by the user]", is appended to the saved message after its
+attachments line (so later requests resend the same bytes, D-005), and is
+hidden in the chat and from extraction. The run waits up to 1.5 s for Jev
+before its first request. Settings has a Jev section after Web search: Use
+Jev (off by default), Pick skills, Pick memories, Filter search results (on
+by default), endpoint OpenRouter (the chat key) or TypeSafe (new key), and
+"Cost so far" summed from each call. Limits: Jev's cost is not in thread or
+month totals; switching Jev changes the system prompt once; a note stays in
+the thread's history and is resent with it. Why: D-022, plan M10 steps 2
+and 3. Outcome: pending.

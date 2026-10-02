@@ -24,6 +24,8 @@ data class SettingsUiState(
     val showStatusStrip: Boolean = true,
     /** The folder linked for share_file and imports (D-043); null while none is linked. */
     val linkedFolderName: String? = null,
+    /** Jev's settings (D-022); null hides the section. */
+    val jev: JevUi? = null,
     // The three fields below belong to the single-provider block that the cards
     // replace. They stay only until the app moves to [chatServices]; the screen
     // no longer reads them.
@@ -147,6 +149,8 @@ class SettingsActions(
     val onModelRemove: (modelKey: String) -> Unit = {},
     /** A thinking level picked in a model's menu (D-057). */
     val onModelThinkingChange: (modelKey: String, choice: ThinkingChoice) -> Unit = { _, _ -> },
+    /** Jev's switches and endpoint (D-022); its key uses [onKeySave] and [onKeyClear]. */
+    val jev: JevActions = JevActions(),
     // Kept for the app's current wiring; the screen no longer calls them.
     val onProviderSelect: (providerKey: String) -> Unit = {},
     val onModelChange: (model: String) -> Unit = {},
@@ -210,5 +214,14 @@ object SettingsSample {
         ),
         webSearchOffInNewThreads = false,
         themeMode = ThemeMode.SYSTEM,
+        jev = JevUi(
+            enabled = true,
+            pickSkills = true,
+            pickMemories = true,
+            filterSearchResults = false,
+            endpoint = JevEndpointUi.OPENROUTER,
+            key = KeySlot("OPENROUTER", isSet = true, maskedKey = "sk-o••••"),
+            costSoFar = "$0.0038",
+        ),
     )
 }

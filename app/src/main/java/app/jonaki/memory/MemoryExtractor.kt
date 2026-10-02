@@ -1,6 +1,7 @@
 package app.jonaki.memory
 
 import android.util.Log
+import app.jonaki.core.agent.MessageNotes
 import app.jonaki.core.model.Role
 import app.jonaki.core.storage.JonakiDatabase
 import app.jonaki.core.storage.MemoryEntity
@@ -23,6 +24,8 @@ class MemoryExtractor(
     /** Review mode: extracted facts wait for the user's approval. */
     private val reviewMode: () -> Boolean,
     private val clock: () -> Long,
+    /** Jev's durable-fact verdicts (D-022); empty when Jev is off, so nothing is skipped. */
+    private val gate: ExtractionGate = ExtractionGate(),
 ) {
     /** One extraction at a time, so two triggers cannot read and apply the same messages twice. */
     private val lock = Mutex()
@@ -46,8 +49,16 @@ class MemoryExtractor(
             return
         }
         val lastPosition = rows.maxOf { row -> row.position }
+        val newUserMessageIds = newMessages.filter { row -> row.role == Role.USER.name }.map { row -> row.id }
+        if (gate.allowsSkipping(newUserMessageIds)) {
+            // Jev was sure none of these holds a lasting fact, so the call would find nothing.
+            database.threadDao().setMemoryExtractedUpTo(threadId, lastPosition)
+            gate.forget(newUserMessageIds)
+            return
+        }
         val messages = newMessages.takeLast(MAX_MESSAGES_PER_CALL).map { row ->
-            ExtractionMessage(id = row.id, isUser = row.role == Role.USER.name, text = row.text)
+            // Jev's notes repeat saved facts; extraction must read only what the user wrote.
+            ExtractionMessage(id = row.id, isUser = row.role == Role.USER.name, text = MessageNotes.withoutNote(row.text))
         }
         val memoryDao = database.memoryDao()
         val threadFacts = memoryDao.listThread(threadId)
@@ -72,6 +83,7 @@ class MemoryExtractor(
         }
         apply(threadId, plan)
         database.threadDao().setMemoryExtractedUpTo(threadId, lastPosition)
+        gate.forget(newUserMessageIds)
     }
 
     private suspend fun apply(threadId: String, plan: ExtractionPlan) {

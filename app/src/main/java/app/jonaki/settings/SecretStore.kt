@@ -26,6 +26,9 @@ enum class SecretName {
     /** One Ollama account key serves both Ollama Cloud chat and Ollama web search. */
     OLLAMA,
     EXA,
+
+    /** TypeSafe's own key, for calling Jev directly (D-022). */
+    TYPESAFE,
 }
 
 /**

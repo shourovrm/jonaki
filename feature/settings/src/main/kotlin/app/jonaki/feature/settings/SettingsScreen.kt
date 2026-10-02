@@ -79,6 +79,7 @@ fun SettingsScreen(state: SettingsUiState, actions: SettingsActions, modifier: M
                 KeyField(stringResource(R.string.settings_gemini_key), state.geminiKey, actions)
             }
             SearchSection(state, actions)
+            state.jev?.let { jev -> JevSection(jev, actions) }
             SectionLabel(stringResource(R.string.settings_section_memory))
             Group {
                 NavigationRow(stringResource(R.string.settings_memory_open), onClick = actions.onOpenMemory)
@@ -272,7 +273,7 @@ private fun NavigationRow(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SectionLabel(text: String) {
+internal fun SectionLabel(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,
@@ -283,7 +284,7 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun Group(content: @Composable () -> Unit) {
+internal fun Group(content: @Composable () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.medium,
@@ -294,6 +295,6 @@ private fun Group(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun GroupDivider() {
+internal fun GroupDivider() {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }

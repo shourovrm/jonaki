@@ -1,5 +1,8 @@
 package app.jonaki.ui
 
+import app.jonaki.core.agent.MessageNotes
+import app.jonaki.core.agent.PromptFact
+import app.jonaki.core.agent.SkillNote
 import app.jonaki.core.model.ToolCall
 import app.jonaki.core.storage.HistoryMapper
 import app.jonaki.core.storage.MessageEntity
@@ -27,6 +30,16 @@ class ChatItemsTest {
         val items = ChatItems.build(listOf(row("u1", "USER", "[Friday 2 October 2026, 21:47 Asia/Dhaka]\nhello")), emptyList(), isRunning = false, pendingApproval = null)
 
         assertEquals(ChatItem.UserMessage("u1", "hello"), items.single())
+    }
+
+    @Test
+    fun userTextLosesJevsNotes() {
+        val note = MessageNotes.build(SkillNote.None, listOf(PromptFact(4, "No beef.", isGlobal = true, pinned = false, lastUsedAtMillis = null)))
+        val stored = MessageNotes.appendTo("[Friday 2 October 2026, 21:47 Asia/Dhaka]\nwhat to cook?", note)
+
+        val items = ChatItems.build(listOf(row("u1", "USER", stored)), emptyList(), isRunning = false, pendingApproval = null)
+
+        assertEquals(ChatItem.UserMessage("u1", "what to cook?"), items.single())
     }
 
     @Test

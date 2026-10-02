@@ -1,5 +1,6 @@
 package app.jonaki.ui
 
+import app.jonaki.core.agent.MessageNotes
 import app.jonaki.core.model.Role
 import app.jonaki.core.model.ToolCall
 import app.jonaki.core.storage.HistoryMapper
@@ -89,7 +90,8 @@ object ChatItems {
         val turnId = turn.first().id
         val userRow = turn.first().takeIf { it.role == Role.USER.name }
         if (userRow != null) {
-            items += ChatItem.UserMessage(userRow.id, userRow.text.replaceFirst(timeLine, ""))
+            // Jev's notes are for the model only (D-022).
+            items += ChatItem.UserMessage(userRow.id, MessageNotes.withoutNote(userRow.text).replaceFirst(timeLine, ""))
         }
         val turnSteps = turn
             .filter { row -> row.role == Role.ASSISTANT.name }
