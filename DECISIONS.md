@@ -144,6 +144,11 @@ than 1.5 s are ignored. Why: $0.042 per million input tokens; TypeSafe
 reports 2.3x fewer wrong skill loads. Rejected: Jev for model routing and
 jev-router as main model (user ruling). Risk: English-first; spike S-5
 tests Bangla.
+Outcome (S-5, 2026-10-03): on 40 labelled messages (14 English, 13
+Bangla, 13 mixed) the skill pick and the durable-fact gate were right for
+all 40 in every language; the relevant-fact set matched the label for 78 %
+(97 % of labelled facts kept); median 0.43 s, $0.000096 per call. See
+D-JEV-1.
 
 ## D-023 · 2026-10-02 · Room 2.7.2 with the bundled SQLite driver — accepted
 Use Room 2.7.2 with androidx.sqlite:sqlite-bundled 2.5.2 instead of Room
@@ -591,3 +596,17 @@ OpenRouter `reasoning: {effort}` or `{enabled: false}`; OpenAI
 (includeThoughts) so reasoning shows (D-054). Stored as
 settings.thinking_levels and threads.thinkingLevel (Room version 6). Why:
 user request (2026-10-03), "Settings and chat". Outcome: pending.
+
+## D-JEV-1 · 2026-10-03 · Jev for every message, above the 0.6 threshold — proposed
+Spike S-5 (spikes/jev-s5/results.md, labels in testdata/jev/s5-labels.json):
+one call per message with 16 questions (skill choice, durable-fact noul, a
+relevance noul per saved fact). Skill picks 40 of 40 right, all confident;
+durable-fact gate 40 of 40; relevant-fact set equal to the label 31 of 40
+(English 10/14, Bangla 11/13, mixed 10/13), 97 % of labelled facts kept,
+98 % of others dropped. Two runs; median 0.43 s, p90 0.79 s, 1 of 79 calls
+over 1.5 s; 2,280 input tokens, $0.000096 per call. Decision: Jev serves
+all languages; answers under 0.6 are ignored; a fact Jev is unsure about
+stays in. Why: Bangla and mixed scored as well as English. Rejected: Jev
+for English only (no gain), dropping unsure facts (one message better, more
+risk). Limit: a Bangla fact was missed for English and Latin-script
+messages about the same person ("তিথি" versus "Tithi"). Outcome: pending.

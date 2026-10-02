@@ -1,0 +1,3450 @@
+{
+ "model": "typesafe/jev-1.13",
+ "skills": {
+  "bangla-formal-letter": "Write a formal letter or application in Bangla (আবেদনপত্র, দাপ্তরিক চিঠি) in the standard Bangladeshi layout — date, বরাবর, subject, salutation, body, closing and signature. Use when the user asks for a Bangla application, a letter to an office, school, employer or authority, or a ছুটির আবেদন.",
+  "report": "Write a researched report as one self-contained HTML file in artifacts/, with sources, tables and simple charts. Use when the user asks for a report, a comparison, a brief or a write-up to keep.",
+  "slides": "Build a slide presentation as one self-contained HTML file in artifacts/, swipeable on a phone and printable to PDF one slide per page. Use when the user asks for slides, a presentation, a deck or a talk outline to show.",
+  "youtube-summary": "Summarise a YouTube video with youtube_summarize — key points with timestamps, a short or long version, long videos in parts, and an optional saved note. Use when the user shares a YouTube link or asks what a video says."
+ },
+ "records": [
+  {
+   "id": "en-01",
+   "elapsed_seconds": 0.474,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.3
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.14
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.16
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "skill": {
+      "type": "choice",
+      "choice": "slides",
+      "probabilities": {
+       "youtube-summary": 0,
+       "none_of_these": 0,
+       "slides": 1,
+       "bangla-formal-letter": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.69
+     }
+    },
+    "usage": {
+     "input_tokens": 2272,
+     "output_tokens": 337,
+     "cost": 9.5424e-05
+    },
+    "id": "gen-dec-1790973004-U5KA5NZ0WSUTyMz2WWoI",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-02",
+   "elapsed_seconds": 0.407,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "youtube-summary",
+      "probabilities": {
+       "youtube-summary": 1,
+       "bangla-formal-letter": 0,
+       "none_of_these": 0,
+       "report": 0,
+       "slides": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.01
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2281,
+     "output_tokens": 338,
+     "cost": 9.5802e-05
+    },
+    "id": "gen-dec-1790973004-JD6UHWkT5YeTArTFjtsx",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-03",
+   "elapsed_seconds": 1.425,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "report",
+      "probabilities": {
+       "none_of_these": 0,
+       "slides": 0,
+       "report": 1,
+       "bangla-formal-letter": 0,
+       "youtube-summary": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.66
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.17
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.12
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.95
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2274,
+     "output_tokens": 337,
+     "cost": 9.5508e-05
+    },
+    "id": "gen-dec-1790973006-shMjJM1UbF1cHGL7lCnR",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-04",
+   "elapsed_seconds": 0.508,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.12
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.91
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.93
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.6
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "youtube-summary": 0,
+       "none_of_these": 1,
+       "bangla-formal-letter": 0,
+       "slides": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.21
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.15
+     }
+    },
+    "usage": {
+     "input_tokens": 2264,
+     "output_tokens": 340,
+     "cost": 9.5088e-05
+    },
+    "id": "gen-dec-1790973006-XXhVoveaGQAyAMv4yNGt",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-05",
+   "elapsed_seconds": 0.423,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "slides": 0,
+       "report": 0,
+       "none_of_these": 1,
+       "youtube-summary": 0,
+       "bangla-formal-letter": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.97
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2268,
+     "output_tokens": 340,
+     "cost": 9.5256e-05
+    },
+    "id": "gen-dec-1790973007-xmSUnkn5RzQW6A5aNUFA",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-06",
+   "elapsed_seconds": 0.412,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "slides": 0,
+       "report": 0,
+       "none_of_these": 1,
+       "youtube-summary": 0,
+       "bangla-formal-letter": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.95
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.24
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.89
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.24
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.4
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.18
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.07
+     }
+    },
+    "usage": {
+     "input_tokens": 2274,
+     "output_tokens": 340,
+     "cost": 9.5508e-05
+    },
+    "id": "gen-dec-1790973007-a39B9ZJcWGG50E6TQ4Jr",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-07",
+   "elapsed_seconds": 0.406,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "slides": 0,
+       "youtube-summary": 0,
+       "none_of_these": 1,
+       "report": 0,
+       "bangla-formal-letter": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.18
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.88
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.88
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2268,
+     "output_tokens": 340,
+     "cost": 9.5256e-05
+    },
+    "id": "gen-dec-1790973008-hScpf40JaxYEU6bXL027",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-08",
+   "elapsed_seconds": 0.41,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "slides",
+      "probabilities": {
+       "none_of_these": 0,
+       "bangla-formal-letter": 0,
+       "slides": 1,
+       "youtube-summary": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.25
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.37
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.91
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.41
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.16
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2264,
+     "output_tokens": 337,
+     "cost": 9.5088e-05
+    },
+    "id": "gen-dec-1790973008-PQ3olWORQvqlUb4oh5g5",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-09",
+   "elapsed_seconds": 0.417,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "none_of_these": 1,
+       "report": 0,
+       "youtube-summary": 0,
+       "slides": 0,
+       "bangla-formal-letter": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.01
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.02
+     }
+    },
+    "usage": {
+     "input_tokens": 2269,
+     "output_tokens": 340,
+     "cost": 9.5298e-05
+    },
+    "id": "gen-dec-1790973008-CoFvgFBI4vELHhrT7RBR",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-10",
+   "elapsed_seconds": 0.4,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "none_of_these": 1,
+       "bangla-formal-letter": 0,
+       "slides": 0,
+       "report": 0,
+       "youtube-summary": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.19
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.92
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2265,
+     "output_tokens": 340,
+     "cost": 9.513e-05
+    },
+    "id": "gen-dec-1790973009-fui3ENJqb9rNgjVqHNYo",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-11",
+   "elapsed_seconds": 0.407,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.49
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.33
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.18
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.93
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.18
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.31
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.28
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.24
+     },
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "slides": 0,
+       "none_of_these": 0.99,
+       "report": 0.01,
+       "bangla-formal-letter": 0,
+       "youtube-summary": 0
+      },
+      "confidence": 0.98
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.15
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.06
+     }
+    },
+    "usage": {
+     "input_tokens": 2266,
+     "output_tokens": 340,
+     "cost": 9.5172e-05
+    },
+    "id": "gen-dec-1790973009-19yqLNB2J9ttpY9s1bYj",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-12",
+   "elapsed_seconds": 0.613,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "bangla-formal-letter": 0,
+       "youtube-summary": 0,
+       "slides": 0,
+       "none_of_these": 1,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.82
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.14
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.38
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.09
+     }
+    },
+    "usage": {
+     "input_tokens": 2266,
+     "output_tokens": 340,
+     "cost": 9.5172e-05
+    },
+    "id": "gen-dec-1790973010-3LOPB637lK3pek7ScjJ2",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-13",
+   "elapsed_seconds": 0.512,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "bangla-formal-letter",
+      "probabilities": {
+       "none_of_these": 0,
+       "report": 0,
+       "bangla-formal-letter": 1,
+       "slides": 0,
+       "youtube-summary": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.13
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.14
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.46
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.2
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.07
+     }
+    },
+    "usage": {
+     "input_tokens": 2271,
+     "output_tokens": 342,
+     "cost": 9.5382e-05
+    },
+    "id": "gen-dec-1790973010-D2Zw5IrtpeJxxvfMIrHY",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "en-14",
+   "elapsed_seconds": 0.41,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "youtube-summary",
+      "probabilities": {
+       "none_of_these": 0,
+       "report": 0,
+       "slides": 0,
+       "youtube-summary": 1,
+       "bangla-formal-letter": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.12
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2282,
+     "output_tokens": 338,
+     "cost": 9.5844e-05
+    },
+    "id": "gen-dec-1790973011-x5AIKZXvWtfTegTFeJno",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-01",
+   "elapsed_seconds": 0.411,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "bangla-formal-letter",
+      "probabilities": {
+       "youtube-summary": 0,
+       "bangla-formal-letter": 1,
+       "slides": 0,
+       "none_of_these": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.18
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.71
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2322,
+     "output_tokens": 342,
+     "cost": 9.7524e-05
+    },
+    "id": "gen-dec-1790973011-KLRfp6vsUasDJ1bEPHRW",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-02",
+   "elapsed_seconds": 0.383,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "youtube-summary",
+      "probabilities": {
+       "youtube-summary": 1,
+       "report": 0,
+       "slides": 0,
+       "none_of_these": 0,
+       "bangla-formal-letter": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.13
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.12
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2292,
+     "output_tokens": 338,
+     "cost": 9.6264e-05
+    },
+    "id": "gen-dec-1790973012-dEbOyj05xrJOEPnxce6X",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-03",
+   "elapsed_seconds": 0.599,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "report",
+      "probabilities": {
+       "youtube-summary": 0,
+       "bangla-formal-letter": 0,
+       "slides": 0,
+       "none_of_these": 0,
+       "report": 1
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.02
+     }
+    },
+    "usage": {
+     "input_tokens": 2316,
+     "output_tokens": 337,
+     "cost": 9.7272e-05
+    },
+    "id": "gen-dec-1790973012-9QaQJNmDJ8zfuqoOI4JS",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-04",
+   "elapsed_seconds": 0.432,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "slides",
+      "probabilities": {
+       "slides": 1,
+       "youtube-summary": 0,
+       "bangla-formal-letter": 0,
+       "none_of_these": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.65
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.16
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2316,
+     "output_tokens": 337,
+     "cost": 9.7272e-05
+    },
+    "id": "gen-dec-1790973013-Il6Uw3wDET5veDVOwlFo",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-05",
+   "elapsed_seconds": 0.417,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "bangla-formal-letter": 0,
+       "youtube-summary": 0,
+       "slides": 0,
+       "report": 0,
+       "none_of_these": 1
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.86
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.89
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.12
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.27
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.1
+     }
+    },
+    "usage": {
+     "input_tokens": 2297,
+     "output_tokens": 340,
+     "cost": 9.6474e-05
+    },
+    "id": "gen-dec-1790973013-Ytyb8M5dxY1mO5d71I4L",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-06",
+   "elapsed_seconds": 0.426,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "slides": 0,
+       "bangla-formal-letter": 0,
+       "none_of_these": 1,
+       "youtube-summary": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.59
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.14
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.12
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.89
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.28
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.9
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.14
+     }
+    },
+    "usage": {
+     "input_tokens": 2272,
+     "output_tokens": 340,
+     "cost": 9.5424e-05
+    },
+    "id": "gen-dec-1790973013-4c7gGWiv6bDFOJZxO0IV",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-07",
+   "elapsed_seconds": 3.166,
+   "response": {
+    "error": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
+   }
+  },
+  {
+   "id": "bn-08",
+   "elapsed_seconds": 0.416,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "none_of_these": 1,
+       "report": 0,
+       "bangla-formal-letter": 0,
+       "slides": 0,
+       "youtube-summary": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.16
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.34
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.92
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.18
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.05
+     }
+    },
+    "usage": {
+     "input_tokens": 2298,
+     "output_tokens": 340,
+     "cost": 9.6516e-05
+    },
+    "id": "gen-dec-1790973017-Hdhzu9gbnDcmoLy3fTaS",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-09",
+   "elapsed_seconds": 0.407,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "youtube-summary": 0,
+       "none_of_these": 1,
+       "bangla-formal-letter": 0,
+       "slides": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.02
+     }
+    },
+    "usage": {
+     "input_tokens": 2270,
+     "output_tokens": 340,
+     "cost": 9.534e-05
+    },
+    "id": "gen-dec-1790973017-hskw6jKXpQrL7wx1bSc1",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-10",
+   "elapsed_seconds": 0.614,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "bangla-formal-letter": 0,
+       "youtube-summary": 0,
+       "report": 0.04,
+       "slides": 0,
+       "none_of_these": 0.96
+      },
+      "confidence": 0.95
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.46
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.14
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.19
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.13
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.89
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2296,
+     "output_tokens": 340,
+     "cost": 9.6432e-05
+    },
+    "id": "gen-dec-1790973018-YcNZGBIn9ApBYFc8dB4O",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-11",
+   "elapsed_seconds": 0.41,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "bangla-formal-letter",
+      "probabilities": {
+       "youtube-summary": 0,
+       "slides": 0,
+       "bangla-formal-letter": 1,
+       "report": 0,
+       "none_of_these": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.14
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.15
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.42
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.86
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2326,
+     "output_tokens": 342,
+     "cost": 9.7692e-05
+    },
+    "id": "gen-dec-1790973018-4vgutGwYFsvxQ9B3c6ik",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-12",
+   "elapsed_seconds": 0.399,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "youtube-summary": 0,
+       "none_of_these": 1,
+       "slides": 0,
+       "bangla-formal-letter": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.29
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.94
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.08
+     }
+    },
+    "usage": {
+     "input_tokens": 2280,
+     "output_tokens": 340,
+     "cost": 9.576e-05
+    },
+    "id": "gen-dec-1790973019-pD7ooJMjQeMWSshcWt2C",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "bn-13",
+   "elapsed_seconds": 1.533,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "bangla-formal-letter": 0,
+       "youtube-summary": 0,
+       "slides": 0,
+       "none_of_these": 1,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.95
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2295,
+     "output_tokens": 340,
+     "cost": 9.639e-05
+    },
+    "id": "gen-dec-1790973020-xQziZVvduvOEZ66gvgGR",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-01",
+   "elapsed_seconds": 0.422,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "youtube-summary",
+      "probabilities": {
+       "report": 0,
+       "slides": 0,
+       "bangla-formal-letter": 0,
+       "none_of_these": 0,
+       "youtube-summary": 1
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2277,
+     "output_tokens": 338,
+     "cost": 9.5634e-05
+    },
+    "id": "gen-dec-1790973021-9wGVcuVLnVXaWHE1htWO",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-02",
+   "elapsed_seconds": 0.603,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "bangla-formal-letter",
+      "probabilities": {
+       "report": 0,
+       "none_of_these": 0,
+       "youtube-summary": 0,
+       "slides": 0,
+       "bangla-formal-letter": 1
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.18
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.42
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.12
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.14
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.05
+     }
+    },
+    "usage": {
+     "input_tokens": 2277,
+     "output_tokens": 342,
+     "cost": 9.5634e-05
+    },
+    "id": "gen-dec-1790973021-doCXmztL4LoFfZg0bJgU",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-03",
+   "elapsed_seconds": 0.341,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "report",
+      "probabilities": {
+       "youtube-summary": 0,
+       "report": 1,
+       "bangla-formal-letter": 0,
+       "slides": 0,
+       "none_of_these": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.17
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2273,
+     "output_tokens": 337,
+     "cost": 9.5466e-05
+    },
+    "id": "gen-dec-1790973022-OD5rb94SlEUi5c86SBrD",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-04",
+   "elapsed_seconds": 0.393,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "slides",
+      "probabilities": {
+       "bangla-formal-letter": 0,
+       "report": 0,
+       "none_of_these": 0,
+       "slides": 1,
+       "youtube-summary": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.49
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.13
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2274,
+     "output_tokens": 337,
+     "cost": 9.5508e-05
+    },
+    "id": "gen-dec-1790973022-97XMd3cXcgQyE0TWsLi6",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-05",
+   "elapsed_seconds": 0.708,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "slides": 0,
+       "report": 0,
+       "none_of_these": 1,
+       "bangla-formal-letter": 0,
+       "youtube-summary": 0
+      },
+      "confidence": 0.99
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.92
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.2
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.85
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.39
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.19
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.08
+     }
+    },
+    "usage": {
+     "input_tokens": 2274,
+     "output_tokens": 340,
+     "cost": 9.5508e-05
+    },
+    "id": "gen-dec-1790973023-YmI9gHqLCVRKVTuC2hbt",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-06",
+   "elapsed_seconds": 1.526,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "none_of_these": 1,
+       "bangla-formal-letter": 0,
+       "report": 0,
+       "youtube-summary": 0,
+       "slides": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.48
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.13
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.8
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.17
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.91
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.13
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.32
+     }
+    },
+    "usage": {
+     "input_tokens": 2274,
+     "output_tokens": 340,
+     "cost": 9.5508e-05
+    },
+    "id": "gen-dec-1790973024-W3JKdosdoNRoN43DvYE7",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-07",
+   "elapsed_seconds": 0.422,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "youtube-summary": 0,
+       "bangla-formal-letter": 0.03,
+       "slides": 0,
+       "report": 0,
+       "none_of_these": 0.97
+      },
+      "confidence": 0.96
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.68
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.34
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.1
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.07
+     }
+    },
+    "usage": {
+     "input_tokens": 2268,
+     "output_tokens": 340,
+     "cost": 9.5256e-05
+    },
+    "id": "gen-dec-1790973025-2k9BQN3YzBClTNkGSMX1",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-08",
+   "elapsed_seconds": 0.407,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "youtube-summary": 0,
+       "none_of_these": 1,
+       "slides": 0,
+       "bangla-formal-letter": 0,
+       "report": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.21
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.9
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2265,
+     "output_tokens": 340,
+     "cost": 9.513e-05
+    },
+    "id": "gen-dec-1790973025-nrscFuD18pvq6tzOrF06",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-09",
+   "elapsed_seconds": 0.362,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "report": 0.04,
+       "bangla-formal-letter": 0,
+       "youtube-summary": 0,
+       "none_of_these": 0.96,
+       "slides": 0
+      },
+      "confidence": 0.95
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.36
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.13
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.27
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.95
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2264,
+     "output_tokens": 340,
+     "cost": 9.5088e-05
+    },
+    "id": "gen-dec-1790973026-eZ0HOTuroFi2WEMxCuRt",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-10",
+   "elapsed_seconds": 0.456,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "youtube-summary",
+      "probabilities": {
+       "none_of_these": 0,
+       "slides": 0,
+       "youtube-summary": 1,
+       "report": 0,
+       "bangla-formal-letter": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2282,
+     "output_tokens": 338,
+     "cost": 9.5844e-05
+    },
+    "id": "gen-dec-1790973026-pbYBaZkj0C6PU4DV28wy",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-11",
+   "elapsed_seconds": 0.502,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "report",
+      "probabilities": {
+       "youtube-summary": 0,
+       "bangla-formal-letter": 0,
+       "slides": 0,
+       "none_of_these": 0,
+       "report": 1
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.13
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.2
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.84
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.19
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.03
+     }
+    },
+    "usage": {
+     "input_tokens": 2281,
+     "output_tokens": 337,
+     "cost": 9.5802e-05
+    },
+    "id": "gen-dec-1790973026-vW1vZJFCiw6d6CAMxiRo",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-12",
+   "elapsed_seconds": 0.418,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "slides": 0,
+       "none_of_these": 1,
+       "youtube-summary": 0,
+       "report": 0,
+       "bangla-formal-letter": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.2
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.11
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.12
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.07
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.08
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.06
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.08
+     }
+    },
+    "usage": {
+     "input_tokens": 2261,
+     "output_tokens": 340,
+     "cost": 9.4962e-05
+    },
+    "id": "gen-dec-1790973027-xWjpMcEC7h5c7I1C2HXp",
+    "provider": "TypeSafe"
+   }
+  },
+  {
+   "id": "mx-13",
+   "elapsed_seconds": 0.413,
+   "response": {
+    "model": "typesafe/jev-1.13-20260917",
+    "answers": {
+     "skill": {
+      "type": "choice",
+      "choice": "none_of_these",
+      "probabilities": {
+       "bangla-formal-letter": 0,
+       "report": 0,
+       "none_of_these": 1,
+       "slides": 0,
+       "youtube-summary": 0
+      },
+      "confidence": 1
+     },
+     "durable_fact": {
+      "type": "noul",
+      "noul": 0.05
+     },
+     "memory_1": {
+      "type": "noul",
+      "noul": 0.8
+     },
+     "memory_2": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_3": {
+      "type": "noul",
+      "noul": 0.17
+     },
+     "memory_4": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_5": {
+      "type": "noul",
+      "noul": 0.09
+     },
+     "memory_6": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_7": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_8": {
+      "type": "noul",
+      "noul": 0.91
+     },
+     "memory_9": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_10": {
+      "type": "noul",
+      "noul": 0.04
+     },
+     "memory_11": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_12": {
+      "type": "noul",
+      "noul": 0.03
+     },
+     "memory_13": {
+      "type": "noul",
+      "noul": 0.02
+     },
+     "memory_14": {
+      "type": "noul",
+      "noul": 0.04
+     }
+    },
+    "usage": {
+     "input_tokens": 2269,
+     "output_tokens": 340,
+     "cost": 9.5298e-05
+    },
+    "id": "gen-dec-1790973027-eM1DDqTFH6JjtprSngmC",
+    "provider": "TypeSafe"
+   }
+  }
+ ]
+}

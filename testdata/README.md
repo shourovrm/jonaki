@@ -52,3 +52,11 @@ and 2 hold Helvetica text, page 3 holds only a filled square, so it has no
 text layer. `locked.pdf` is the same file after `qpdf --encrypt secret owner
 256`, so it needs the password "secret". Word, Excel and PowerPoint test
 files are built in the tests themselves (`OfficeFixtures.kt`).
+
+## jev/ (spike S-5, D-022)
+
+`s5-labels.json` holds 40 messages (14 English, 13 Bangla, 13 mixed
+Bangla-English), each labelled with the built-in skill it needs (or none),
+the ids of the saved facts that help answer it, and whether it states a
+durable fact; the 14 facts are in the same file. Spike S-5 and M10's check
+read it. Results: `spikes/jev-s5/results.md`.
