@@ -74,6 +74,9 @@ class JevHelper(
         val skillsToPick = if (mode.pickSkills) skills else null
         val advice = MessageAdvisor(mode.decider).advise(userText, skillsToPick, facts)
         settings.addJevCost(advice.costUsd)
+        if (advice.failure != null) {
+            Log.w(TAG, "Jev gave no answer, so the note falls back to all skills and candidates: ${advice.failure}")
+        }
         if (advice.durableFact == Verdict.NO) {
             extractionGate.markWithoutDurableFact(saved.id)
         }

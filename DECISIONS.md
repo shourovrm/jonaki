@@ -651,4 +651,9 @@ by default), endpoint OpenRouter (the chat key) or TypeSafe (new key), and
 "Cost so far" summed from each call. Limits: Jev's cost is not in thread or
 month totals; switching Jev changes the system prompt once; a note stays in
 the thread's history and is resent with it. Why: D-022, plan M10 steps 2
-and 3. Outcome: pending.
+and 3. Outcome (M10 check, 2026-10-03, spikes/m10-check/results.md): on 20
+labelled messages with deepseek-v4-flash, Jev on used 4.1 % fewer prompt
+tokens in all (171,541 against 178,876), 16 of 20 messages fewer, about
+14 % fewer per request; the model sometimes took more steps with Jev on.
+Jev's skill pick matched the label for all 20. A cold Jev call once took
+over 1.5 s and fell back.

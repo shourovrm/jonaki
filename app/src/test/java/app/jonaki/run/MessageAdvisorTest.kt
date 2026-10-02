@@ -97,6 +97,7 @@ class MessageAdvisorTest {
         assertTrue(advice.note.contains("- [13] The user's laptop is a ThinkPad."))
         assertEquals(Verdict.UNSURE, advice.durableFact)
         assertEquals(0.0, advice.costUsd, 0.0)
+        assertEquals("timed out", advice.failure)
     }
 
     @Test

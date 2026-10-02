@@ -23,6 +23,8 @@ data class MessageAdvice(
     val note: String,
     val durableFact: Verdict,
     val costUsd: Double,
+    /** Why the decider gave no answer, for the log; null when it answered or was not asked. */
+    val failure: String? = null,
 )
 
 /**
@@ -56,6 +58,7 @@ class MessageAdvisor(private val decider: Decider) {
             note = note,
             durableFact = decision?.durableFact ?: Verdict.UNSURE,
             costUsd = (result as? DeciderResult.Answered)?.costUsd ?: 0.0,
+            failure = (result as? DeciderResult.Failed)?.reason,
         )
     }
 
