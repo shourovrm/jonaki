@@ -610,3 +610,18 @@ stays in. Why: Bangla and mixed scored as well as English. Rejected: Jev
 for English only (no gain), dropping unsure facts (one message better, more
 risk). Limit: a Bangla fact was missed for English and Latin-script
 messages about the same person ("তিথি" versus "Tithi"). Outcome: pending.
+
+## D-JEV-2 · 2026-10-03 · Decider interface and the Jev decider — proposed
+`core/decider-api` holds `Decider` with two calls: `decide` (one per user
+message: skill choice over the enabled skills plus "none_of_these",
+durable-fact noul, one relevance noul per candidate fact) and
+`judgeResults` (one noul per web_search result). `deciders/jev` sends them
+as one request each, with the state `{"user_message": …}` and S-5's
+wording. Endpoints: OpenRouter `api/alpha/decisions`, model
+`typesafe/jev-1.13`, with `provider: {data_collection: "deny", zdr: true}`
+and its `usage.cost`; TypeSafe `api.typesafe.ai/v1/systemone`, model
+`jev-1.13.0`, cost from input tokens at $0.042 per million. A choice under
+0.6 confidence, a noul between 0.4 and 0.6, a missing answer or a made-up
+skill name count as unsure; the whole call is given up after 1.5 s (OkHttp
+call timeout) and returns Failed. Unsure facts and results are kept; only a
+confident "no" removes one. Why: D-022, D-JEV-1. Outcome: pending.
