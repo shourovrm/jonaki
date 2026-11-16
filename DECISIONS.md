@@ -3061,7 +3061,8 @@ Rejected: a Room table (D-098 keeps schedule data in a file; no schema
 change for a log); reusing the request log (D-132) or the memory log
 (D-188), which time model calls and background jobs, not runs.
 Outcome: built (2026-11-17); the unit tests, lint and the release build
-pass, and the build is on the phone (A059). With it came a fix: when the
+pass. The build is not on the phone yet: the phone was unplugged when
+it was ready. With it came a fix: when the
 user's own run kept the thread busy for the whole 9 minutes, the limit
 stopped that run although the scheduled prompt was never sent; now it
 posts "Not started: the chat was busy" and stops nothing. The stop
