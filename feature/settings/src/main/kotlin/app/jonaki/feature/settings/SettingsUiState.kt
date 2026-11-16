@@ -55,6 +55,10 @@ data class SettingsUiState(
     val subagentModels: List<SubagentModelRowUi> = emptyList(),
     /** The user's scoped models, offered for each type. */
     val subagentModelOptions: List<ModelOptionUi> = emptyList(),
+    /** The model background jobs use, or null for Automatic (D-195). */
+    val backgroundModelKey: String? = null,
+    /** The user's scoped models, offered for the background model. */
+    val backgroundModelOptions: List<ModelOptionUi> = emptyList(),
     /** Settings > Subagents' limits, in the order the page shows them (D-138). */
     val subagentLimits: List<SubagentLimitUi> = emptyList(),
     /** One block of limits for each subagent type, built-in and custom. */
@@ -285,6 +289,8 @@ class SettingsActions(
     val onVectorModelSetDefault: (modelKey: String) -> Unit = {},
     /** The default quality of generate_image: true is High, false is Standard. */
     val onImageQualityChange: (isHigh: Boolean) -> Unit = {},
+    /** The model background jobs use; null is Automatic (D-195). */
+    val onBackgroundModelChange: (modelKey: String?) -> Unit = {},
     val onAddVideoService: (serviceKey: String) -> Unit = {},
     /** Removes the video service and its models; the key stays, since a chat service may share it. */
     val onVideoServiceRemove: (serviceKey: String) -> Unit = {},

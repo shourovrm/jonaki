@@ -53,6 +53,8 @@ data class SettingsSnapshot(
     val defaultApprovalMode: ApprovalMode = ApprovalMode.ASK,
     /** Model key per subagent type; a type without an entry uses its default (D-065). */
     val subagentModels: Map<String, String> = emptyMap(),
+    /** The model background jobs use (D-195); null is Automatic, the cheapest priced model (D-036). */
+    val backgroundModelKey: String? = null,
     /** Tool groups switched off in Settings > Tools; every other group is on (M8). */
     val disabledToolGroups: Set<ToolGroup> = emptySet(),
     /** True once the first-run setup cards were finished or skipped, or were not needed (D-184). */
@@ -153,6 +155,7 @@ class AppSettings(
             answerStyle = AnswerStyles.fromName(preferences.getString(ANSWER_STYLE, null)) ?: AnswerStyle.NORMAL,
             defaultApprovalMode = ApprovalModes.fromName(preferences.getString(APPROVAL_MODE, null)),
             subagentModels = SubagentModelChoice.fromText(preferences.getString(SUBAGENT_MODELS, "").orEmpty()),
+            backgroundModelKey = preferences.getString(BACKGROUND_MODEL_KEY, null),
             disabledToolGroups = ToolGroups.disabledFromText(preferences.getString(DISABLED_TOOL_GROUPS, "").orEmpty()),
             setupDeckSeen = preferences.getBoolean(SETUP_DECK_SEEN, false),
             setupListHidden = preferences.getBoolean(SETUP_LIST_HIDDEN, false),
@@ -290,6 +293,7 @@ class AppSettings(
         editor.putString(ANSWER_STYLE, snapshot.answerStyle.name)
         editor.putString(APPROVAL_MODE, snapshot.defaultApprovalMode.name)
         editor.putString(SUBAGENT_MODELS, SubagentModelChoice.toText(snapshot.subagentModels))
+        editor.putString(BACKGROUND_MODEL_KEY, snapshot.backgroundModelKey)
         editor.putString(DISABLED_TOOL_GROUPS, ToolGroups.disabledToText(snapshot.disabledToolGroups))
         editor.putBoolean(SETUP_DECK_SEEN, snapshot.setupDeckSeen)
         editor.putBoolean(SETUP_LIST_HIDDEN, snapshot.setupListHidden)
@@ -352,6 +356,7 @@ class AppSettings(
         const val ANSWER_STYLE = "answer_style"
         const val APPROVAL_MODE = "approval_mode"
         const val SUBAGENT_MODELS = "subagent_models"
+        const val BACKGROUND_MODEL_KEY = "background_model_key"
         const val DISABLED_TOOL_GROUPS = "disabled_tool_groups"
         const val SETUP_DECK_SEEN = "setup_deck_seen"
         const val SETUP_LIST_HIDDEN = "setup_list_hidden"

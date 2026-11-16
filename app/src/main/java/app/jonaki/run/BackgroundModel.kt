@@ -17,7 +17,6 @@ import app.jonaki.core.storage.JonakiDatabase
 import app.jonaki.core.storage.MessageEntity
 import app.jonaki.settings.AppSettings
 import app.jonaki.settings.ChatService
-import app.jonaki.core.agent.ModelUnavailable
 import app.jonaki.settings.SecretStore
 import java.util.UUID
 import kotlinx.coroutines.withTimeoutOrNull
@@ -57,6 +56,7 @@ class BackgroundModel(
         hasKey = ::hasKey,
         pricePerMillion = ::pricePerMillion,
         threadModelKey = threadModelKey,
+        chosenModelKey = settings.snapshot.value.backgroundModelKey,
     )
 
     /**
@@ -75,21 +75,8 @@ class BackgroundModel(
             ?: return failedWithRow(threadId, null, "no chat model is set up", purpose)
         val messages = listOf(Message(Role.USER, userText))
         val answer = completeOn(threadId, modelKey, systemPrompt, messages, maxOutputTokens, purpose = purpose)
-        val fallbackModelKey = fallbackFor(answer, modelKey, threadModelKey) ?: return answer
-        return completeOn(threadId, fallbackModelKey, systemPrompt, messages, maxOutputTokens, purpose = purpose)
-    }
-
-    /**
-     * The thread's own model when [answer] says the cheapest model has been
-     * withdrawn by its service; null otherwise. Without this, titles,
-     * summaries and memory extraction all fail for as long as the withdrawn
-     * model stays in the user's list.
-     */
-    private fun fallbackFor(answer: BackgroundAnswer, modelKey: String, threadModelKey: String?): String? {
-        if (answer !is BackgroundAnswer.Failed || threadModelKey == modelKey) {
-            return null
-        }
-        return threadModelKey?.takeIf { ModelUnavailable.isUnavailable(answer.message) }
+        val retryModelKey = fallbackModelKey(answer, modelKey, threadModelKey) ?: return answer
+        return completeOn(threadId, retryModelKey, systemPrompt, messages, maxOutputTokens, purpose = purpose)
     }
 
     /**
@@ -232,24 +219,42 @@ class BackgroundModel(
         const val PURPOSE_OTHER = "background"
 
         /**
-         * The scoped model with a saved key and the lowest input plus output
-         * price per million tokens; the first in scoped order on a tie; the
-         * thread's own model when no scoped model has both a key and a price.
+         * The model the user picked in Settings > Models while it is still in
+         * their list with a saved key (D-195); otherwise the scoped model with a
+         * saved key and the lowest input plus output price per million tokens,
+         * the first in scoped order on a tie; the thread's own model when no
+         * scoped model has both a key and a price.
          */
         fun choose(
             scopedModelKeys: List<String>,
             hasKey: (String) -> Boolean,
             pricePerMillion: (String) -> Double?,
             threadModelKey: String?,
+            chosenModelKey: String? = null,
         ): String? {
             // A batch model the user added earlier stays in their list but never does background work.
-            val priced = scopedModelKeys
-                .filterNot(BatchModels::isBatchKey)
-                .filter(hasKey)
-                .mapNotNull { modelKey -> pricePerMillion(modelKey)?.let { price -> modelKey to price } }
+            val usable = scopedModelKeys.filterNot(BatchModels::isBatchKey).filter(hasKey)
+            // The user chose this model, so its price does not matter (D-195).
+            if (chosenModelKey != null && chosenModelKey in usable) {
+                return chosenModelKey
+            }
+            val priced = usable.mapNotNull { modelKey -> pricePerMillion(modelKey)?.let { price -> modelKey to price } }
             // minByOrNull keeps the first of equal prices, so the user's order breaks ties.
             val cheapest = priced.minByOrNull { (_, price) -> price }
             return cheapest?.first ?: threadModelKey
+        }
+
+        /**
+         * The thread's own model when [answer] failed on [modelKey], a model
+         * other than the thread's; null otherwise. Any failure counts, such as a
+         * rate limit, a withdrawn model or a timeout, so one failing background
+         * model does not cancel the job (D-195).
+         */
+        fun fallbackModelKey(answer: BackgroundAnswer, modelKey: String, threadModelKey: String?): String? {
+            if (answer !is BackgroundAnswer.Failed || threadModelKey == null || threadModelKey == modelKey) {
+                return null
+            }
+            return threadModelKey
         }
     }
 }

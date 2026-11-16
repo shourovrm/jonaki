@@ -118,6 +118,16 @@ fun SettingsPageScreen(page: SettingsPage, state: SettingsUiState, actions: Sett
 private fun ModelsPage(state: SettingsUiState, actions: SettingsActions) {
     SectionLabel(stringResource(R.string.settings_section_chat))
     ChatServicesSection(state, actions)
+    Group {
+        ModelChoiceRow(
+            title = stringResource(R.string.settings_background_model),
+            selectedKey = state.backgroundModelKey,
+            defaultLabel = stringResource(R.string.settings_background_model_automatic),
+            options = state.backgroundModelOptions,
+            onSelect = actions.onBackgroundModelChange,
+            supportingText = stringResource(R.string.settings_background_model_help),
+        )
+    }
     ImageGenerationSection(state.imageGeneration, actions)
     VectorImageGenerationSection(state.imageGeneration, actions)
     VideoGenerationSection(state.videoGeneration, actions)

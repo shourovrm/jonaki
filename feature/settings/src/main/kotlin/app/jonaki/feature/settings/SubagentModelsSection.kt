@@ -46,7 +46,8 @@ data class ModelOptionUi(
 
 /**
  * A title over the chosen model's name; a tap lists [defaultLabel] first,
- * then the user's models. [onSelect] gets null for the default.
+ * then the user's models. [onSelect] gets null for the default. A
+ * [supportingText], when given, sits under the title.
  */
 @Composable
 internal fun ModelChoiceRow(
@@ -55,6 +56,7 @@ internal fun ModelChoiceRow(
     defaultLabel: String,
     options: List<ModelOptionUi>,
     onSelect: (modelKey: String?) -> Unit,
+    supportingText: String? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val selectedName = options.firstOrNull { option -> option.key == selectedKey }?.name ?: defaultLabel
@@ -69,6 +71,13 @@ internal fun ModelChoiceRow(
         ) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
+                if (supportingText != null) {
+                    Text(
+                        supportingText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
                     selectedName,
                     style = MaterialTheme.typography.bodyMedium,

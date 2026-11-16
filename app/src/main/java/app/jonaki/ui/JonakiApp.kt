@@ -55,6 +55,7 @@ import app.jonaki.feature.settings.SubagentModelRowUi
 import app.jonaki.settings.SubagentModelChoice
 import app.jonaki.core.ui.ApprovalModeChoice
 import app.jonaki.core.model.Role
+import app.jonaki.core.modelcatalog.BatchModels
 import app.jonaki.core.modelcatalog.ModelCatalog
 import app.jonaki.core.modelcatalog.ModelKey
 import app.jonaki.core.modelcatalog.OpenRouterEndpointCache
@@ -1587,6 +1588,9 @@ private fun SettingsRoute(
             )
         },
         subagentModelOptions = subagentModelOptionsOf(snapshot, application),
+        // A batch model is never used for background work (D-195), so the picker does not offer it.
+        backgroundModelKey = snapshot.backgroundModelKey?.takeIf { key -> key in snapshot.chatModels.allModelKeys },
+        backgroundModelOptions = subagentModelOptionsOf(snapshot, application).filterNot { option -> BatchModels.isBatchKey(option.key) },
         subagentLimits = SubagentLimitRows.of(snapshot.subagentLimits),
         subagentBudgets = SubagentLimitRows.budgetsOf(
             snapshot.subagentLimits,
@@ -1714,6 +1718,7 @@ private fun SettingsRoute(
         onImageQualityChange = { isHigh ->
             settings.update { current -> current.copy(imageQuality = if (isHigh) ImageQuality.HIGH else ImageQuality.STANDARD) }
         },
+        onBackgroundModelChange = { modelKey -> settings.update { current -> current.copy(backgroundModelKey = modelKey) } },
         // Only OpenRouter serves video, so the picker needs no service name.
         onAddVideoModels = { onAddVideoModels() },
         onAddVideoService = { serviceKey -> settings.update { current -> current.copy(videoModels = current.videoModels.addService(serviceKey)) } },

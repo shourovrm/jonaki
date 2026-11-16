@@ -3,6 +3,10 @@
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_section_chat">Chat services</string>
+    <string name="settings_background_model">Background model</string>
+    <string name="settings_background_model_help">Saves memory, names threads, summarises long chats</string>
+    <string name="settings_background_model_automatic">Automatic (cheapest)</string>
+
     <string name="settings_api_key">API key</string>
     <string name="settings_section_youtube">YouTube summaries</string>
     <string name="settings_gemini_key">Gemini API key</string>
