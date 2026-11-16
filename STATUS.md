@@ -1,15 +1,17 @@
-# Status — 2026-10-25 (v0.9.0 released)
+# Status — 2026-11-16 (v0.9.0 released; D-194 on main, not released)
 
 Phase:        D-186 to D-191 implemented. The app ships in English only (D-191): no
               values-bn, no Bangla in prompts, previews or samples; About keeps "Jonaki is
               Bangla for firefly." Jonaki Free's Worker is deployed at
               jonaki-free.shourovrm.workers.dev with its own KV namespace and secrets.
+              D-194 (cleaner chat) is built on main after 0.9.0: notes and reasoning inside
+              the run block, source chips, plain approval titles, Preview on file changes.
 Active plan:  docs/plans/2026-10-02-v1-plan.md; its resume line points at this file.
 Decisions:    D-177 to D-191 proposed (D-186 to D-191 from 2026-10-25); D-192 accepted
-              (version names 0.x from 0.9.0).
-Build:        `gradle testReleaseUnitTest test assembleRelease --offline` passes (2026-10-25,
-              see D-191 Outcome). Version 0.9.0, code 23, tag v0.9.0, pushed and released on GitHub. Room v13.
-Phone (A059): 0.9.0 installed over USB; the APK is also in Downloads/jonaki-0.9.0.apk.
+              (version names 0.x from 0.9.0); D-194 accepted (2026-11-16).
+Build:        `gradle testReleaseUnitTest assembleRelease --offline` passes (2026-11-16, Gradle
+              9.9.0 after one online run to fetch its Kotlin library). Version 0.9.0, code 23, tag v0.9.0, pushed and released on GitHub. Room v13.
+Phone (A059): the D-194 build (still 0.9.0, code 23) installed over USB 2026-11-16; the APK is also in Downloads/jonaki-0.9.0.apk.
 Worker:       Live and working (v4): Free plan, 250 calls a day over all phones, 20 per phone,
               model @cf/qwen/qwen3-30b-a3b-fp8 with thinking off, GET /v1/limit. Verified with
               curl: plain answer, tool call, streaming. Tried from the app on the phone: a message answered through Jonaki Free.
@@ -21,5 +23,6 @@ Checked:      Settings home with six groups, setup card 1, Memory screen with To
 Open:         The thread Safety check switch only turns the check off ("Off in Settings"
               when the default is off). The memory line text is built in Kotlin. Test data in
               other scripts stays in tests (D-191).
-Next action:  Set CF_AI_TOKEN, then try Jonaki Free from the setup card on the phone; look at
-              the run notification during a long task; tag v1.5.0 when the user says so.
+Next action:  D-194: see an approval card with Preview on the phone and run the 360 dp, font
+              scale 1.3 check. Then propose: a background model setting with a retry on the
+              thread's model, a video model in the chat's model sheet, pasted MCP configs.

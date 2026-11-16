@@ -2962,4 +2962,11 @@ starter chips in the empty chat (D-193 just set it to "Hi!" alone); one
 "Thread info" sheet for the ⋮ items (no complaint behind it yet); a
 settings switch for the old layout (the module has no switch mechanism
 and a revert does the same job).
-Outcome: pending.
+Outcome: built in four commits (2026-11-16); the unit tests and the release
+build pass. On the phone (A059, 411 dp, font scale 1.0) two past threads
+showed the folded run block, notes and reasoning between the steps, one
+copy button per answer and the site chips. The first phone check showed
+reasoning that ran to several screens inside the opened block, so a note
+now shows three lines and a tap shows the rest. Not checked: an approval
+card with its new title and Preview (needs a paid message), a turn while
+it runs, and the layout at 360 dp with font scale 1.3.

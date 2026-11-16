@@ -113,17 +113,28 @@ private fun trailingNotes(run: ChatItem.Run): List<RunNoteUi> {
     return trailing
 }
 
-/** A note or reasoning the model wrote in the run, set in the step labels' column, not on the rail (D-194). */
+/**
+ * A note or reasoning the model wrote in the run, set in the step labels' column, not on the rail (D-194).
+ * Reasoning can run to pages, so a note shows its first lines and a tap shows the rest.
+ */
 @Composable
 private fun RunNoteRow(note: RunNoteUi) {
+    var expanded by rememberSaveable(note.id) { mutableStateOf(false) }
     Text(
         note.text,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontStyle = if (note.isReasoning) FontStyle.Italic else FontStyle.Normal,
-        modifier = Modifier.padding(start = TrackColumnWidth + 8.dp, top = 4.dp, bottom = 4.dp),
+        maxLines = if (expanded) Int.MAX_VALUE else FOLDED_NOTE_LINES,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { expanded = !expanded }
+            .padding(start = TrackColumnWidth + 8.dp, top = 4.dp, bottom = 4.dp),
     )
 }
+
+private const val FOLDED_NOTE_LINES = 3
 
 /** The run block's frame: a hairline border, no fill at night. */
 @Composable
