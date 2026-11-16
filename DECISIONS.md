@@ -3035,3 +3035,23 @@ server and OAuth sign-in now (larger changes; wait to see which servers
 the user wants); a server list fetched from the internet (a fixed list
 that was checked is enough for six entries).
 Outcome: pending.
+
+## D-198 · 2026-11-17 · Each scheduled run is logged: planned, started, ended and why — proposed
+A file beside the schedule book (D-098), files/scheduled-runs.json, gets
+one entry per scheduled run: the task's id and title, the planned time,
+the time the worker started, the time it ended and how it ended:
+answered, failed, no answer, stopped after 9 minutes, or stopped by the
+system (with WorkManager's stop reason where Android gives one). An
+entry is written when the worker starts and completed when it ends, so
+a run that the phone killed shows as started and never ended. The file
+keeps the latest 200 entries. Settings > Files and schedule shows the
+latest 20 under "Past runs", each as the title and one line such as
+"Planned 07:00 · started 07:12 · answered".
+Why: section 7 of docs/personal-agent-competitors-2026-11-16.md asks for
+a week of measurement on the user's phone before any background
+reliability work; today neither the real start time nor the reason a run
+stopped is recorded anywhere.
+Rejected: a Room table (D-098 keeps schedule data in a file; no schema
+change for a log); reusing the request log (D-132) or the memory log
+(D-188), which time model calls and background jobs, not runs.
+Outcome: pending.
