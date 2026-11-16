@@ -7,6 +7,9 @@ import androidx.compose.runtime.getValue
 import app.jonaki.JonakiApplication
 import app.jonaki.core.ui.ToolGroupChoice
 import app.jonaki.core.ui.ToolGroupRowUi
+import app.jonaki.feature.settings.McpAddServerScreen
+import app.jonaki.feature.settings.McpPasteConfigScreen
+import app.jonaki.feature.settings.McpServerUi
 import app.jonaki.feature.settings.PythonActions
 import app.jonaki.feature.settings.PythonDownloadUi
 import app.jonaki.feature.settings.PythonScreen
@@ -19,6 +22,7 @@ import app.jonaki.run.PythonState
 import app.jonaki.runtimes.pyodide.PyodideRelease
 import app.jonaki.settings.AppSettings
 import app.jonaki.settings.ToolGroup
+import app.jonaki.tools.mcp.McpConfigPaste
 
 @Composable
 fun ToolsRoute(application: JonakiApplication, onBack: () -> Unit) {
@@ -52,6 +56,39 @@ fun PythonRoute(application: JonakiApplication, onBack: () -> Unit) {
             onRemoveDocumentsAddOn = { python.removeDocumentsAddOn() },
             onInstallPackage = { name -> python.installPackages(listOf(name)) },
         ),
+    )
+}
+
+/** The Add server page (D-197); saving a known server here keeps the page open, the other saves leave it through [onDone]. */
+@Composable
+fun McpAddServerRoute(application: JonakiApplication, onBack: () -> Unit, onPaste: () -> Unit, onDone: () -> Unit) {
+    val savedServers by application.mcpServers.servers.collectAsState()
+    McpAddServerScreen(
+        servers = savedServers.map { server ->
+            McpServerUi(server.id, server.name, server.url, server.headerName, application.mcpServers.hasHeaderValue(server.id))
+        },
+        onBack = onBack,
+        onPaste = onPaste,
+        onSave = { input -> application.mcpServers.save(input.id, input.name, input.url, input.headerName, input.headerValue) },
+        onDone = onDone,
+    )
+}
+
+/** The Paste a config page (D-197): the names it reads are checked against the servers saved now. */
+@Composable
+fun McpPasteRoute(application: JonakiApplication, onBack: () -> Unit, onDone: () -> Unit) {
+    McpPasteConfigScreen(
+        parsePastedConfig = { text ->
+            val savedNames = application.mcpServers.servers.value.map { server -> server.name }
+            pastedServersFor(McpConfigPaste.parse(text), savedNames)
+        },
+        onBack = onBack,
+        onAdd = { inputs ->
+            for (input in inputs) {
+                application.mcpServers.save(input.id, input.name, input.url, input.headerName, input.headerValue)
+            }
+            onDone()
+        },
     )
 }
 

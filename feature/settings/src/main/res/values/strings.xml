@@ -53,6 +53,23 @@
     <string name="settings_mcp_refused_computer">Starts with a command, so it runs on a computer. Jonaki needs a web address.</string>
     <string name="settings_mcp_refused_headers">Has several headers. Jonaki keeps one header per server.</string>
     <string name="settings_mcp_refused_address">Has no web address.</string>
+    <string name="settings_mcp_refused_name">A server with this name exists.</string>
+    <string name="settings_mcp_known_group">Known servers</string>
+    <string name="settings_mcp_another_group">Another server</string>
+    <string name="settings_mcp_paste">Paste a config</string>
+    <string name="settings_mcp_by_hand">Enter by hand</string>
+    <string name="settings_mcp_no_key">No key</string>
+    <string name="settings_mcp_needs_token">Needs a token</string>
+    <string name="settings_mcp_added">Added</string>
+    <string name="settings_mcp_token_hint">Type your token after "%1$s ". It is stored encrypted on this phone.</string>
+    <string name="settings_mcp_paste_placeholder">{\"mcpServers\": { … }}</string>
+    <string name="settings_mcp_paste_hint">A web address alone also works.</string>
+    <string name="settings_mcp_found_no_header">%1$s · no header</string>
+    <string name="settings_mcp_found_one_header">%1$s · one header</string>
+    <plurals name="settings_mcp_add_servers">
+        <item quantity="one">Add %1$d server</item>
+        <item quantity="other">Add %1$d servers</item>
+    </plurals>
     <string name="settings_section_files">Files</string>
     <string name="settings_link_folder">Link folder</string>
     <string name="settings_linked_folder">Linked folder</string>

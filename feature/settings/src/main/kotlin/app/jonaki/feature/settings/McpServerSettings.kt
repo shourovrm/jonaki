@@ -89,20 +89,20 @@ object McpServerForm {
     }
 }
 
-/** The rows inside the MCP servers group: one per server, then "Add server". */
+/** The rows inside the MCP servers group: one per server, then "Add server", which opens its own page (D-197). */
 @Composable
 internal fun McpServerRows(servers: List<McpServerUi>, actions: SettingsActions) {
-    // "" while closed, NEW_SERVER for a new one, else the id being edited.
-    var dialogFor by rememberSaveable { mutableStateOf("") }
+    // "" while closed, else the id of the server being edited.
+    var editingId by rememberSaveable { mutableStateOf("") }
     for (server in servers) {
-        McpServerRow(server, onClick = { dialogFor = server.id })
+        McpServerRow(server, onClick = { editingId = server.id })
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { dialogFor = NEW_SERVER }
+            .clickable { actions.onOpenAddMcpServer() }
             .heightIn(min = 56.dp)
             .padding(horizontal = 16.dp),
     ) {
@@ -110,27 +110,28 @@ internal fun McpServerRows(servers: List<McpServerUi>, actions: SettingsActions)
         Spacer(Modifier.size(12.dp))
         Text(stringResource(R.string.settings_mcp_add), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
     }
-    if (dialogFor.isEmpty()) {
+    if (editingId.isEmpty()) {
         return
     }
-    val editing = servers.firstOrNull { server -> server.id == dialogFor }
-    if (dialogFor != NEW_SERVER && editing == null) {
+    val editing = servers.firstOrNull { server -> server.id == editingId }
+    if (editing == null) {
         // The server was removed while its dialog was open.
-        dialogFor = ""
+        editingId = ""
         return
     }
     McpServerDialog(
         editing = editing,
+        known = null,
         servers = servers,
         onSave = { input ->
             actions.onMcpServerSave(input)
-            dialogFor = ""
+            editingId = ""
         },
         onRemove = { id ->
             actions.onMcpServerRemove(id)
-            dialogFor = ""
+            editingId = ""
         },
-        onDismiss = { dialogFor = "" },
+        onDismiss = { editingId = "" },
     )
 }
 
@@ -155,22 +156,30 @@ private fun McpServerRow(server: McpServerUi, onClick: () -> Unit) {
     }
 }
 
+/**
+ * The by-hand server form (D-104), also opened prefilled from a known server (D-197).
+ * [editing] is the saved server being edited; [known] is the known server a new one starts from.
+ */
 @Composable
-private fun McpServerDialog(
+internal fun McpServerDialog(
     editing: McpServerUi?,
+    known: KnownMcpServer?,
     servers: List<McpServerUi>,
     onSave: (McpServerInput) -> Unit,
     onRemove: (id: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
-    var url by rememberSaveable { mutableStateOf(editing?.url.orEmpty()) }
-    var headerName by rememberSaveable { mutableStateOf(editing?.headerName.orEmpty()) }
-    var headerValue by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf(editing?.name ?: known?.name.orEmpty()) }
+    var url by rememberSaveable { mutableStateOf(editing?.url ?: known?.url.orEmpty()) }
+    var headerName by rememberSaveable { mutableStateOf(editing?.headerName ?: known?.headerName.orEmpty()) }
+    var headerValue by rememberSaveable { mutableStateOf(known?.headerValuePrefix.orEmpty()) }
     // Problems show only after the first Save, not while the user is still typing.
     var triedToSave by rememberSaveable { mutableStateOf(false) }
     val problem = McpServerForm.problem(name, url, servers, editing?.id)
     val shownProblem = if (triedToSave) problem else null
+    // A known server that needs a token is not saved with only its prefix, "Bearer" (D-197).
+    val tokenPrefix = known?.headerValuePrefix.orEmpty().trim()
+    val isTokenMissing = tokenPrefix.isNotEmpty() && headerValue.trim() == tokenPrefix
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (editing == null) R.string.settings_mcp_add else R.string.settings_mcp_edit)) },
@@ -215,6 +224,14 @@ private fun McpServerDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
+                if (known != null && known.headerValuePrefix.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.settings_mcp_token_hint, known.headerValuePrefix.trim()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
                 if (shownProblem != null) {
                     Text(
                         stringResource(messageFor(shownProblem)),
@@ -232,6 +249,7 @@ private fun McpServerDialog(
         },
         confirmButton = {
             TextButton(
+                enabled = !isTokenMissing,
                 onClick = {
                     triedToSave = true
                     if (problem == null) {
@@ -261,5 +279,4 @@ private fun messageFor(problem: McpServerForm.Problem): Int = when (problem) {
     McpServerForm.Problem.URL_INVALID -> R.string.settings_mcp_url_invalid
 }
 
-private const val NEW_SERVER = "new"
 internal const val MAX_NAME_LENGTH = 40

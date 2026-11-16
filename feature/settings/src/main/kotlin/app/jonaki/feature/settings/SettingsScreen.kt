@@ -175,12 +175,12 @@ private fun toolSwitchName(group: ToolGroupChoice): String {
 /** The MCP servers open in place under their row, with the same add and edit controls as before. */
 @Composable
 private fun McpServersRow(state: SettingsUiState, actions: SettingsActions) {
-    var open by rememberSaveable { mutableStateOf(false) }
+    val open = state.mcpListOpen
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { open = !open }
+            .clickable { actions.onMcpListOpenChange(!open) }
             .heightIn(min = 56.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {

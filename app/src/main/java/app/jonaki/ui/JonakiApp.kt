@@ -182,6 +182,8 @@ private const val ROUTE_SETTINGS_PAGE_PREFIX = "settings:"
 private const val ROUTE_STATUS_ICONS = "status-icons"
 private const val ROUTE_TOOLS = "tools"
 private const val ROUTE_PYTHON = "python"
+private const val ROUTE_ADD_MCP_SERVER = "add-mcp-server"
+private const val ROUTE_PASTE_MCP_CONFIG = "paste-mcp-config"
 private const val ROUTE_CHAT_PREFIX = "chat:"
 private const val ROUTE_ADD_MODELS_PREFIX = "add-models:"
 private const val ROUTE_ADD_IMAGE_MODELS_PREFIX = "add-image-models:"
@@ -234,6 +236,8 @@ fun JonakiApp(application: JonakiApplication, onDarkThemeChange: (Boolean) -> Un
         var settingsVisit by rememberSaveable { mutableIntStateOf(0) }
         val settingsScroll = rememberSaveable(settingsVisit, saver = ScrollState.Saver) { ScrollState(0) }
         var settingsQuery by rememberSaveable(settingsVisit) { mutableStateOf("") }
+        // The MCP server list stays open while Add server or Paste a config is in front (D-197).
+        var mcpListOpen by rememberSaveable(settingsVisit) { mutableStateOf(false) }
         val leaveSettings = {
             settingsVisit += 1
             route = ROUTE_THREADS
@@ -318,6 +322,9 @@ fun JonakiApp(application: JonakiApplication, onDarkThemeChange: (Boolean) -> Un
                     onOpenSkills = { route = ROUTE_SKILLS },
                     onOpenTools = { route = ROUTE_TOOLS },
                     onOpenPython = { route = ROUTE_PYTHON },
+                    mcpListOpen = mcpListOpen,
+                    onMcpListOpenChange = { open -> mcpListOpen = open },
+                    onOpenAddMcpServer = { route = ROUTE_ADD_MCP_SERVER },
                     onOpenCustomInstructions = { route = ROUTE_CUSTOM_INSTRUCTIONS },
                     onOpenPersona = { personaId -> route = ROUTE_PERSONA_PREFIX + personaId.orEmpty() },
                     onOpenCustomSubagent = { name -> route = ROUTE_SUBAGENT_PREFIX + name.orEmpty() },
@@ -355,6 +362,25 @@ fun JonakiApp(application: JonakiApplication, onDarkThemeChange: (Boolean) -> Un
                 val backRoute = settingsPageRoute(SettingsPage.TOOLS)
                 BackHandler { route = backRoute }
                 PythonRoute(application, onBack = { route = backRoute })
+            }
+            route == ROUTE_ADD_MCP_SERVER -> {
+                val backRoute = settingsPageRoute(SettingsPage.TOOLS)
+                BackHandler { route = backRoute }
+                McpAddServerRoute(
+                    application,
+                    onBack = { route = backRoute },
+                    onPaste = { route = ROUTE_PASTE_MCP_CONFIG },
+                    onDone = { route = backRoute },
+                )
+            }
+            route == ROUTE_PASTE_MCP_CONFIG -> {
+                val backRoute = ROUTE_ADD_MCP_SERVER
+                BackHandler { route = backRoute }
+                McpPasteRoute(
+                    application,
+                    onBack = { route = backRoute },
+                    onDone = { route = settingsPageRoute(SettingsPage.TOOLS) },
+                )
             }
             route == ROUTE_SKILLS || route.startsWith(ROUTE_SKILLS_THREAD_PREFIX) -> {
                 val skillsThreadId = if (route == ROUTE_SKILLS) null else route.removePrefix(ROUTE_SKILLS_THREAD_PREFIX)
@@ -1478,6 +1504,9 @@ private fun SettingsRoute(
     onOpenPersona: (personaId: String?) -> Unit,
     onOpenTools: () -> Unit,
     onOpenPython: () -> Unit,
+    mcpListOpen: Boolean,
+    onMcpListOpenChange: (Boolean) -> Unit,
+    onOpenAddMcpServer: () -> Unit,
     onOpenCustomSubagent: (name: String?) -> Unit,
 ) {
     val personas by remember { application.database.personaDao().observeAll() }.collectAsState(initial = emptyList())
@@ -1584,6 +1613,7 @@ private fun SettingsRoute(
         mcpServers = mcpServers.map { server ->
             McpServerUi(server.id, server.name, server.url, server.headerName, application.mcpServers.hasHeaderValue(server.id))
         },
+        mcpListOpen = mcpListOpen,
         answerStyle = answerStyleChoiceOf(snapshot.answerStyle),
         customInstructions = snapshot.customInstructions,
         personas = personaRowsOf(personas),
@@ -1824,6 +1854,8 @@ private fun SettingsRoute(
                 current.copy(thinkingLevels = levels)
             }
         },
+        onMcpListOpenChange = onMcpListOpenChange,
+        onOpenAddMcpServer = onOpenAddMcpServer,
         onMcpServerSave = { input ->
             application.mcpServers.save(input.id, input.name, input.url, input.headerName, input.headerValue)
         },

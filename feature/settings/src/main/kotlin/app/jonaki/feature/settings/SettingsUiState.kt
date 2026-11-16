@@ -32,6 +32,8 @@ data class SettingsUiState(
     val scheduledItems: List<ScheduledItemUi> = emptyList(),
     /** Remote MCP servers the mcp tool reaches (D-104). */
     val mcpServers: List<McpServerUi> = emptyList(),
+    /** Whether the MCP server list is open under its row on Settings > Tools; kept while a page opened from it is in front (D-197). */
+    val mcpListOpen: Boolean = false,
     /** Answer style of every thread that has not picked its own (D-108); never DEFAULT here. */
     val answerStyle: AnswerStyleChoice = AnswerStyleChoice.NORMAL,
     /** The general custom instructions (D-107); the row shows their first line. */
@@ -300,6 +302,10 @@ class SettingsActions(
     val onVideoModelRemove: (modelKey: String) -> Unit = {},
     /** A thinking level picked in a model's menu (D-057). */
     val onModelThinkingChange: (modelKey: String, choice: ThinkingChoice) -> Unit = { _, _ -> },
+    /** Opens or closes the MCP server list under its row on Settings > Tools. */
+    val onMcpListOpenChange: (Boolean) -> Unit = {},
+    /** Opens the Add server page, which lists known servers and offers a paste or a by-hand form (D-197). */
+    val onOpenAddMcpServer: () -> Unit = {},
     /** Adds or edits an MCP server; the dialog has already checked the input. */
     val onMcpServerSave: (McpServerInput) -> Unit = {},
     val onMcpServerRemove: (id: String) -> Unit = {},
