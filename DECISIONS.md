@@ -2989,7 +2989,12 @@ Rejected: a setting for memory alone (three settings for jobs that fail
 for the same reason; user ruling "ok" to one setting, 2026-11-16);
 leaving the error until the later memory work (the same small change
 fixes it now).
-Outcome: pending.
+Outcome: built (2026-11-16); the unit tests and the release build pass.
+On the phone (A059) Settings > Models shows the row with "Automatic
+(cheapest)" and the list of the user's models. Only the rule that
+decides on the retry has a test; a real failed call followed by the
+retry was not seen, and whether the user's "Memory not updated" line is
+gone is for the next chats to show.
 
 ## D-196 · 2026-11-16 · A thread's video model is chosen in the model sheet and kept — proposed
 The chat's model sheet gets a "Video model" section under "Image model"
@@ -3003,4 +3008,7 @@ Why: the user looked for the video model where the image model is
 chosen and did not find it.
 Rejected: showing the section while keeping the pick in memory (the
 sheet would then show a choice the tool forgets).
-Outcome: pending.
+Outcome: built (2026-11-17); the unit tests and the release build pass.
+On the phone (A059) the model sheet shows "Video model" with three models
+and the starred one marked Default. Not tried: picking a model, the media
+sheet following the pick, and a generate_video call (costs money).

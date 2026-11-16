@@ -1,4 +1,4 @@
-# Status — 2026-11-16 (v0.9.0 released; D-194 on main, not released)
+# Status — 2026-11-17 (v0.9.0 released; D-194 to D-196 on main, not released)
 
 Phase:        D-186 to D-191 implemented. The app ships in English only (D-191): no
               values-bn, no Bangla in prompts, previews or samples; About keeps "Jonaki is
@@ -6,6 +6,8 @@ Phase:        D-186 to D-191 implemented. The app ships in English only (D-191):
               jonaki-free.shourovrm.workers.dev with its own KV namespace and secrets.
               D-194 (cleaner chat) is built on main after 0.9.0: notes and reasoning inside
               the run block, source chips, plain approval titles, Preview on file changes.
+              D-195 (background model setting, retry on the thread's model) and D-196 (a
+              thread's video model in the model sheet) are built too; both still proposed.
 Active plan:  docs/plans/2026-10-02-v1-plan.md; its resume line points at this file.
 Decisions:    D-177 to D-191 proposed (D-186 to D-191 from 2026-10-25); D-192 accepted
               (version names 0.x from 0.9.0); D-194 accepted (2026-11-16).
@@ -23,6 +25,6 @@ Checked:      Settings home with six groups, setup card 1, Memory screen with To
 Open:         The thread Safety check switch only turns the check off ("Off in Settings"
               when the default is off). The memory line text is built in Kotlin. Test data in
               other scripts stays in tests (D-191).
-Next action:  D-194: see an approval card with Preview on the phone and run the 360 dp, font
-              scale 1.3 check. Then propose: a background model setting with a retry on the
-              thread's model, a video model in the chat's model sheet, pasted MCP configs.
+Next action:  On the phone: an approval card with Preview, a running turn, the 360 dp and
+              font scale 1.3 check (D-194); whether "Memory not updated" is gone (D-195);
+              pick a video model and make a video (D-196). Then propose pasted MCP configs.
