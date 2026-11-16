@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jonaki cleaner chat: one work block per answer</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@font-face { font-family: "Geist"; src: url("../../core/ui/src/main/res/font/geist.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../../core/ui/src/main/res/font/geist_mono.ttf"); font-weight: 100 900; }
+body { background: #0b0c0b; color: #d9dcd5; font-family: "Geist", system-ui, sans-serif; padding: 24px 32px 48px; }
+h1 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+h2 { font-size: 16px; font-weight: 600; margin: 44px 0 6px; }
+.caption { font-size: 14px; color: #9aa094; margin-bottom: 20px; max-width: 760px; line-height: 1.5; }
+.row { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+.cell-label { font-size: 14px; color: #9aa094; margin: 0 0 10px 6px; }
+.phone { width: 360px; height: 720px; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); box-shadow: 0 0 0 8px #1b1d1a, 0 30px 80px #00000080; }
+.chat-top { height: 56px; flex: none; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--line); }
+.chat-top .title { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-top .model { font-size: 12px; color: var(--muted); }
+.list { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; }
+.msg-user { align-self: flex-end; max-width: 86%; background: var(--user-bubble); padding: 10px 14px; border-radius: 18px 18px 6px 18px; font-size: 14.5px; line-height: 1.5; }
+.msg-agent { font-size: 14.5px; line-height: 1.6; }
+.msg-agent b { font-weight: 600; }
+.msg-agent ol { padding-left: 20px; margin-top: 4px; }
+.actions { display: flex; gap: 4px; margin-top: -8px; color: var(--muted); }
+.actions .icon { width: 36px; height: 36px; display: grid; place-items: center; }
+.fold { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+
+.run { border-radius: 14px; background: var(--run-bg); border: 1px solid var(--line); padding: 10px 14px; }
+.run-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--muted); }
+.run-head .working { color: var(--ink-2); font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.run-head .mono, .time { font-family: "Geist Mono", monospace; font-size: 12px; }
+.run-body { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.step { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; font-size: 13.5px; align-items: baseline; }
+.step .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); align-self: center; justify-self: center; }
+.step.live .dot { background: var(--glow); box-shadow: 0 0 0 5px var(--halo); }
+.step.live .label { color: var(--ink); font-weight: 500; }
+.step .label { color: var(--ink-2); }
+.step .detail { display: block; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.step .time { color: var(--muted); }
+.note { font-size: 13px; line-height: 1.5; color: var(--ink-2); padding-left: 24px; }
+.note.thought { color: var(--muted); font-style: italic; }
+.glow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 0 5px var(--halo); }
+
+.sources { display: flex; gap: 6px; flex-wrap: wrap; margin-top: -4px; }
+.source { height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; }
+
+.approval { border-radius: 14px; border: 1px solid var(--line); background: var(--run-bg); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.approval .title { font-size: 15px; font-weight: 600; }
+.approval .desc { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; overflow-wrap: anywhere; }
+.diff { font-family: "Geist Mono", monospace; font-size: 11.5px; line-height: 1.6; border-radius: 8px; background: var(--field); padding: 8px 10px; overflow: hidden; white-space: nowrap; }
+.diff .del { color: var(--del); }
+.diff .add { color: var(--add); }
+.link { font-size: 13.5px; font-weight: 500; color: var(--accent); }
+.btns { display: flex; flex-direction: column; gap: 8px; }
+.btn { height: 44px; border-radius: 22px; display: grid; place-items: center; font-size: 14px; font-weight: 500; border: 1px solid var(--line); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.btn.text { border-color: transparent; color: var(--ink-2); }
+
+.strip { display: flex; gap: 6px; padding: 8px 14px 4px; align-items: center; flex: none; }
+.pill { height: 30px; border-radius: 15px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; background: var(--field); color: var(--ink-2); font-family: "Geist Mono", monospace; }
+.spacer { flex: 1; }
+.composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 12px 16px; flex: none; }
+.plus { width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); flex: none; }
+.field { flex: 1; min-height: 44px; border-radius: 22px; background: var(--field); display: flex; align-items: center; padding: 0 16px; font-size: 14.5px; color: var(--muted); }
+.send { width: 44px; height: 44px; border-radius: 22px; background: var(--accent); flex: none; }
+.leaf.dark { --bg:#10130e; --ink:#e6e9e0; --ink-2:#c3c9b9; --muted:#8b927f; --line:#262b21; --field:#1a1e16; --accent:#c9e86b; --on-accent:#1f2a00; --glow:#d4f06a; --halo:#c9e86b33; --run-bg:#141811; --user-bubble:#1f2419; --add:#b5d95a; --del:#e08a7a; }
+.leaf.light { --bg:#f3f6ef; --ink:#171b14; --ink-2:#3a4233; --muted:#5f6857; --line:#dde3d5; --field:#e7ece1; --accent:#3f5600; --on-accent:#f3f6ef; --glow:#729600; --halo:#72960033; --run-bg:#eef2e8; --user-bubble:#e2e8da; --add:#3f5600; --del:#a33a28; }
+</style></head><body>
+
+<h1>Cleaner chat: one work block per answer</h1>
+<div class="caption">The same turn in each phone: the user asks a question, the agent searches the web twice, reads one page and answers. The status line above the message box is unchanged (D-176).</div>
+
+<div class="row">
+<div><div class="cell-label">Today: every note is a message with its own copy button</div>
+<div class="phone leaf dark">
+  <div class="chat-top"><div><div class="title">Bangladesh largest cities</div><div class="model">Sonnet 5.5 · OpenRouter</div></div></div>
+  <div class="list">
+    <div class="msg-user">What are the three largest cities in Bangladesh?</div>
+    <div class="run"><div class="run-head"><span>3 steps</span><span class="mono">21 s · $0.004 ›</span></div></div>
+    <div class="fold">› Reasoning</div>
+    <div class="msg-agent">I'll search for that.</div>
+    <div class="actions"><div class="icon">⧉</div></div>
+    <div class="fold">› Reasoning</div>
+    <div class="msg-agent">Let me check the census figures.</div>
+    <div class="actions"><div class="icon">⧉</div></div>
+    <div class="fold">› Reasoning</div>
+    <div class="msg-agent">By the 2022 census, the three largest cities are:<ol><li><b>Dhaka</b>, about 10.3 million</li><li><b>Chattogram</b>, about 3.2 million</li><li><b>Gazipur</b>, about 2.7 million</li></ol></div>
+    <div class="actions"><div class="icon">⧉</div></div>
+  </div>
+  <div class="strip"><div class="pill">12%</div><div class="pill">$0.004</div><div class="spacer"></div><div class="pill">web</div><div class="pill">ask</div></div>
+  <div class="composer"><div class="plus"></div><div class="field">Message</div><div class="send"></div></div>
+</div></div>
+
+<div><div class="cell-label">Proposed, finished: the work is folded, the answer stands alone</div>
+<div class="phone leaf dark">
+  <div class="chat-top"><div><div class="title">Bangladesh largest cities</div><div class="model">Sonnet 5.5 · OpenRouter</div></div></div>
+  <div class="list">
+    <div class="msg-user">What are the three largest cities in Bangladesh?</div>
+    <div class="run"><div class="run-head"><span>3 steps</span><span class="mono">21 s · $0.004 ›</span></div></div>
+    <div class="msg-agent">By the 2022 census, the three largest cities are:<ol><li><b>Dhaka</b>, about 10.3 million</li><li><b>Chattogram</b>, about 3.2 million</li><li><b>Gazipur</b>, about 2.7 million</li></ol></div>
+    <div class="sources"><div class="source">bbs.gov.bd</div><div class="source">en.wikipedia.org</div></div>
+    <div class="actions"><div class="icon">⧉</div></div>
+  </div>
+  <div class="strip"><div class="pill">12%</div><div class="pill">$0.004</div><div class="spacer"></div><div class="pill">web</div><div class="pill">ask</div></div>
+  <div class="composer"><div class="plus"></div><div class="field">Message</div><div class="send"></div></div>
+</div></div>
+
+<div><div class="cell-label">Proposed, light</div>
+<div class="phone leaf light">
+  <div class="chat-top"><div><div class="title">Bangladesh largest cities</div><div class="model">Sonnet 5.5 · OpenRouter</div></div></div>
+  <div class="list">
+    <div class="msg-user">What are the three largest cities in Bangladesh?</div>
+    <div class="run"><div class="run-head"><span>3 steps</span><span class="mono">21 s · $0.004 ›</span></div></div>
+    <div class="msg-agent">By the 2022 census, the three largest cities are:<ol><li><b>Dhaka</b>, about 10.3 million</li><li><b>Chattogram</b>, about 3.2 million</li><li><b>Gazipur</b>, about 2.7 million</li></ol></div>
+    <div class="sources"><div class="source">bbs.gov.bd</div><div class="source">en.wikipedia.org</div></div>
+    <div class="actions"><div class="icon">⧉</div></div>
+  </div>
+  <div class="strip"><div class="pill">12%</div><div class="pill">$0.004</div><div class="spacer"></div><div class="pill">web</div><div class="pill">ask</div></div>
+  <div class="composer"><div class="plus"></div><div class="field">Message</div><div class="send"></div></div>
+</div></div>
+</div>
+
+<h2>Inside the work block</h2>
+<div class="caption">Notes and reasoning sit between the steps, in the order they happened. While the agent works the block is open, as today. A tap on the header opens a finished block.</div>
+<div class="row">
+<div><div class="cell-label">Proposed, running</div>
+<div class="phone leaf dark">
+  <div class="chat-top"><div><div class="title">Bangladesh largest cities</div><div class="model">Sonnet 5.5 · OpenRouter</div></div></div>
+  <div class="list">
+    <div class="msg-user">What are the three largest cities in Bangladesh?</div>
+    <div class="run">
+      <div class="run-head"><span class="working"><span class="glow-dot"></span>Working</span><span>2 steps</span></div>
+      <div class="run-body">
+        <div class="note">I'll search for that.</div>
+        <div class="step"><span class="dot"></span><span><span class="label">Searched the web</span><span class="detail">“largest cities Bangladesh population”</span></span><span class="time">4 s</span></div>
+        <div class="note">Let me check the census figures.</div>
+        <div class="step live"><span class="dot"></span><span><span class="label">Searching the web</span><span class="detail">“Bangladesh census 2022 city corporation”</span></span><span class="time"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="strip"><div class="pill">9%</div><div class="pill">$0.002</div><div class="spacer"></div><div class="pill">web</div><div class="pill">ask</div></div>
+  <div class="composer"><div class="plus"></div><div class="field">Message</div><div class="send"></div></div>
+</div></div>
+
+<div><div class="cell-label">Proposed, finished and opened</div>
+<div class="phone leaf dark">
+  <div class="chat-top"><div><div class="title">Bangladesh largest cities</div><div class="model">Sonnet 5.5 · OpenRouter</div></div></div>
+  <div class="list">
+    <div class="msg-user">What are the three largest cities in Bangladesh?</div>
+    <div class="run">
+      <div class="run-head"><span>3 steps</span><span class="mono">21 s · $0.004 ⌄</span></div>
+      <div class="run-body">
+        <div class="note thought">The user wants current figures, so a search first.</div>
+        <div class="note">I'll search for that.</div>
+        <div class="step"><span class="dot"></span><span><span class="label">Searched the web</span><span class="detail">“largest cities Bangladesh population”</span></span><span class="time">4 s</span></div>
+        <div class="note">Let me check the census figures.</div>
+        <div class="step"><span class="dot"></span><span><span class="label">Searched the web</span><span class="detail">“Bangladesh census 2022 city corporation”</span></span><span class="time">5 s</span></div>
+        <div class="step"><span class="dot"></span><span><span class="label">Read a page</span><span class="detail">bbs.gov.bd/site/page/census-2022</span></span><span class="time">7 s</span></div>
+        <div class="note thought">Three sources agree on the order; Gazipur passed Khulna.</div>
+      </div>
+    </div>
+    <div class="msg-agent">By the 2022 census, the three largest cities are:<ol><li><b>Dhaka</b>, about 10.3 million</li><li><b>Chattogram</b>, about 3.2 million</li></ol></div>
+  </div>
+  <div class="strip"><div class="pill">12%</div><div class="pill">$0.004</div><div class="spacer"></div><div class="pill">web</div><div class="pill">ask</div></div>
+  <div class="composer"><div class="plus"></div><div class="field">Message</div><div class="send"></div></div>
+</div></div>
+</div>
+
+<h2>Approval card</h2>
+<div class="caption">The title names the action in plain words, not the tool's code name. For a file change, Preview shows what will change. The three buttons are unchanged (D-142).</div>
+<div class="row">
+<div><div class="cell-label">Today</div>
+<div class="phone leaf dark" style="height: 400px">
+  <div class="list">
+    <div class="approval">
+      <div class="title">Allow edit_file?</div>
+      <div class="desc">Edit work/bangladesh-largest-cities.md (1 change)</div>
+      <div class="btns"><div class="btn primary">Allow once</div><div class="btn">Allow all in this thread</div><div class="btn text">Deny</div></div>
+    </div>
+  </div>
+</div></div>
+
+<div><div class="cell-label">Proposed</div>
+<div class="phone leaf dark" style="height: 400px">
+  <div class="list">
+    <div class="approval">
+      <div class="title">Edit this file?</div>
+      <div class="desc">work/bangladesh-largest-cities.md</div>
+      <div class="link">Preview</div>
+      <div class="btns"><div class="btn primary">Allow once</div><div class="btn">Allow all in this thread</div><div class="btn text">Deny</div></div>
+    </div>
+  </div>
+</div></div>
+
+<div><div class="cell-label">Proposed, Preview open</div>
+<div class="phone leaf dark" style="height: 400px">
+  <div class="list">
+    <div class="approval">
+      <div class="title">Edit this file?</div>
+      <div class="desc">work/bangladesh-largest-cities.md</div>
+      <div class="diff"><div class="del">- 3. Khulna, about 0.7 million</div><div class="add">+ 3. Gazipur, about 2.7 million</div></div>
+      <div class="link">Hide preview</div>
+      <div class="btns"><div class="btn primary">Allow once</div><div class="btn">Allow all in this thread</div><div class="btn text">Deny</div></div>
+    </div>
+  </div>
+</div></div>
+</div>
+</body></html>

@@ -2931,3 +2931,35 @@ line under the turn, and with it the "Why" action; "Remembered N facts",
 "N to review" and "Memory not updated: ..." stay. (6) About no longer has
 "Show setup cards"; a person who skipped the cards still finds what is
 left under "Left to set up" on the thread list (D-184).
+
+## D-194 · 2026-11-16 · Cleaner chat: one work block per answer — proposed
+Four changes to how one turn is drawn, from idea M1 of
+docs/personal-agent-competitors-2026-11-16.md. The mock is
+docs/mockups/cleaner-chat.html. (1) The run block holds all the work of a
+turn: every assistant text that is followed by a tool call (a note such
+as "I'll search for that.") and every reasoning text are drawn inside it,
+between the steps, in the order they happened. Only the turn's last
+assistant text is drawn as the answer, with the one action row. Today
+each note is a full message with its own copy button and each reasoning
+text is its own "Reasoning" toggle outside the block. A text that is
+still streaming is drawn as the answer and moves into the block if a tool
+call follows it, because nothing tells them apart earlier. The block
+stays open while the agent works and folds when it finishes, as now. A
+turn with reasoning and no steps keeps today's "Reasoning" toggle. (2) An
+answer whose turn read web pages ends with one chip per site read; a tap
+opens the page. (3) The approval card's title names the action in plain
+words ("Edit this file?") in place of "Allow edit_file?"; each tool gets
+such a label in the app's strings, and the body keeps the path or detail.
+(4) The card for edit_file and write_file gets "Preview", which shows the
+lines to be removed and added inside the card. The buttons stay as D-142
+set them.
+Why: one answer now shows as up to seven pieces, so the agent's notes
+look like answers and the copy buttons multiply; a code name on the card
+that asks for permission tells a general user nothing.
+Rejected: moving context, cost, web search and approvals off the status
+line into a sheet (the user chose that line in D-176 three weeks ago);
+starter chips in the empty chat (D-193 just set it to "Hi!" alone); one
+"Thread info" sheet for the ⋮ items (no complaint behind it yet); a
+settings switch for the old layout (the module has no switch mechanism
+and a revert does the same job).
+Outcome: pending.
