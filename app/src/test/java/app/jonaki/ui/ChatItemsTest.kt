@@ -17,6 +17,7 @@ import app.jonaki.feature.chat.SubagentCostWarning
 import app.jonaki.core.toolapi.SubagentBudget
 import app.jonaki.core.toolapi.SubagentLimitSettings
 import app.jonaki.feature.chat.WorkingActivity
+import app.jonaki.feature.chat.SourceUi
 import app.jonaki.feature.chat.StepUiStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -33,6 +34,8 @@ class ChatItemsTest {
         StepEntity(id, "t", tool, arguments, status, null, started, finished)
 
     private val searchCall = ToolCall("c1", "web_search", """{"query":"rain dhaka"}""")
+
+    private fun fetchCall(id: String, url: String) = ToolCall(id, "web_fetch", """{"url":"$url"}""")
 
     @Test
     fun userTextLosesTheTimeLineAddedForTheModel() {
@@ -343,6 +346,140 @@ class ChatItemsTest {
         val cards = items.filterIsInstance<ChatItem.Artifact>()
         assertEquals(listOf("artifacts/report.html"), cards.map { card -> card.path })
         assertTrue(items.indexOf(cards.single()) > items.indexOfFirst { item -> item is ChatItem.Run })
+    }
+
+    @Test
+    fun aFinishedTurnGivesItsAnswerOneSourcePerSiteInTheOrderRead() {
+        val wiki = fetchCall("c1", "https://en.wikipedia.org/wiki/Rain")
+        val news = fetchCall("c2", "https://www.bbc.com/news/world")
+        val rows = listOf(
+            row("u", "USER", "what is rain?"),
+            row("a1", "ASSISTANT", "", calls = listOf(wiki, news)),
+            row("a2", "ASSISTANT", "Rain is water falling from clouds."),
+        )
+        val steps = listOf(
+            step("c1", "web_fetch", "DONE", wiki.argumentsJson, started = 2),
+            step("c2", "web_fetch", "DONE", news.argumentsJson, started = 1),
+        )
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        val answer = items.filterIsInstance<ChatItem.AssistantMessage>().single()
+        assertEquals(
+            listOf(
+                SourceUi("https://www.bbc.com/news/world", "bbc.com"),
+                SourceUi("https://en.wikipedia.org/wiki/Rain", "en.wikipedia.org"),
+            ),
+            answer.sources,
+        )
+    }
+
+    @Test
+    fun twoPagesOnTheSameSiteGiveOneSourceWithTheFirstUrl() {
+        val first = fetchCall("c1", "https://www.wikipedia.org/wiki/Rain")
+        val second = fetchCall("c2", "https://wikipedia.org/wiki/Cloud")
+        val rows = listOf(
+            row("u", "USER", "what is rain?"),
+            row("a1", "ASSISTANT", "", calls = listOf(first, second)),
+            row("a2", "ASSISTANT", "Rain is water."),
+        )
+        val steps = listOf(
+            step("c1", "web_fetch", "DONE", first.argumentsJson, started = 1),
+            step("c2", "web_fetch", "DONE", second.argumentsJson, started = 2),
+        )
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        val answer = items.filterIsInstance<ChatItem.AssistantMessage>().single()
+        assertEquals(listOf(SourceUi("https://www.wikipedia.org/wiki/Rain", "wikipedia.org")), answer.sources)
+    }
+
+    @Test
+    fun aPageThatDidNotFinishGivesNoSource() {
+        val call = fetchCall("c1", "https://en.wikipedia.org/wiki/Rain")
+        val rows = listOf(
+            row("u", "USER", "what is rain?"),
+            row("a1", "ASSISTANT", "", calls = listOf(call)),
+            row("a2", "ASSISTANT", "I could not read the page."),
+        )
+        val steps = listOf(step("c1", "web_fetch", "FAILED", call.argumentsJson))
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        assertEquals(emptyList<SourceUi>(), items.filterIsInstance<ChatItem.AssistantMessage>().single().sources)
+    }
+
+    @Test
+    fun aRunStillGoingShowsNoSourcesYet() {
+        val call = fetchCall("c1", "https://en.wikipedia.org/wiki/Rain")
+        val rows = listOf(
+            row("u", "USER", "what is rain?"),
+            row("a1", "ASSISTANT", "", calls = listOf(call)),
+            row("a2", "ASSISTANT", "Rain is water."),
+        )
+        val steps = listOf(step("c1", "web_fetch", "DONE", call.argumentsJson))
+
+        val items = ChatItems.build(rows, steps, isRunning = true, stepWords = englishStepWords)
+
+        assertEquals(emptyList<SourceUi>(), items.filterIsInstance<ChatItem.AssistantMessage>().single().sources)
+    }
+
+    @Test
+    fun onlyTheLastAnswerOfATurnCarriesTheSources() {
+        val call = fetchCall("c1", "https://en.wikipedia.org/wiki/Rain")
+        val rows = listOf(
+            row("u", "USER", "what is rain?"),
+            row("a1", "ASSISTANT", "", calls = listOf(call)),
+            row("a2", "ASSISTANT", "Reading the page now."),
+            row("a3", "ASSISTANT", "Rain is water."),
+        )
+        val steps = listOf(step("c1", "web_fetch", "DONE", call.argumentsJson))
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        val answers = items.filterIsInstance<ChatItem.AssistantMessage>()
+        assertEquals(
+            listOf(emptyList(), listOf(SourceUi("https://en.wikipedia.org/wiki/Rain", "en.wikipedia.org"))),
+            answers.map { answer -> answer.sources },
+        )
+    }
+
+    @Test
+    fun aTurnKeepsAtMostFiveSources() {
+        val calls = (1..6).map { number -> fetchCall("c$number", "https://site$number.example/page") }
+        val rows = listOf(
+            row("u", "USER", "read six sites"),
+            row("a1", "ASSISTANT", "", calls = calls),
+            row("a2", "ASSISTANT", "Done."),
+        )
+        val steps = calls.mapIndexed { index, call -> step(call.id, "web_fetch", "DONE", call.argumentsJson, started = index.toLong()) }
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        val expected = (1..5).map { number -> SourceUi("https://site$number.example/page", "site$number.example") }
+        assertEquals(expected, items.filterIsInstance<ChatItem.AssistantMessage>().single().sources)
+    }
+
+    @Test
+    fun aUrlThatIsNotWebOrCannotBeParsedIsSkipped() {
+        val calls = listOf(
+            fetchCall("c1", "ftp://files.example/notes.txt"),
+            fetchCall("c2", "not a url"),
+            fetchCall("c3", "https://example.org/page"),
+        )
+        val rows = listOf(
+            row("u", "USER", "read three addresses"),
+            row("a1", "ASSISTANT", "", calls = calls),
+            row("a2", "ASSISTANT", "Done."),
+        )
+        val steps = calls.mapIndexed { index, call -> step(call.id, "web_fetch", "DONE", call.argumentsJson, started = index.toLong()) }
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        assertEquals(
+            listOf(SourceUi("https://example.org/page", "example.org")),
+            items.filterIsInstance<ChatItem.AssistantMessage>().single().sources,
+        )
     }
 
     @Test

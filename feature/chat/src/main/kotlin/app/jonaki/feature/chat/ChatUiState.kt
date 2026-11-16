@@ -242,6 +242,8 @@ sealed interface ChatItem {
         val isStreaming: Boolean,
         /** True until the chat reports its first draw of this answer to the request log (D-132). */
         val awaitsFirstDraw: Boolean = false,
+        /** The web pages the turn read, one per site; shown under the answer once the run has ended (D-194). */
+        val sources: List<SourceUi> = emptyList(),
     ) : ChatItem
 
     /** The tool steps of one agent turn, drawn as a track with one station per step. */
@@ -385,6 +387,10 @@ data class RunNoteUi(
     /** The step this text came before; null when it came after the last step. */
     val beforeStepId: String?,
 )
+
+/** A web page the turn read, shown as a chip under its answer; a tap opens [url] (D-194). */
+@Immutable
+data class SourceUi(val url: String, val host: String)
 
 @Immutable
 data class StepUi(

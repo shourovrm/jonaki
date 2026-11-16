@@ -634,6 +634,10 @@ private fun MessageList(
                 }
                 is ChatItem.AssistantMessage -> Column(Modifier.reportDraw(item.awaitsFirstDraw) { onAnswerDrawn(item.id) }) {
                     MarkdownText(item.markdown, showCaret = item.isStreaming)
+                    if (!item.isStreaming && item.sources.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        SourceChips(item.sources)
+                    }
                     if (!item.isStreaming) {
                         MessageActions(item.markdown, alignEnd = false, onEdit = null)
                     }

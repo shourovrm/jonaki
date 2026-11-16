@@ -22,6 +22,7 @@ import app.jonaki.core.storage.SubagentStatus
 import app.jonaki.feature.chat.ApprovalPreviewUi
 import app.jonaki.feature.chat.NotesBoardUi
 import app.jonaki.feature.chat.RunNoteUi
+import app.jonaki.feature.chat.SourceUi
 import app.jonaki.feature.chat.SubagentUi
 import app.jonaki.feature.chat.SubagentUiStatus
 import app.jonaki.run.PendingApproval
@@ -39,6 +40,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import java.net.URI
 
 /**
  * Builds the chat list from saved rows. One user turn shows the user's
@@ -302,7 +304,50 @@ object ChatItems {
         if (!isActiveTurn && subagentRows.isNotEmpty()) {
             items += ChatItem.SubagentWork("work-$turnId", subagentRows, notesBoardsOf(subagentRows))
         }
-        return items
+        // The sources show once the run has ended, like its cost (D-194).
+        if (isActiveTurn) {
+            return items
+        }
+        return withSourcesOnLastAnswer(items, sourcesOf(turnSteps))
+    }
+
+    /** The turn's last answer gets the sources; a turn with no answer text keeps none. */
+    private fun withSourcesOnLastAnswer(items: List<ChatItem>, sources: List<SourceUi>): List<ChatItem> {
+        val lastAnswerIndex = items.indexOfLast { item -> item is ChatItem.AssistantMessage }
+        if (lastAnswerIndex < 0 || sources.isEmpty()) {
+            return items
+        }
+        val answer = items[lastAnswerIndex] as ChatItem.AssistantMessage
+        return items.toMutableList().also { list -> list[lastAnswerIndex] = answer.copy(sources = sources) }
+    }
+
+    /**
+     * The web pages the turn read, one chip per site, in the order they were read
+     * (D-194). A read that did not finish, or an address that is not a web
+     * address, gives no source.
+     */
+    private fun sourcesOf(turnSteps: List<StepEntity>): List<SourceUi> {
+        val sources = mutableListOf<SourceUi>()
+        for (step in turnSteps) {
+            if (step.toolName != WEB_FETCH_TOOL || step.status != "DONE") {
+                continue
+            }
+            val url = urlOf(step.argumentsJson) ?: continue
+            val site = siteOf(url) ?: continue
+            if (sources.none { source -> source.host == site }) {
+                sources += SourceUi(url, site)
+            }
+        }
+        return sources.take(MAX_SOURCES)
+    }
+
+    /** The host of an http or https address without its "www.", or null for any other address. */
+    private fun siteOf(url: String): String? {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return null
+        if (uri.scheme != "http" && uri.scheme != "https") {
+            return null
+        }
+        return uri.host?.removePrefix("www.")
     }
 
     /** One board per delegate call whose subagents posted notes; its path follows from the call's id. */
@@ -445,7 +490,16 @@ object ChatItems {
         return (arguments["path"] as? JsonPrimitive)?.contentOrNull?.trim()?.removePrefix("./")
     }
 
+    private fun urlOf(argumentsJson: String): String? {
+        val arguments = runCatching { Json.parseToJsonElement(argumentsJson) as? JsonObject }.getOrNull() ?: return null
+        return stringOf(arguments["url"])
+    }
+
     private const val ARTIFACT_TOOL = "artifact"
+    private const val WEB_FETCH_TOOL = "web_fetch"
+
+    /** A phone screen has room for one row of about this many site chips; more would push the answer down (D-194). */
+    private const val MAX_SOURCES = 5
     private const val EDIT_FILE_TOOL = "edit_file"
     private const val WRITE_FILE_TOOL = "write_file"
 

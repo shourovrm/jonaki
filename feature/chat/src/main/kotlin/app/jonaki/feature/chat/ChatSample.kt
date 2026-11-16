@@ -97,6 +97,10 @@ object ChatSample {
                 "a1",
                 "## Fusion in six points\n\n1. Fusion joins light nuclei; the Sun does it with gravity.\n2. On Earth, plasma must reach about **150 million °C**.\n3. Magnetic bottles (`tokamaks`) hold the plasma.\n\nSource: [the video](https://www.youtube.com/watch?v=mZsaaturR6E).",
                 isStreaming = false,
+                sources = listOf(
+                    SourceUi("https://en.wikipedia.org/wiki/Nuclear_fusion", "en.wikipedia.org"),
+                    SourceUi("https://www.iter.org/", "iter.org"),
+                ),
             ),
             ChatItem.Error("e1", "DeepSeek is busy (503).", canRetry = true),
             ChatItem.Error("e2", LONG_ERROR_MESSAGE, canRetry = true),
