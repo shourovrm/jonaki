@@ -2932,7 +2932,7 @@ line under the turn, and with it the "Why" action; "Remembered N facts",
 "Show setup cards"; a person who skipped the cards still finds what is
 left under "Left to set up" on the thread list (D-184).
 
-## D-194 · 2026-11-16 · Cleaner chat: one work block per answer — proposed
+## D-194 · 2026-11-16 · Cleaner chat: one work block per answer — accepted
 Four changes to how one turn is drawn, from idea M1 of
 docs/personal-agent-competitors-2026-11-16.md. The mock is
 docs/mockups/cleaner-chat.html. (1) The run block holds all the work of a
