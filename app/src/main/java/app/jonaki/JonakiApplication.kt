@@ -28,6 +28,7 @@ import app.jonaki.phone.ReminderBook
 import app.jonaki.phone.Reminders
 import app.jonaki.phone.RuntimePermissions
 import app.jonaki.schedule.ScheduleBook
+import app.jonaki.schedule.ScheduledRunLog
 import app.jonaki.schedule.ScheduledTasks
 import app.jonaki.schedule.ThreadTaskScheduler
 import app.jonaki.run.AgentRunner
@@ -193,6 +194,10 @@ class JonakiApplication : Application() {
     lateinit var scheduledTasks: ScheduledTasks
         private set
 
+    /** One entry per scheduled run, for Settings > Files and schedule (D-198). */
+    lateinit var scheduledRuns: ScheduledRunLog
+        private set
+
     /** Installs and removes Python for Settings > Python and the chat's install card (M8). */
     lateinit var python: PythonSetup
         private set
@@ -251,6 +256,7 @@ class JonakiApplication : Application() {
         )
         reminders = Reminders(this, ReminderBook(File(filesDir, "reminders.json"))) { settings.snapshot.value.reminderPolicy }
         scheduledTasks = ScheduledTasks(this, ScheduleBook(File(filesDir, "scheduled-tasks.json")))
+        scheduledRuns = ScheduledRunLog(File(filesDir, "scheduled-runs.json"))
         runtimePermissions = RuntimePermissions(this, visibleActivity, settings::recordPermissionRefusal)
         fileDestinations = AndroidFileDestinations(this, visibleActivity, linkedFolder)
         memoryExport = MemoryExport(database, fileDestinations, File(cacheDir, "memory-export"))

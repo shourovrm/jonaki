@@ -1529,6 +1529,7 @@ private fun SettingsRoute(
     val linkedFolder by application.linkedFolder.current.collectAsState()
     val reminders by application.reminders.book.reminders.collectAsState()
     val scheduledTasks by application.scheduledTasks.book.tasks.collectAsState()
+    val scheduledRuns by application.scheduledRuns.runs.collectAsState()
     val mcpServers by application.mcpServers.servers.collectAsState()
     // Builds every tool to read its declared actions, which reads saved keys; again when the servers change.
     val approvalRuleChoices by produceState(emptyList<ApprovalRuleChoiceUi>(), mcpServers) {
@@ -1604,6 +1605,7 @@ private fun SettingsRoute(
         showStatusStrip = snapshot.showStatusStrip,
         linkedFolderName = linkedFolder?.name,
         scheduledItems = ScheduledItems.of(application, reminders, scheduledTasks),
+        pastRuns = ScheduledRunRows.build(scheduledRuns, ScheduledRunRows.wordsOf(application), System.currentTimeMillis()),
         reminders = ReminderSettingsUi(
             intervalMinutes = snapshot.reminderPolicy.intervalMinutes,
             intervalOptions = ReminderPolicy.INTERVAL_OPTIONS,

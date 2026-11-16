@@ -28,16 +28,18 @@ data class ScheduledItemUi(
     val detail: String,
 )
 
+/** A past scheduled run, with the line under it already formatted by the app (D-198). */
+@Immutable
+data class ScheduledRunUi(
+    val title: String,
+    /** For example "Planned 07:00 · started 07:12 · answered". */
+    val detail: String,
+)
+
 /** Reminders and scheduled tasks, soonest first, each with Cancel (plan M9 step 3). */
 @Composable
 internal fun ScheduledSection(items: List<ScheduledItemUi>, onCancel: (id: String) -> Unit) {
-    Text(
-        stringResource(R.string.settings_section_scheduled),
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp),
-    )
+    SectionTitle(stringResource(R.string.settings_section_scheduled))
     Group {
         Column {
             if (items.isEmpty()) {
@@ -55,6 +57,54 @@ internal fun ScheduledSection(items: List<ScheduledItemUi>, onCancel: (id: Strin
                 ScheduledRow(item, onCancel)
             }
         }
+    }
+}
+
+/** The latest past runs, newest first. The group is hidden while there are none (D-198). */
+@Composable
+internal fun PastRunsSection(runs: List<ScheduledRunUi>) {
+    if (runs.isEmpty()) {
+        return
+    }
+    SectionTitle(stringResource(R.string.settings_section_past_runs))
+    Group {
+        Column {
+            runs.forEachIndexed { index, run ->
+                if (index > 0) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                PastRunRow(run)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp),
+    )
+}
+
+/** The title keeps one line and ends in "…", as the scheduled rows do (D-029). */
+@Composable
+private fun PastRunRow(run: ScheduledRunUi) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(
+            run.title,
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            run.detail,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

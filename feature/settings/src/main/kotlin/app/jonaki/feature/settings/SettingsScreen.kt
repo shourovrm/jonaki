@@ -289,6 +289,7 @@ private fun FilesPage(state: SettingsUiState, actions: SettingsActions) {
 private fun RemindersPage(state: SettingsUiState, actions: SettingsActions) {
     ReminderSettingsSection(state.reminders, actions)
     ScheduledSection(state.scheduledItems, actions.onCancelScheduled)
+    PastRunsSection(state.pastRuns)
 }
 
 @Composable

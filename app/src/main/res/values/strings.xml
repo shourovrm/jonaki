@@ -34,6 +34,16 @@
     <string name="scheduled_kind_daily">Daily</string>
     <string name="scheduled_kind_weekly">Weekly</string>
     <string name="scheduled_item_detail">%1$s · %2$s</string>
+    <string name="scheduled_task_not_started">Not started: the chat was busy</string>
+    <string name="scheduled_run_answered">answered</string>
+    <string name="scheduled_run_failed">failed</string>
+    <string name="scheduled_run_no_answer">no answer</string>
+    <string name="scheduled_run_stopped_after_limit">stopped after %1$d minutes</string>
+    <string name="scheduled_run_not_started">not started, chat was busy</string>
+    <string name="scheduled_run_stopped_by_system">stopped by the system</string>
+    <string name="scheduled_run_did_not_finish">did not finish</string>
+    <string name="scheduled_run_running">running</string>
+    <string name="scheduled_run_line">Planned %1$s · started %2$s · %3$s</string>
     <string name="files_open_missing">File not found</string>
     <string name="files_open_no_app">No app can open this file</string>
     <string name="routing_fallback_note">No private provider for this model. Used the cheapest.</string>

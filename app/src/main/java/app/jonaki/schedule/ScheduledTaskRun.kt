@@ -24,29 +24,45 @@ class ScheduledTaskRun(
     private val runner: AgentRunner,
     private val database: JonakiDatabase,
 ) {
-    suspend fun runAndReport(task: StoredTask) {
-        val startedAtMillis = withTimeoutOrNull(RUN_LIMIT_MINUTES * 60_000L) { runInThread(task) }
-        if (startedAtMillis == null) {
-            runner.stop(task.threadId)
-            post(task, context.getString(R.string.scheduled_task_stopped, RUN_LIMIT_MINUTES))
-            return
+    /** Runs the prompt, posts how it ended, and returns that end for the run log (D-198). */
+    suspend fun runAndReport(task: StoredTask): ScheduledRunEnd {
+        var sent = false
+        var startedAtMillis = 0L
+        val finished = withTimeoutOrNull(RUN_LIMIT_MINUTES * 60_000L) {
+            startedAtMillis = sendWhenIdle(task)
+            sent = true
+            waitForRunEnd(task)
         }
-        post(task, answerSince(task.threadId, startedAtMillis))
+        if (finished != null) {
+            return reportAnswer(task, startedAtMillis)
+        }
+        if (!sent) {
+            // The user's own run kept the thread busy, so it must not be stopped.
+            post(task, context.getString(R.string.scheduled_task_not_started))
+            return ScheduledRunEnd.NOT_STARTED
+        }
+        runner.stop(task.threadId)
+        post(task, context.getString(R.string.scheduled_task_stopped, RUN_LIMIT_MINUTES))
+        return ScheduledRunEnd.STOPPED_AFTER_LIMIT
     }
 
-    /** Waits while a run the user started is going, sends the prompt, and waits for its run to end. */
-    private suspend fun runInThread(task: StoredTask): Long {
+    /** Waits while a run the user started is going, then sends the prompt. Returns the time it was sent. */
+    private suspend fun sendWhenIdle(task: StoredTask): Long {
         val threadId = task.threadId
-        var startedAtMillis: Long
         while (true) {
             runner.runningThreadIds.first { running -> threadId !in running }
-            startedAtMillis = System.currentTimeMillis()
+            val startedAtMillis = System.currentTimeMillis()
             // The screen sends on the main thread too, so the two never start a run at once.
             val sent = withContext(Dispatchers.Main) { runner.sendIfIdle(threadId, messageFor(task)) }
             if (sent) {
-                break
+                return startedAtMillis
             }
         }
+    }
+
+    /** Posts the approval request if the run waits for one, and returns when the run ends. */
+    private suspend fun waitForRunEnd(task: StoredTask) {
+        val threadId = task.threadId
         coroutineScope {
             val approvalWatch = launch {
                 runner.pendingApprovals.first { pending -> threadId in pending }
@@ -55,20 +71,25 @@ class ScheduledTaskRun(
             runner.runningThreadIds.first { running -> threadId !in running }
             approvalWatch.cancel()
         }
-        return startedAtMillis
     }
 
-    /** The run's last answer or error, cut to what a notification shows well. */
-    private suspend fun answerSince(threadId: String, startedAtMillis: Long): String {
-        val last = database.messageDao().listThread(threadId).lastOrNull { row ->
+    /** Posts the run's last answer or error, cut to what a notification shows well, and returns how the run ended. */
+    private suspend fun reportAnswer(task: StoredTask, startedAtMillis: Long): ScheduledRunEnd {
+        val last = database.messageDao().listThread(task.threadId).lastOrNull { row ->
             val isAnswerOrError = row.role == Role.ASSISTANT.name || row.role == HistoryMapper.ERROR_ROLE
             row.createdAtMillis >= startedAtMillis && isAnswerOrError && row.text.isNotBlank()
-        } ?: return context.getString(R.string.scheduled_task_no_answer)
+        }
+        if (last == null) {
+            post(task, context.getString(R.string.scheduled_task_no_answer))
+            return ScheduledRunEnd.NO_ANSWER
+        }
         val text = last.text.trim().take(MAX_NOTIFICATION_CHARACTERS)
         if (last.role == HistoryMapper.ERROR_ROLE) {
-            return context.getString(R.string.scheduled_task_failed, text)
+            post(task, context.getString(R.string.scheduled_task_failed, text))
+            return ScheduledRunEnd.FAILED
         }
-        return text
+        post(task, text)
+        return ScheduledRunEnd.ANSWERED
     }
 
     /** One notification per task; the answer replaces the approval request. */
@@ -78,9 +99,10 @@ class ScheduledTaskRun(
 
     private fun messageFor(task: StoredTask) = "Scheduled task \"${task.title}\": ${task.prompt}"
 
-    private companion object {
+    companion object {
         /** WorkManager stops a worker after 10 minutes; this leaves time to stop the run and post. */
         const val RUN_LIMIT_MINUTES = 9
-        const val MAX_NOTIFICATION_CHARACTERS = 2_000
+
+        private const val MAX_NOTIFICATION_CHARACTERS = 2_000
     }
 }

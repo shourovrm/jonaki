@@ -30,6 +30,8 @@ data class SettingsUiState(
     val linkedFolderName: String? = null,
     /** Reminders and scheduled tasks, soonest first (plan M9). */
     val scheduledItems: List<ScheduledItemUi> = emptyList(),
+    /** The latest scheduled runs, newest first, under the list (D-198). */
+    val pastRuns: List<ScheduledRunUi> = emptyList(),
     /** Remote MCP servers the mcp tool reaches (D-104). */
     val mcpServers: List<McpServerUi> = emptyList(),
     /** Whether the MCP server list is open under its row on Settings > Tools; kept while a page opened from it is in front (D-197). */
@@ -406,6 +408,10 @@ object SettingsSample {
         // A 40-character folder name checks that the summary keeps one line (D-029).
         linkedFolderName = "Thesis drafts and supervisor notes 2026",
         scheduledItems = listOf(ScheduledItemUi("reminder:1", "Call Abba", "Daily · Sun 4 Oct, 08:00")),
+        pastRuns = listOf(
+            ScheduledRunUi("Morning news", "Planned 07:00 · started 07:12 · answered"),
+            ScheduledRunUi("Price check", "Planned 16 Nov 2026, 18:00 · started 18:20 · stopped after 9 minutes"),
+        ),
         personas = listOf(PersonaRowUi("1", "Thesis supervisor who asks for sources")),
         subagentModels = listOf(
             SubagentModelRowUi("researcher", selectedKey = null, defaultIsCheapest = false),
