@@ -19,6 +19,7 @@ import app.jonaki.core.agent.SubagentEnding
 import app.jonaki.core.agent.SubagentRunner
 import app.jonaki.core.storage.SubagentEntity
 import app.jonaki.core.storage.SubagentStatus
+import app.jonaki.feature.chat.ApprovalPreviewUi
 import app.jonaki.feature.chat.NotesBoardUi
 import app.jonaki.feature.chat.RunNoteUi
 import app.jonaki.feature.chat.SubagentUi
@@ -33,6 +34,8 @@ import app.jonaki.feature.chat.MemoryLineAction
 import app.jonaki.feature.chat.MemoryLineText
 import app.jonaki.run.BackgroundModel
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -147,7 +150,54 @@ object ChatItems {
             afterOutsideContent = pending.afterOutsideContent,
             subagentsAfter = pending.subagentsAfter,
             costWarning = costWarningFor(pending.subagentsAfter, subagentLimits, subagentTypeNames),
+            preview = approvalPreviewOf(pending.toolName, pending.toolCall.argumentsJson),
         )
+    }
+
+    /** The text an edit_file or write_file call changes; null for other tools and for arguments that cannot be read (D-194). */
+    private fun approvalPreviewOf(toolName: String, argumentsJson: String): ApprovalPreviewUi? {
+        val arguments = runCatching { Json.parseToJsonElement(argumentsJson) as? JsonObject }.getOrNull() ?: return null
+        return when (toolName) {
+            EDIT_FILE_TOOL -> editPreviewOf(arguments)
+            WRITE_FILE_TOOL -> writePreviewOf(arguments)
+            else -> null
+        }
+    }
+
+    /** Several edits join their old texts and their new texts, each group separated by a blank line. */
+    private fun editPreviewOf(arguments: JsonObject): ApprovalPreviewUi? {
+        val edits = arguments["edits"] as? JsonArray ?: return null
+        val removed = mutableListOf<String>()
+        val added = mutableListOf<String>()
+        for (edit in edits) {
+            val editObject = edit as? JsonObject ?: return null
+            removed += stringOf(editObject["old_text"]) ?: return null
+            added += stringOf(editObject["new_text"]) ?: return null
+        }
+        if (removed.isEmpty()) {
+            return null
+        }
+        return ApprovalPreviewUi(
+            removed = previewLinesOf(removed.joinToString("\n\n")),
+            added = previewLinesOf(added.joinToString("\n\n")),
+        )
+    }
+
+    /** A new file removes nothing; its content is all added. */
+    private fun writePreviewOf(arguments: JsonObject): ApprovalPreviewUi? {
+        val content = stringOf(arguments["content"]) ?: return null
+        return ApprovalPreviewUi(removed = "", added = previewLinesOf(content))
+    }
+
+    private fun stringOf(element: JsonElement?): String? = (element as? JsonPrimitive)?.takeIf { primitive -> primitive.isString }?.content
+
+    /** The first lines of [text], with "…" as a last line when more were cut. */
+    private fun previewLinesOf(text: String): String {
+        val lines = text.trimEnd('\n').lines()
+        if (lines.size <= PREVIEW_MAX_LINES) {
+            return lines.joinToString("\n")
+        }
+        return (lines.take(PREVIEW_MAX_LINES) + "…").joinToString("\n")
     }
 
     /**
@@ -396,6 +446,11 @@ object ChatItems {
     }
 
     private const val ARTIFACT_TOOL = "artifact"
+    private const val EDIT_FILE_TOOL = "edit_file"
+    private const val WRITE_FILE_TOOL = "write_file"
+
+    /** A phone screen has room for about this many preview lines; more would push the buttons off it (D-194). */
+    private const val PREVIEW_MAX_LINES = 12
 
     /** Its steps open the code sheet (D-090) and its install errors show the Python card (D-094). */
     private const val RUN_CODE_TOOL = "run_code"

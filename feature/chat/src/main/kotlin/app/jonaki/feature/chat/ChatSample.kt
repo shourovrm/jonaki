@@ -23,7 +23,12 @@ object ChatSample {
                     RunNoteUi("n2", "Three sources should be enough for a short summary.", isReasoning = true, beforeStepId = null),
                 ),
             ),
-            ChatItem.Approval("s4", "write_file", "Create work/sample-size-notes.md (2.3 KB)"),
+            ChatItem.Approval(
+                "s4",
+                "write_file",
+                "Create work/sample-size-notes.md (2.3 KB)",
+                preview = ApprovalPreviewUi("", "# Sample size\n\nAt least 150 respondents for a hospital survey."),
+            ),
             ChatItem.AssistantMessage(
                 "a1",
                 "So far, the clearest guidance comes from a 2023 review in *BMC Medical Research Methodology*, which recommends at least **150 respondents** for a",

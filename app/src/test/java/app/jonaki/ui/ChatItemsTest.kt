@@ -9,6 +9,7 @@ import app.jonaki.core.storage.SubagentEntity
 import app.jonaki.run.PendingApproval
 import kotlinx.coroutines.CompletableDeferred
 import app.jonaki.core.agent.SubagentRunner
+import app.jonaki.feature.chat.ApprovalPreviewUi
 import app.jonaki.feature.chat.ChatItem
 import app.jonaki.feature.chat.NotesBoardUi
 import app.jonaki.feature.chat.RunNoteUi
@@ -535,6 +536,47 @@ class ChatItemsTest {
 
         assertEquals(false, card.offersThreadAllowance)
         assertEquals(true, card.afterOutsideContent)
+    }
+
+    /** The card's preview of a file change: what it removes and what it adds (D-194). */
+    private fun approvalCardFor(call: ToolCall): ChatItem.Approval {
+        val rows = listOf(row("u1", "USER", "go"), row("a1", "ASSISTANT", "", calls = listOf(call)))
+        val steps = listOf(step(call.id, call.toolName, "WAITING_FOR_APPROVAL", call.argumentsJson, started = 1_000))
+        val pending = PendingApproval("t", call.toolName, call, CompletableDeferred())
+        return ChatItems.build(rows, steps, isRunning = true, pendingApprovals = listOf(pending), stepWords = englishStepWords).last() as ChatItem.Approval
+    }
+
+    @Test
+    fun anEditCardPreviewsTheOldAndNewText() {
+        val call = ToolCall("c1", "edit_file", """{"path":"work/notes.md","edits":[{"old_text":"draft","new_text":"final"}]}""")
+
+        assertEquals(ApprovalPreviewUi("draft", "final"), approvalCardFor(call).preview)
+    }
+
+    @Test
+    fun aWriteCardPreviewsTheContentAsAddedText() {
+        val call = ToolCall("c1", "write_file", """{"path":"work/notes.md","content":"hello"}""")
+
+        assertEquals(ApprovalPreviewUi("", "hello"), approvalCardFor(call).preview)
+    }
+
+    @Test
+    fun aPreviewLongerThanTheLineLimitIsCutWithAnEllipsisLine() {
+        val content = (1..15).joinToString("\\n") { number -> "line $number" }
+        val call = ToolCall("c1", "write_file", """{"path":"work/notes.md","content":"$content"}""")
+
+        val added = approvalCardFor(call).preview!!.added.lines()
+
+        assertEquals(13, added.size)
+        assertEquals("line 12", added[11])
+        assertEquals("…", added.last())
+    }
+
+    @Test
+    fun aWebFetchCardHasNoPreview() {
+        val call = ToolCall("c1", "web_fetch", """{"url":"https://example.com"}""")
+
+        assertNull(approvalCardFor(call).preview)
     }
 
     /** The card says it goes over the cap and names the highest cost cap of any type. */

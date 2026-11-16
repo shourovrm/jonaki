@@ -275,6 +275,8 @@ sealed interface ChatItem {
         val subagentsAfter: Int? = null,
         /** Set above the user's warning number of subagents in one message (D-137, D-138). */
         val costWarning: SubagentCostWarning? = null,
+        /** The text an edit_file or write_file call changes; the card's Preview shows it (D-194). Null for other tools and unreadable arguments. */
+        val preview: ApprovalPreviewUi? = null,
     ) : ChatItem
 
     /** Under the answer of a turn that used delegate: opens the work sheet (D-126). */
@@ -403,6 +405,10 @@ data class StepUi(
     /** What the guard said about this call and its result, one or two lines; null when no guard was asked. */
     val guardNote: String? = null,
 )
+
+/** The text an edit_file or write_file call will remove and add, shown by the approval card's Preview (D-194). */
+@Immutable
+data class ApprovalPreviewUi(val removed: String, val added: String)
 
 enum class StepUiStatus {
     DONE,

@@ -84,6 +84,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -711,13 +712,14 @@ internal fun UserBubble(text: String) {
 private fun ApprovalCard(approval: ChatItem.Approval, onChoice: (String, ApprovalChoice) -> Unit) {
     val container = MaterialTheme.colorScheme.primaryContainer
     val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    var showPreview by rememberSaveable(approval.id) { mutableStateOf(false) }
     Surface(color = container, contentColor = onContainer, shape = MaterialTheme.shapes.large) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    stringResource(R.string.chat_approval_title, approval.toolName),
+                    approvalTitle(approval.toolName),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
@@ -758,6 +760,18 @@ private fun ApprovalCard(approval: ChatItem.Approval, onChoice: (String, Approva
                     )
                 }
             }
+            val preview = approval.preview
+            if (preview != null) {
+                if (showPreview) {
+                    ApprovalPreview(preview)
+                }
+                TextButton(
+                    onClick = { showPreview = !showPreview },
+                    colors = ButtonDefaults.textButtonColors(contentColor = onContainer),
+                ) {
+                    Text(stringResource(if (showPreview) R.string.chat_approval_preview_hide else R.string.chat_approval_preview))
+                }
+            }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.Center,
@@ -785,6 +799,67 @@ private fun ApprovalCard(approval: ChatItem.Approval, onChoice: (String, Approva
                 ) {
                     Text(stringResource(R.string.chat_approval_deny))
                 }
+            }
+        }
+    }
+}
+
+/** The card's question in plain words; a tool without one of its own is named by its step label (D-194). */
+@Composable
+private fun approvalTitle(toolName: String): String =
+    when (toolName) {
+        "write_file" -> stringResource(R.string.chat_approval_title_write_file)
+        "edit_file" -> stringResource(R.string.chat_approval_title_edit_file)
+        "share_file" -> stringResource(R.string.chat_approval_title_share_file)
+        "export_pdf" -> stringResource(R.string.chat_approval_title_export_pdf)
+        "run_code" -> stringResource(R.string.chat_approval_title_run_code)
+        "web_fetch" -> stringResource(R.string.chat_approval_title_web_fetch)
+        "web_search" -> stringResource(R.string.chat_approval_title_web_search)
+        "youtube_summarize" -> stringResource(R.string.chat_approval_title_youtube_summarize)
+        "delegate" -> stringResource(R.string.chat_approval_title_delegate)
+        "phone" -> stringResource(R.string.chat_approval_title_phone)
+        "schedule" -> stringResource(R.string.chat_approval_title_schedule)
+        "mcp" -> stringResource(R.string.chat_approval_title_mcp)
+        "memory" -> stringResource(R.string.chat_approval_title_memory)
+        "generate_image", "generate_vector_image" -> stringResource(R.string.chat_approval_title_generate_image)
+        "generate_video" -> stringResource(R.string.chat_approval_title_generate_video)
+        "propose_skill" -> stringResource(R.string.chat_approval_title_propose_skill)
+        else -> stringResource(R.string.chat_approval_title, stepLabel(toolName))
+    }
+
+/** A line without breaks, such as a minified file, wraps this often and then ends in "…". */
+private const val PREVIEW_LINE_WRAPS = 3
+
+/** The lines an approval removes ("- ", error colour) and adds ("+ "); each line wraps, so none runs off the screen (D-194). */
+@Composable
+private fun ApprovalPreview(preview: ApprovalPreviewUi) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+    ) {
+        Column(Modifier.padding(10.dp)) {
+            if (preview.removed.isNotEmpty()) {
+                for (line in preview.removed.lines()) {
+                    Text(
+                        "- $line",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontFamily = FontFamily.Monospace,
+                        color = MaterialTheme.colorScheme.error,
+                        maxLines = PREVIEW_LINE_WRAPS,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            for (line in preview.added.lines()) {
+                Text(
+                    "+ $line",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = PREVIEW_LINE_WRAPS,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
