@@ -81,7 +81,7 @@ object McpServerForm {
         return null
     }
 
-    private fun isWebAddress(url: String): Boolean {
+    internal fun isWebAddress(url: String): Boolean {
         val scheme = listOf("https://", "http://").firstOrNull { prefix -> url.startsWith(prefix, ignoreCase = true) }
             ?: return false
         val host = url.substring(scheme.length).substringBefore('/').substringBefore(':')
@@ -262,4 +262,4 @@ private fun messageFor(problem: McpServerForm.Problem): Int = when (problem) {
 }
 
 private const val NEW_SERVER = "new"
-private const val MAX_NAME_LENGTH = 40
+internal const val MAX_NAME_LENGTH = 40

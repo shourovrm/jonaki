@@ -44,6 +44,15 @@
     <string name="settings_mcp_name_missing">Enter a name</string>
     <string name="settings_mcp_name_taken">Name already used</string>
     <string name="settings_mcp_url_invalid">Enter an http or https URL</string>
+    <string name="settings_mcp_known_deepwiki">Ask about any public GitHub repo</string>
+    <string name="settings_mcp_known_context7">Current docs for code libraries</string>
+    <string name="settings_mcp_known_exa">Web and code search</string>
+    <string name="settings_mcp_known_huggingface">Models, datasets and papers</string>
+    <string name="settings_mcp_known_cloudflare_docs">Search Cloudflare\'s documentation</string>
+    <string name="settings_mcp_known_github">Repos, issues and pull requests</string>
+    <string name="settings_mcp_refused_computer">Starts with a command, so it runs on a computer. Jonaki needs a web address.</string>
+    <string name="settings_mcp_refused_headers">Has several headers. Jonaki keeps one header per server.</string>
+    <string name="settings_mcp_refused_address">Has no web address.</string>
     <string name="settings_section_files">Files</string>
     <string name="settings_link_folder">Link folder</string>
     <string name="settings_linked_folder">Linked folder</string>

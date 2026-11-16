@@ -2,6 +2,9 @@ package app.jonaki.tools.mcp
 
 import kotlinx.serialization.json.JsonObject
 
+/** The longest server name; the Settings form enforces the same limit (D-197). */
+const val MAX_SERVER_NAME_LENGTH = 40
+
 /**
  * One remote MCP server the user added in Settings. [headerName] and
  * [headerValue] are an optional header sent with every request, for example
