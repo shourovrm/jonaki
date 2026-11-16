@@ -8,7 +8,7 @@ import app.jonaki.core.ui.ThemeMode
 import app.jonaki.core.ui.ThinkingChoice
 
 // The D-029 check for the model sheet: 360 dp wide at font scale 1.3, with a
-// 40-character chat model name and a 40-character image model name.
+// 40-character chat model name, image model name and video model name.
 
 @Composable
 private fun ModelSheetPreviewContent(state: ChatUiState) {
@@ -18,10 +18,13 @@ private fun ModelSheetPreviewContent(state: ChatUiState) {
             selectedKey = state.selectedModelKey,
             imageChoices = state.imageModelChoices,
             selectedImageKey = state.selectedImageModelKey,
+            videoChoices = state.videoModelChoices,
+            selectedVideoKey = state.selectedVideoModelKey,
             thinking = ThinkingChoice.DEFAULT,
             onThinkingChange = {},
             onSelect = {},
             onSelectImage = {},
+            onSelectVideo = {},
             onEditModels = {},
         )
     }
@@ -44,5 +47,12 @@ private fun ModelSheetOwnPickPreview() {
 @Composable
 private fun ModelSheetWithoutImageModelsPreview() {
     val state = ChatSample.withUsage.copy(imageModelChoices = emptyList(), selectedImageModelKey = null)
+    JonakiTheme(ThemeMode.LIGHT) { ModelSheetPreviewContent(state) }
+}
+
+@Preview(name = "Model sheet without video models", widthDp = 360, heightDp = 700, fontScale = 1.3f)
+@Composable
+private fun ModelSheetWithoutVideoModelsPreview() {
+    val state = ChatSample.withUsage.copy(videoModelChoices = emptyList(), selectedVideoModelKey = null)
     JonakiTheme(ThemeMode.LIGHT) { ModelSheetPreviewContent(state) }
 }

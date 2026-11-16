@@ -44,7 +44,7 @@ import app.jonaki.core.ui.ThinkingChoice
 import app.jonaki.core.ui.ThinkingChoiceRow
 import app.jonaki.core.ui.UsageFormat
 
-/** Picks the model for this thread from the user's scoped models (D-027), and its image model below them. */
+/** Picks the model for this thread from the user's scoped models (D-027), and its image and video models below them. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ModelSheet(
@@ -53,10 +53,13 @@ internal fun ModelSheet(
     imageChoices: List<ImageModelChoiceUi>,
     selectedImageKey: String?,
     selectedVectorImageKey: String? = null,
+    videoChoices: List<VideoModelChoiceUi>,
+    selectedVideoKey: String?,
     thinking: ThinkingChoice,
     onThinkingChange: (ThinkingChoice) -> Unit,
     onSelect: (modelKey: String) -> Unit,
     onSelectImage: (modelKey: String) -> Unit,
+    onSelectVideo: (modelKey: String) -> Unit,
     onEditModels: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -67,16 +70,19 @@ internal fun ModelSheet(
             imageChoices = imageChoices,
             selectedImageKey = selectedImageKey,
             selectedVectorImageKey = selectedVectorImageKey,
+            videoChoices = videoChoices,
+            selectedVideoKey = selectedVideoKey,
             thinking = thinking,
             onThinkingChange = onThinkingChange,
             onSelect = onSelect,
             onSelectImage = onSelectImage,
+            onSelectVideo = onSelectVideo,
             onEditModels = onEditModels,
         )
     }
 }
 
-/** The sheet's body, apart from the sheet so that previews can show it. One scrolling list holds both sections. */
+/** The sheet's body, apart from the sheet so that previews can show it. One scrolling list holds all three sections. */
 @Composable
 internal fun ModelSheetContent(
     choices: List<ModelChoiceUi>,
@@ -84,10 +90,13 @@ internal fun ModelSheetContent(
     imageChoices: List<ImageModelChoiceUi>,
     selectedImageKey: String?,
     selectedVectorImageKey: String? = null,
+    videoChoices: List<VideoModelChoiceUi>,
+    selectedVideoKey: String?,
     thinking: ThinkingChoice,
     onThinkingChange: (ThinkingChoice) -> Unit,
     onSelect: (modelKey: String) -> Unit,
     onSelectImage: (modelKey: String) -> Unit,
+    onSelectVideo: (modelKey: String) -> Unit,
     onEditModels: () -> Unit,
 ) {
     Column(
@@ -133,6 +142,14 @@ internal fun ModelSheetContent(
             }
             Spacer(Modifier.height(8.dp))
         }
+        if (videoChoices.isNotEmpty()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 8.dp))
+            SheetTitle(stringResource(R.string.chat_video_model_title))
+            for (choice in videoChoices) {
+                VideoModelRow(choice, isSelected = choice.key == selectedVideoKey, onClick = { onSelectVideo(choice.key) })
+            }
+            Spacer(Modifier.height(8.dp))
+        }
     }
 }
 
@@ -157,16 +174,37 @@ private fun ImageModelRow(choice: ImageModelChoiceUi, isSelected: Boolean, onCli
             if (choice.isDefault) DefaultMark()
         },
     ) {
-        choice.priceText?.let { priceText ->
-            Text(
-                priceText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        choice.priceText?.let { priceText -> PriceLine(priceText) }
     }
+}
+
+/** A video model: its name and service like an image model's, its price per second, and a mark on the starred default (D-196). */
+@Composable
+private fun VideoModelRow(choice: VideoModelChoiceUi, isSelected: Boolean, onClick: () -> Unit) {
+    ChoiceRow(
+        name = choice.name,
+        serviceName = choice.serviceName,
+        isSelected = isSelected,
+        onClick = onClick,
+        trailing = {
+            // Outside the weighted name column, so a long name ends in "…" and the mark keeps its width (D-029).
+            if (choice.isDefault) DefaultMark()
+        },
+    ) {
+        choice.priceText?.let { priceText -> PriceLine(priceText) }
+    }
+}
+
+/** A row's price in the unit billed; one line that ends in "…" when it is too long. */
+@Composable
+private fun PriceLine(priceText: String) {
+    Text(
+        priceText,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** The star Settings puts on the default image model, with the word beside it. */

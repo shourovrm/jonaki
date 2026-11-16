@@ -226,4 +226,95 @@ class ThreadImageChoicesTest {
         assertEquals(vectorPro, choices.vectorChoiceFor("thread-1"))
         assertTrue(reopened().byThread.value.isEmpty())
     }
+
+    private val grok = "openrouter:x-ai/grok-imagine"
+    private val hailuo = "openrouter:minimax/hailuo"
+    private val videoKeys = listOf(grok, hailuo)
+
+    @Test
+    fun `with no video pick the thread follows the starred video model`() {
+        val choices = ThreadImageChoices(file)
+
+        assertEquals(hailuo, choices.effectiveVideoModelKey("thread-1", videoKeys, starredDefault = hailuo))
+    }
+
+    @Test
+    fun `a usable video pick wins over the starred video model`() {
+        val choices = ThreadImageChoices(file)
+        choices.chooseVideo("thread-1", grok, starredDefault = hailuo)
+
+        assertEquals(grok, choices.effectiveVideoModelKey("thread-1", videoKeys, starredDefault = hailuo))
+        assertEquals(hailuo, choices.effectiveVideoModelKey("thread-2", videoKeys, starredDefault = hailuo))
+    }
+
+    @Test
+    fun `a video pick whose model was removed falls back to the starred video model`() {
+        val choices = ThreadImageChoices(file)
+        choices.chooseVideo("thread-1", grok, starredDefault = hailuo)
+
+        assertEquals(hailuo, choices.effectiveVideoModelKey("thread-1", listOf(hailuo), starredDefault = hailuo))
+    }
+
+    @Test
+    fun `a video pick and a starred video model that are both gone fall back to the first usable model`() {
+        val choices = ThreadImageChoices(file)
+        choices.chooseVideo("thread-1", grok, starredDefault = hailuo)
+
+        assertEquals(hailuo, choices.effectiveVideoModelKey("thread-1", listOf(hailuo), starredDefault = "openrouter:gone"))
+        assertNull(choices.effectiveVideoModelKey("thread-1", emptyList(), starredDefault = hailuo))
+    }
+
+    @Test
+    fun `a video pick survives a restart and leaves the image picks alone`() {
+        val choices = ThreadImageChoices(file)
+        choices.chooseVideo("thread-1", grok, starredDefault = hailuo)
+        choices.choose("thread-1", gemini, starredDefault = flux)
+
+        val restored = reopened()
+        assertEquals(grok, restored.videoChoiceFor("thread-1"))
+        assertEquals(gemini, restored.choiceFor("thread-1"))
+        assertNull(restored.vectorChoiceFor("thread-1"))
+    }
+
+    @Test
+    fun `choosing the starred video model follows the default again`() {
+        val choices = ThreadImageChoices(file)
+        choices.chooseVideo("thread-1", grok, starredDefault = hailuo)
+        choices.chooseVideo("thread-1", hailuo, starredDefault = hailuo)
+
+        assertNull(reopened().videoChoiceFor("thread-1"))
+        assertEquals(grok, choices.effectiveVideoModelKey("thread-1", videoKeys, starredDefault = grok))
+    }
+
+    @Test
+    fun `a file written before video picks existed loads with no video pick`() {
+        file.writeText("""{"thread-1":"$gemini"}""")
+
+        val choices = ThreadImageChoices(file)
+        assertEquals(gemini, choices.choiceFor("thread-1"))
+        assertNull(choices.videoChoiceFor("thread-1"))
+    }
+
+    @Test
+    fun `pruning and clearing treat the video pick like the others`() {
+        val choices = ThreadImageChoices(file)
+        choices.chooseVideo("thread-1", grok, starredDefault = hailuo)
+        choices.chooseVideo("thread-2", grok, starredDefault = hailuo)
+
+        choices.pruneTo(setOf("thread-1"))
+        assertEquals(mapOf(ThreadImageChoices.videoKeyOf("thread-1") to grok), reopened().byThread.value)
+
+        choices.clear("thread-1")
+        assertTrue(reopened().byThread.value.isEmpty())
+    }
+
+    @Test
+    fun `an incognito video pick stays in memory only`() {
+        val choices = ThreadImageChoices(file)
+        choices.chooseVideo("incognito-1", grok, starredDefault = hailuo, keepOnDisk = false)
+        choices.chooseVideo("thread-1", grok, starredDefault = hailuo)
+
+        assertEquals(grok, choices.videoChoiceFor("incognito-1"))
+        assertEquals(mapOf(ThreadImageChoices.videoKeyOf("thread-1") to grok), reopened().byThread.value)
+    }
 }

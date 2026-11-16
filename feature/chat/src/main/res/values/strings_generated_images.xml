@@ -3,6 +3,7 @@
     <string name="chat_generated_image_save">Save</string>
     <string name="chat_generated_image_share">Share</string>
     <string name="chat_image_model_title">Image model</string>
+    <string name="chat_video_model_title">Video model</string>
     <string name="chat_image_model_default">Default</string>
     <string name="chat_image_svg_tag">SVG</string>
     <string name="chat_prompt_title">Prompt</string>

@@ -6,7 +6,6 @@ import org.junit.Test
 
 class MediaModeCallTest {
     private val everything = MediaCallOptions(
-        modelKey = "openrouter:some/model",
         isHighQuality = true,
         aspectRatio = "16:9",
         durationSeconds = 6,
@@ -19,9 +18,9 @@ class MediaModeCallTest {
     }
 
     @Test
-    fun aPictureTakesModelQualityAndShapeButNoVideoSetting() {
+    fun aPictureTakesQualityAndShapeButNoVideoSetting() {
         assertEquals(
-            """{"prompt":"a door","model":"openrouter:some/model","quality":"high","aspect_ratio":"16:9"}""",
+            """{"prompt":"a door","quality":"high","aspect_ratio":"16:9"}""",
             MediaModeCall.arguments("a door", MediaKind.PICTURE, everything).toString(),
         )
     }
@@ -45,17 +44,17 @@ class MediaModeCallTest {
     }
 
     @Test
-    fun aVectorImageTakesModelAndShapeButNoQuality() {
+    fun aVectorImageTakesShapeButNoQuality() {
         assertEquals(
-            """{"prompt":"a logo","model":"openrouter:some/model","aspect_ratio":"16:9"}""",
+            """{"prompt":"a logo","aspect_ratio":"16:9"}""",
             MediaModeCall.arguments("a logo", MediaKind.VECTOR, everything).toString(),
         )
     }
 
     @Test
-    fun aVideoTakesModelLengthAndSizeButNoPictureSetting() {
+    fun aVideoTakesLengthAndSizeButNoPictureSetting() {
         assertEquals(
-            """{"prompt":"a river","model":"openrouter:some/model","duration_seconds":6,"resolution":"720p"}""",
+            """{"prompt":"a river","duration_seconds":6,"resolution":"720p"}""",
             MediaModeCall.arguments("a river", MediaKind.VIDEO, everything).toString(),
         )
     }

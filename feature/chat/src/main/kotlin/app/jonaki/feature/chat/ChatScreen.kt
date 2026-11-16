@@ -122,6 +122,8 @@ fun ChatScreen(
     onModelSelect: (modelKey: String) -> Unit = {},
     /** An image model was picked in the model sheet; generate_image uses it from the next call in this thread. */
     onImageModelSelect: (modelKey: String) -> Unit = {},
+    /** A video model was picked in the model sheet; generate_video uses it from the next call in this thread (D-196). */
+    onVideoModelSelect: (modelKey: String) -> Unit = {},
     /** "Edit list" in the model sheet: open the models in Settings. */
     onEditModels: () -> Unit = {},
     /** Rename in the overflow menu: the app shows the rename dialog. */
@@ -325,6 +327,12 @@ fun ChatScreen(
                 onSelectImage = { modelKey ->
                     openSheet = ChatSheet.NONE
                     onImageModelSelect(modelKey)
+                },
+                videoChoices = state.videoModelChoices,
+                selectedVideoKey = state.selectedVideoModelKey,
+                onSelectVideo = { modelKey ->
+                    openSheet = ChatSheet.NONE
+                    onVideoModelSelect(modelKey)
                 },
                 thinking = state.threadThinking,
                 onThinkingChange = onThinkingChange,

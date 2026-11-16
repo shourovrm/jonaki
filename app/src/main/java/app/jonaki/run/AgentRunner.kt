@@ -190,6 +190,7 @@ class AgentRunner(
             httpClient = httpClient,
             videoModelList = list,
             scope = scope,
+            threadImageChoices = threadImageChoices,
             saveUsage = backgroundModel::saveUsage,
         )
     }
@@ -710,7 +711,7 @@ class AgentRunner(
                 stepCounts.update { current -> current + (threadId to (current[threadId] ?: 0) + 1) }
             },
             // Saved on the assistant row that holds the call; with no usage on it, no cost counts to this model.
-            modelKey = modelKeyFor(thread) ?: options.modelKey ?: mediaModelKeyFor(threadId, kind).orEmpty(),
+            modelKey = modelKeyFor(thread) ?: mediaModelKeyFor(threadId, kind).orEmpty(),
             priceOf = { null },
         )
         val toolContext = ToolContext(
@@ -745,7 +746,7 @@ class AgentRunner(
     private fun mediaModelKeyFor(threadId: String, kind: MediaKind): String? = when (kind) {
         MediaKind.PICTURE -> defaultImageModelFor(threadId)
         MediaKind.VECTOR -> defaultVectorImageModelFor(threadId)
-        MediaKind.VIDEO -> settings.snapshot.value.videoModels.defaultModelKey
+        MediaKind.VIDEO -> videoSetup?.defaultModelKeyFor(threadId)
     }
 
     /**

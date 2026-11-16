@@ -16,8 +16,6 @@ import kotlinx.serialization.json.putJsonArray
  * thread's own model (or the starred one) and its low-cost defaults.
  */
 data class MediaCallOptions(
-    /** "service:modelId". */
-    val modelKey: String? = null,
     /** Picture only: true for High, false for Standard. */
     val isHighQuality: Boolean? = null,
     /** Picture and vector image, for example "16:9". */
@@ -50,7 +48,6 @@ object MediaModeCall {
             if (kind == null) {
                 return@buildJsonObject
             }
-            options.modelKey?.let { modelKey -> put("model", modelKey) }
             if (kind == MediaKind.PICTURE) {
                 options.isHighQuality?.let { isHigh -> put("quality", if (isHigh) "high" else "standard") }
                 if (options.referenceImages.isNotEmpty()) {

@@ -14,14 +14,14 @@ import kotlin.math.roundToInt
 /**
  * What the user set in the settings sheets of media mode while a chat is
  * open (D-174). A null value means "not set": the tool then uses its own
- * default, and the screen shows that default. The model of a picture or a
- * vector image is not here: it is the thread's own image model (D-167).
+ * default, and the screen shows that default. No model is here: a picture's
+ * or vector image's model is the thread's image model (D-167), and a video's
+ * is the thread's video model (D-196).
  */
 data class MediaChoices(
     val isHighQuality: Boolean? = null,
     val pictureShape: String? = null,
     val vectorShape: String? = null,
-    val videoModelKey: String? = null,
     val videoLengthSeconds: Int? = null,
     val videoResolution: String? = null,
 ) {
@@ -35,26 +35,18 @@ data class MediaChoices(
         }
         is MediaSettingChange.Length -> copy(videoLengthSeconds = change.seconds)
         is MediaSettingChange.Size -> copy(videoResolution = change.size)
+        // Another video model may support other lengths and sizes, so those go back to its defaults.
         is MediaSettingChange.Model -> when (kind) {
-            // Another model may support other lengths and sizes, so those go back to its defaults.
-            MediaKind.VIDEO -> copy(videoModelKey = change.modelKey, videoLengthSeconds = null, videoResolution = null)
+            MediaKind.VIDEO -> copy(videoLengthSeconds = null, videoResolution = null)
             MediaKind.PICTURE, MediaKind.VECTOR -> this
         }
     }
 
-    /**
-     * The arguments a send of [kind] adds to the prompt. A video model that is
-     * no longer among [usableVideoModelKeys] (removed in Settings meanwhile) is
-     * left out, so the tool falls back to the starred one.
-     */
-    fun callOptionsFor(kind: MediaKind, usableVideoModelKeys: List<String>): MediaCallOptions = when (kind) {
+    /** The arguments a send of [kind] adds to the prompt. */
+    fun callOptionsFor(kind: MediaKind): MediaCallOptions = when (kind) {
         MediaKind.PICTURE -> MediaCallOptions(isHighQuality = isHighQuality, aspectRatio = pictureShape)
         MediaKind.VECTOR -> MediaCallOptions(aspectRatio = vectorShape)
-        MediaKind.VIDEO -> MediaCallOptions(
-            modelKey = videoModelKey?.takeIf { key -> key in usableVideoModelKeys },
-            durationSeconds = videoLengthSeconds,
-            resolution = videoResolution,
-        )
+        MediaKind.VIDEO -> MediaCallOptions(durationSeconds = videoLengthSeconds, resolution = videoResolution)
     }
 }
 
@@ -75,7 +67,7 @@ object MediaModeUiBuilder {
      * @param imageChoices the added image models, named and priced like the Settings rows.
      * @param pictureModelKey the model generate_image would use here; null when none.
      * @param vectorModelKey the model generate_vector_image would use here; null when none.
-     * @param videoModelKey the model generate_video would use for a call without a model; null when none.
+     * @param videoModelKey the thread's video model, the one generate_video uses in this thread (D-196); null when none.
      * @param videoModels the added video models that have a key, named and priced like the Settings rows.
      * @param defaultIsHighQuality the "Image quality" of Settings, used until the user picks one in the sheet.
      */
@@ -97,9 +89,8 @@ object MediaModeUiBuilder {
         }
         val pictureModel = imageChoices.firstOrNull { candidate -> candidate.key == pictureModelKey }
         val vectorModel = imageChoices.firstOrNull { candidate -> candidate.key == vectorModelKey }
-        val chosenVideoModelKey = videoModelKeyOf(choices, videoModels, videoModelKey)
-        val videoCall = videoStepText.callFor(chosenVideoModelKey, choices.videoLengthSeconds, choices.videoResolution)
-        val videoModelName = chosenVideoModelKey?.let(videoStepText::displayNameOf)
+        val videoCall = videoStepText.callFor(videoModelKey, choices.videoLengthSeconds, choices.videoResolution)
+        val videoModelName = videoModelKey?.let(videoStepText::displayNameOf)
         val kindRows = availableKinds.map { kind ->
             when (kind) {
                 MediaKind.PICTURE -> MediaKindRowUi(kind, pictureModel?.name, pictureModel?.priceText)
@@ -132,9 +123,9 @@ object MediaModeUiBuilder {
                 ),
             )
             MediaKind.VIDEO -> {
-                val options = videoStepText.optionsFor(chosenVideoModelKey)
+                val options = videoStepText.optionsFor(videoModelKey)
                 // The model's own default length stays among the choices, so the row does not change as one is picked.
-                val defaultLengthSeconds = videoStepText.defaultsFor(chosenVideoModelKey).durationSeconds
+                val defaultLengthSeconds = videoStepText.defaultsFor(videoModelKey).durationSeconds
                 base.copy(
                     modelName = videoModelName,
                     videoLengthText = videoCall.lengthText,
@@ -142,7 +133,7 @@ object MediaModeUiBuilder {
                     videoCostText = videoCall.estimateText,
                     settings = MediaSettingsUi(
                         models = videoModels,
-                        selectedModelKey = chosenVideoModelKey,
+                        selectedModelKey = videoModelKey,
                         lengthsSeconds = spread(options.lengthsSeconds, MAX_CHOICES_IN_A_ROW, mustInclude = defaultLengthSeconds),
                         selectedLengthSeconds = videoCall.durationSeconds,
                         sizes = options.resolutions.take(MAX_CHOICES_IN_A_ROW),
@@ -151,12 +142,6 @@ object MediaModeUiBuilder {
                 )
             }
         }
-    }
-
-    /** The video model the next send uses: the one picked in the sheet while it is still added, else the starred one. */
-    fun videoModelKeyOf(choices: MediaChoices, videoModels: List<MediaModelRowUi>, defaultModelKey: String?): String? {
-        val picked = choices.videoModelKey?.takeIf { key -> videoModels.any { model -> model.key == key } }
-        return picked ?: defaultModelKey
     }
 
     private fun imageModelRows(imageChoices: List<ImageModelChoiceUi>, isVector: Boolean): List<MediaModelRowUi> =

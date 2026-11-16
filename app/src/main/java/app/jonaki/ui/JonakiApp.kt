@@ -97,6 +97,7 @@ import app.jonaki.feature.chat.MediaSettingChange
 import app.jonaki.feature.chat.MediaMode
 import app.jonaki.feature.chat.QueuedMessageUi
 import app.jonaki.feature.chat.UsageUi
+import app.jonaki.feature.chat.VideoModelChoiceUi
 import app.jonaki.core.agent.ZoneInMessages
 import app.jonaki.feature.settings.ZoneChoice
 import app.jonaki.feature.settings.AccountLineUi
@@ -821,6 +822,8 @@ private fun ChatRoute(
     // Likewise the image model picked before the first message; null follows the starred default.
     var imageModelForNewThread by rememberSaveable(threadId) { mutableStateOf<String?>(null) }
     var vectorImageModelForNewThread by rememberSaveable(threadId) { mutableStateOf<String?>(null) }
+    // Likewise the video model (D-196); null follows the starred default.
+    var videoModelForNewThread by rememberSaveable(threadId) { mutableStateOf<String?>(null) }
     var renaming by rememberSaveable(threadId) { mutableStateOf(false) }
     // Style, persona and instructions picked before the first message, like the thinking level above.
     var styleForNewThread by rememberSaveable(threadId, stateSaver = ThreadStyleDraftSaver) { mutableStateOf(ThreadStyleDraft()) }
@@ -931,12 +934,21 @@ private fun ChatRoute(
         addedModelKeys = usableVectorModelKeys,
         starredDefault = null,
     )
-    val videoModelKey = VideoToolSetup.modelKeyOfPlainCall(usableVideoModelKeys, settingsSnapshot.videoModels)
+    val starredVideoModelKey = settingsSnapshot.videoModels.defaultModelKey
+    // The thread's video pick, as generate_video resolves it (D-196); the sheets and the approval card show the same one.
+    val selectedVideoModelKey = ThreadImageChoices.resolve(
+        choice = if (isNew) videoModelForNewThread else imageChoicesByThread[ThreadImageChoices.videoKeyOf(threadId)],
+        addedModelKeys = usableVideoModelKeys,
+        starredDefault = starredVideoModelKey,
+    )
     val imageChoices = imageModelChoices(settingsSnapshot.imageModels, imageLabels)
-    val videoStepText = rememberVideoStepText(application, settingsSnapshot.videoModels)
-    val usableVideoModelRows = videoModelRowsFor(application, settingsSnapshot.videoModels)
+    val videoStepText = rememberVideoStepText(application, settingsSnapshot.videoModels, defaultModelKey = selectedVideoModelKey)
+    val usableVideoRows = videoModelRowsFor(application, settingsSnapshot.videoModels)
         .filter { model -> model.key in usableVideoModelKeys }
-        .map { model -> MediaModelRowUi(model.key, model.name, model.priceText) }
+    val usableVideoModelRows = usableVideoRows.map { model -> MediaModelRowUi(model.key, model.name, model.priceText) }
+    val videoModelChoices = usableVideoRows.map { model ->
+        VideoModelChoiceUi(model.key, model.name, serviceName = OPENROUTER_NAME, priceText = model.priceText, isDefault = model.isDefault)
+    }
     val state = ChatUiState(
         title = thread?.title.orEmpty(),
         isLoading = loadedMessages == null,
@@ -975,6 +987,8 @@ private fun ChatRoute(
         imageModelChoices = imageChoices,
         selectedImageModelKey = selectedImageModelKey,
         selectedVectorImageModelKey = selectedVectorImageModelKey,
+        videoModelChoices = videoModelChoices,
+        selectedVideoModelKey = selectedVideoModelKey,
         usage = usageOf(modelUsage, catalog, threadCost, messages),
         attachments = attachmentsByThread[threadId].orEmpty().map { file -> AttachmentUi(file.id, file.name, previewPath = previewPathOf(file)) },
         editingMessageId = editingMessageId,
@@ -1003,7 +1017,7 @@ private fun ChatRoute(
             imageChoices = imageChoices,
             pictureModelKey = pictureModelKey,
             vectorModelKey = vectorModelKey,
-            videoModelKey = videoModelKey,
+            videoModelKey = selectedVideoModelKey,
             videoStepText = videoStepText,
             videoModels = usableVideoModelRows,
             choices = mediaChoices,
@@ -1023,6 +1037,18 @@ private fun ChatRoute(
             val defaultOfKind = if (isVectorPick) firstVectorModelKey else starredImageModelKey
             scope.launch(Dispatchers.IO) {
                 application.threadImageChoices.choose(threadId, imageModelKey, defaultOfKind, keepOnDisk, isVector = isVectorPick)
+            }
+        }
+    }
+    // The video model is the thread's own pick for generate_video, the same one the media sheet shows (D-196).
+    val selectVideoModel: (String) -> Unit = { videoModelKey ->
+        if (isNew) {
+            // Picking the starred model means "follow the default", as in a thread that has a row.
+            videoModelForNewThread = videoModelKey.takeIf { it != starredVideoModelKey }
+        } else {
+            val keepOnDisk = thread?.incognito != true
+            scope.launch(Dispatchers.IO) {
+                application.threadImageChoices.chooseVideo(threadId, videoModelKey, starredVideoModelKey, keepOnDisk)
             }
         }
     }
@@ -1075,6 +1101,14 @@ private fun ChatRoute(
                         )
                     }
                 }
+                val pickedVideoModel = videoModelForNewThread
+                if (isNew && pickedVideoModel != null) {
+                    withContext(Dispatchers.IO) {
+                        application.threadImageChoices.chooseVideo(
+                            targetThreadId, pickedVideoModel, starredVideoModelKey, keepOnDisk = !isNewIncognito,
+                        )
+                    }
+                }
                 val pickedWebSearch = webSearchForNewThread
                 if (isNew && pickedWebSearch != null) {
                     runner.setWebSearchEnabled(targetThreadId, pickedWebSearch)
@@ -1096,7 +1130,7 @@ private fun ChatRoute(
                         targetThreadId,
                         text,
                         sendAsMediaKind,
-                        mediaChoices.callOptionsFor(sendAsMediaKind, usableVideoModelKeys).copy(referenceImages = inboxPaths),
+                        mediaChoices.callOptionsFor(sendAsMediaKind).copy(referenceImages = inboxPaths),
                         savedText = AttachmentDrafts.messageWith(text, inboxPaths),
                     )
                 } else {
@@ -1111,10 +1145,14 @@ private fun ChatRoute(
         onMediaModeChange = { selected -> mediaKindOn = selected },
         onMediaSettingChange = { change ->
             val kind = activeMediaKind
-            if (kind != null && kind != MediaKind.VIDEO && change is MediaSettingChange.Model) {
-                // A picture's or a vector image's model is the thread's own image model (D-167).
-                selectImageModel(change.modelKey)
-            } else if (kind != null) {
+            if (kind != null && change is MediaSettingChange.Model) {
+                // The model is the thread's own: an image model for a picture or vector image (D-167), a video model (D-196).
+                when (kind) {
+                    MediaKind.PICTURE, MediaKind.VECTOR -> selectImageModel(change.modelKey)
+                    MediaKind.VIDEO -> selectVideoModel(change.modelKey)
+                }
+            }
+            if (kind != null) {
                 mediaChoices = mediaChoices.after(kind, change)
             }
         },
@@ -1154,6 +1192,7 @@ private fun ChatRoute(
             draft = text
         },
         onImageModelSelect = selectImageModel,
+        onVideoModelSelect = selectVideoModel,
         onThinkingChange = { choice ->
             if (isNew) {
                 thinkingForNewThread = choice

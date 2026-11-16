@@ -53,6 +53,12 @@ object ChatSample {
         ImageModelChoiceUi("openrouter:recraft/recraft-v4-pro-vector", "recraft/recraft-v4-pro-vector-illustration-x", "OpenRouter", "\$0.3 per image", isVector = true),
     )
 
+    val videoModels = listOf(
+        VideoModelChoiceUi("openrouter:x-ai/grok-imagine-video", "Grok Imagine Video 1.5 Lite", "OpenRouter", "\$0.03 per second", isDefault = true),
+        // A 40-character name: checks that long names ellipsize in the video section too.
+        VideoModelChoiceUi("openrouter:minimax/hailuo-2.3-fast-preview", "minimax/hailuo-2.3-fast-preview-long-x", "OpenRouter", "\$0.08 per second"),
+    )
+
     /** The running sample with the status strip, model choices and usage filled in (D-027 mockup). */
     val withUsage: ChatUiState = running.copy(
         status = ChatStatusUi(modelName = "GLM 5.3 Flash", contextWindowTokens = 200_000, contextUsedTokens = 48_210, costUsd = 0.0134),
@@ -60,6 +66,8 @@ object ChatSample {
         selectedModelKey = scopedModels.first().key,
         imageModelChoices = imageModels,
         selectedImageModelKey = imageModels.first().key,
+        videoModelChoices = videoModels,
+        selectedVideoModelKey = videoModels.first().key,
         usage = UsageUi(
             totalCostUsd = 0.0134,
             inputTokens = 48_210,

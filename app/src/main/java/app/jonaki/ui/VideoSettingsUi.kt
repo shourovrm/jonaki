@@ -59,14 +59,17 @@ private fun videoListWords(): VideoListWords {
     )
 }
 
-/** The words and facts of the approval card's and the step line's generate_video text. */
+/**
+ * The words and facts of the approval card's and the step line's generate_video text. [defaultModelKey] is
+ * the model a call without a model uses in this thread (D-196), so the card names the model that really runs.
+ */
 @Composable
-internal fun rememberVideoStepText(application: JonakiApplication, videoModels: VideoModels): VideoStepText {
+internal fun rememberVideoStepText(application: JonakiApplication, videoModels: VideoModels, defaultModelKey: String?): VideoStepText {
     val resources = LocalContext.current.resources
     val infos = rememberVideoModelInfos(application, needed = videoModels.modelKeys.isNotEmpty())
     return VideoStepText(
         factsByModelKey = VideoToolSetup.factsByKey(infos),
-        defaultModelKey = videoModels.defaultModelKey,
+        defaultModelKey = defaultModelKey,
         words = VideoStepWords(
             collectsEarlierJob = { jobId -> resources.getString(R.string.step_video_collects, jobId) },
             aboutCost = { dollars -> resources.getString(R.string.step_video_cost_about, dollars) },
@@ -113,7 +116,7 @@ internal fun videoModelRowsFor(application: JonakiApplication, videoModels: Vide
     }
 }
 
-private const val OPENROUTER_NAME = "OpenRouter"
+internal const val OPENROUTER_NAME = "OpenRouter"
 
 /** The video model picker; the list needs no key and no further request for prices. */
 @Composable

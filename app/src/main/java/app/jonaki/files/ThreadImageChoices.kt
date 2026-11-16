@@ -11,15 +11,16 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * The image models each thread uses when the user picked them in the thread's
- * model sheet: one raster model for generate_image and one vector model for
- * generate_vector_image, so picking one kind does not undo the other. A
- * thread without an entry follows the starred default from Settings (raster)
- * or the first vector model. Keys are thread ids; the vector pick is kept
- * under [vectorKeyOf] of the thread id. A new thread's pick is held by
- * the screen until the first message creates the row, and only then enters
- * here. The entries live in one JSON file of their own, so the database is
- * untouched.
+ * The models each thread uses when the user picked them in the thread's
+ * model sheet: one raster model for generate_image, one vector model for
+ * generate_vector_image and one video model for generate_video (D-196), so
+ * picking one kind does not undo the others. A thread without an entry
+ * follows the starred default from Settings (raster and video) or the first
+ * vector model. Keys are thread ids; the vector pick is kept under
+ * [vectorKeyOf] and the video pick under [videoKeyOf] of the thread id. A new
+ * thread's pick is held by the screen until the first message creates the
+ * row, and only then enters here. The entries live in one JSON file of their
+ * own, so the database is untouched.
  *
  * Writing blocks on the disk, so call [choose], [clear] and [pruneTo] off the
  * main thread.
@@ -36,6 +37,17 @@ class ThreadImageChoices(private val file: File) {
     fun choiceFor(threadKey: String): String? = choices.value[threadKey]
 
     fun vectorChoiceFor(threadKey: String): String? = choices.value[vectorKeyOf(threadKey)]
+
+    fun videoChoiceFor(threadKey: String): String? = choices.value[videoKeyOf(threadKey)]
+
+    /**
+     * The model generate_video uses by default in this thread (D-196): the
+     * thread's video pick while that model is still among [videoModelKeys],
+     * otherwise the starred default, otherwise the first of them. Null when
+     * no video model is usable.
+     */
+    fun effectiveVideoModelKey(threadKey: String, videoModelKeys: List<String>, starredDefault: String?): String? =
+        resolve(videoChoiceFor(threadKey), videoModelKeys, starredDefault)
 
     /**
      * The model generate_vector_image uses by default in this thread: the
@@ -64,7 +76,19 @@ class ThreadImageChoices(private val file: File) {
      */
     @Synchronized
     fun choose(threadKey: String, modelKey: String, starredDefault: String?, keepOnDisk: Boolean = true, isVector: Boolean = false) {
-        val entryKey = if (isVector) vectorKeyOf(threadKey) else threadKey
+        chooseEntry(if (isVector) vectorKeyOf(threadKey) else threadKey, modelKey, starredDefault, keepOnDisk)
+    }
+
+    /**
+     * Sets the thread's video model (D-196). Choosing the starred video model
+     * removes the entry, so a later change of the starred model is followed.
+     */
+    @Synchronized
+    fun chooseVideo(threadKey: String, modelKey: String, starredDefault: String?, keepOnDisk: Boolean = true) {
+        chooseEntry(videoKeyOf(threadKey), modelKey, starredDefault, keepOnDisk)
+    }
+
+    private fun chooseEntry(entryKey: String, modelKey: String, starredDefault: String?, keepOnDisk: Boolean) {
         if (modelKey == starredDefault) {
             clearEntry(entryKey)
             return
@@ -78,11 +102,12 @@ class ThreadImageChoices(private val file: File) {
         writeFile()
     }
 
-    /** Removes both picks of the thread. */
+    /** Removes all the picks of the thread: raster, vector and video. */
     @Synchronized
     fun clear(threadKey: String) {
         clearEntry(threadKey)
         clearEntry(vectorKeyOf(threadKey))
+        clearEntry(videoKeyOf(threadKey))
     }
 
     private fun clearEntry(entryKey: String) {
@@ -97,7 +122,7 @@ class ThreadImageChoices(private val file: File) {
     /** Drops the choices of threads that are gone. */
     @Synchronized
     fun pruneTo(existingThreadIds: Set<String>) {
-        val kept = choices.value.filterKeys { key -> key.removeSuffix(VECTOR_SUFFIX) in existingThreadIds }
+        val kept = choices.value.filterKeys { key -> threadKeyOf(key) in existingThreadIds }
         if (kept.size == choices.value.size) {
             return
         }
@@ -141,9 +166,16 @@ class ThreadImageChoices(private val file: File) {
 
     companion object {
         private const val VECTOR_SUFFIX = "#vector"
+        private const val VIDEO_SUFFIX = "#video"
 
         /** The entry key of a thread's vector pick in [byThread]. */
         fun vectorKeyOf(threadKey: String): String = threadKey + VECTOR_SUFFIX
+
+        /** The entry key of a thread's video pick in [byThread]. */
+        fun videoKeyOf(threadKey: String): String = threadKey + VIDEO_SUFFIX
+
+        /** The thread id an entry key belongs to; thread ids are UUIDs and hold no "#". */
+        private fun threadKeyOf(entryKey: String): String = entryKey.substringBefore('#')
 
         /** [effectiveModelKey] for a choice the caller already holds, such as a new thread's pick not yet stored. */
         fun resolve(choice: String?, addedModelKeys: List<String>, starredDefault: String?): String? {

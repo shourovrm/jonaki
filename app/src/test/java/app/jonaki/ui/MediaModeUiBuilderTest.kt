@@ -150,9 +150,8 @@ class MediaModeUiBuilderTest {
     }
 
     @Test
-    fun aVideoModelPickedInTheSheetIsUsedWhileItIsStillAdded() {
-        assertEquals(otherVideoKey, build(MediaKind.VIDEO, choices = MediaChoices(videoModelKey = otherVideoKey))!!.settings!!.selectedModelKey)
-        assertEquals(videoKey, build(MediaKind.VIDEO, choices = MediaChoices(videoModelKey = "openrouter:removed"))!!.settings!!.selectedModelKey)
+    fun theSheetSelectsTheThreadsVideoModel() {
+        assertEquals(otherVideoKey, build(MediaKind.VIDEO, videoModelKey = otherVideoKey)!!.settings!!.selectedModelKey)
     }
 
     @Test
@@ -171,18 +170,15 @@ class MediaModeUiBuilderTest {
         assertEquals("16:9", choices.after(MediaKind.PICTURE, MediaSettingChange.Shape("16:9")).pictureShape)
         assertEquals("3:4", choices.after(MediaKind.VECTOR, MediaSettingChange.Shape("3:4")).vectorShape)
         assertEquals(true, choices.after(MediaKind.PICTURE, MediaSettingChange.Quality(isHigh = true)).isHighQuality)
-        assertEquals(
-            MediaChoices(videoModelKey = otherVideoKey),
-            choices.after(MediaKind.VIDEO, MediaSettingChange.Model(otherVideoKey)),
-        )
+        assertEquals(MediaChoices(), choices.after(MediaKind.VIDEO, MediaSettingChange.Model(otherVideoKey)))
     }
 
     @Test
-    fun theCallOptionsCarryOnlyWhatTheUserSetAndDropAVideoModelThatWasRemoved() {
-        val choices = MediaChoices(isHighQuality = true, pictureShape = "9:16", videoModelKey = "openrouter:removed", videoLengthSeconds = 8)
+    fun theCallOptionsCarryOnlyWhatTheUserSet() {
+        val choices = MediaChoices(isHighQuality = true, pictureShape = "9:16", videoLengthSeconds = 8)
 
-        assertEquals(MediaCallOptions(isHighQuality = true, aspectRatio = "9:16"), choices.callOptionsFor(MediaKind.PICTURE, listOf(videoKey)))
-        assertEquals(MediaCallOptions(), choices.callOptionsFor(MediaKind.VECTOR, listOf(videoKey)))
-        assertEquals(MediaCallOptions(durationSeconds = 8), choices.callOptionsFor(MediaKind.VIDEO, listOf(videoKey)))
+        assertEquals(MediaCallOptions(isHighQuality = true, aspectRatio = "9:16"), choices.callOptionsFor(MediaKind.PICTURE))
+        assertEquals(MediaCallOptions(), choices.callOptionsFor(MediaKind.VECTOR))
+        assertEquals(MediaCallOptions(durationSeconds = 8), choices.callOptionsFor(MediaKind.VIDEO))
     }
 }

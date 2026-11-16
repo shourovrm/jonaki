@@ -28,6 +28,10 @@ data class ChatUiState(
     val selectedImageModelKey: String? = null,
     /** The vector model generate_vector_image uses in this thread: its own pick, else the first vector model. */
     val selectedVectorImageModelKey: String? = null,
+    /** The usable video models offered below the image models; empty hides that section. */
+    val videoModelChoices: List<VideoModelChoiceUi> = emptyList(),
+    /** The video model generate_video uses in this thread: its own pick, else the starred default (D-196). */
+    val selectedVideoModelKey: String? = null,
     /** What the usage sheet shows; null disables tapping the cost. */
     val usage: UsageUi? = null,
     /** Files picked or shared for the next message, shown as chips above the field. */
@@ -196,6 +200,19 @@ data class ImageModelChoiceUi(
     val isDefault: Boolean = false,
     /** A vector model (makes SVG files); the row carries an "SVG" tag. */
     val isVector: Boolean = false,
+)
+
+/** One usable video model in the model sheet. */
+@Immutable
+data class VideoModelChoiceUi(
+    /** "service:modelId", for example "openrouter:x-ai/grok-imagine". */
+    val key: String,
+    val name: String,
+    val serviceName: String,
+    /** The price per second; null while unknown. */
+    val priceText: String? = null,
+    /** True for the model starred in Settings; a thread with no pick uses it. */
+    val isDefault: Boolean = false,
 )
 
 /** Token and cost totals of one thread for the usage sheet. */
