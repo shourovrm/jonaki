@@ -3012,3 +3012,26 @@ Outcome: built (2026-11-17); the unit tests and the release build pass.
 On the phone (A059) the model sheet shows "Video model" with three models
 and the starred one marked Default. Not tried: picking a model, the media
 sheet following the pick, and a generate_video call (costs money).
+
+## D-197 · 2026-11-17 · Add an MCP server from a list of known servers or a pasted config — proposed
+"Add server" (D-104) opens a page with three ways in; the mock is
+docs/mockups/mcp-add-server.html. (1) Known servers: DeepWiki, Context7,
+Exa, Hugging Face and Cloudflare Docs, which need no key, and GitHub,
+which needs a token; a tap adds a no-key server at once and opens the
+filled-in form for one that needs a token. Each address answered an MCP
+"initialize" call on 2026-11-17. (2) Paste a config: the JSON block MCP
+pages show ("mcpServers" with one entry per server), or a web address
+alone. Each entry with a web address and at most one header is listed
+and added; an entry that starts with a command is listed as refused with
+"Starts with a command, so it runs on a computer. Jonaki needs a web
+address."; an entry with several headers is refused too, because a
+server keeps one header. (3) Enter by hand: today's four fields.
+Why: the user found four empty fields hard to fill, and expected to add
+a server from its GitHub page. Most of those pages describe a server
+that is started with a command on a computer, which a phone app cannot
+do (D-004), so the page has to say that plainly.
+Rejected: running servers on the phone (D-004); several headers per
+server and OAuth sign-in now (larger changes; wait to see which servers
+the user wants); a server list fetched from the internet (a fixed list
+that was checked is enough for six entries).
+Outcome: pending.

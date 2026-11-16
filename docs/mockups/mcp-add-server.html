@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jonaki: adding an MCP server</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@font-face { font-family: "Geist"; src: url("../../core/ui/src/main/res/font/geist.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../../core/ui/src/main/res/font/geist_mono.ttf"); font-weight: 100 900; }
+body { background: #0b0c0b; color: #d9dcd5; font-family: "Geist", system-ui, sans-serif; padding: 24px 32px 48px; }
+h1 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+.caption { font-size: 14px; color: #9aa094; margin-bottom: 20px; max-width: 780px; line-height: 1.5; }
+.row { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+.cell-label { font-size: 14px; color: #9aa094; margin: 0 0 10px 6px; max-width: 360px; line-height: 1.4; min-height: 40px; }
+.phone { width: 360px; height: 720px; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); box-shadow: 0 0 0 8px #1b1d1a, 0 30px 80px #00000080; }
+.top { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 18px; font-weight: 600; }
+.top .back { color: var(--ink-2); font-weight: 400; }
+.body { flex: 1; overflow: hidden; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.group { font-size: 12.5px; color: var(--muted); margin: 10px 0 0 2px; }
+.item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.item .name { font-size: 15px; font-weight: 500; }
+.item .what { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.item .need { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.item .need.key { color: var(--accent); }
+.action { height: 48px; border-radius: 12px; border: 1px solid var(--line); display: flex; align-items: center; padding: 0 14px; font-size: 14.5px; font-weight: 500; }
+.field { border-radius: 12px; border: 1px solid var(--line); padding: 8px 14px 10px; }
+.field .label { font-size: 11.5px; color: var(--muted); }
+.field .value { font-size: 14.5px; margin-top: 2px; overflow-wrap: anywhere; }
+.field .value.mono, .paste { font-family: "Geist Mono", monospace; font-size: 12px; line-height: 1.55; }
+.paste { border-radius: 12px; border: 1px solid var(--line); background: var(--field); padding: 10px 12px; white-space: pre; overflow: hidden; color: var(--ink-2); }
+.hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: -4px 2px 0; }
+.found { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; padding: 4px 2px; }
+.found .mark { width: 18px; flex: none; color: var(--accent); }
+.found.no .mark, .found.no .why { color: var(--warn); }
+.found .why { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.buttons { margin-top: auto; display: flex; justify-content: flex-end; gap: 8px; }
+.btn { height: 44px; padding: 0 18px; border-radius: 22px; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.leaf.dark { --bg:#10130e; --ink:#e6e9e0; --ink-2:#c3c9b9; --muted:#8b927f; --line:#262b21; --field:#1a1e16; --accent:#c9e86b; --on-accent:#1f2a00; --warn:#e0b05a; }
+</style></head><body>
+
+<h1>Adding an MCP server</h1>
+<div class="caption">Today "Add server" is one dialog with four empty fields. Proposed: it opens a page with three ways in. Jonaki can only use a server that already runs at a web address; a server that is started with a command on a computer cannot run on a phone, and the page says so instead of failing silently.</div>
+
+<div class="row">
+<div><div class="cell-label">1. Add server: known servers first, then paste, then by hand</div>
+<div class="phone leaf dark">
+  <div class="top"><span class="back">←</span>Add server</div>
+  <div class="body">
+    <div class="group">Known servers</div>
+    <div>
+      <div class="item"><div><div class="name">DeepWiki</div><div class="what">Ask about any public GitHub repo</div></div><div class="need">No key</div></div>
+      <div class="item"><div><div class="name">Context7</div><div class="what">Current docs for code libraries</div></div><div class="need">No key</div></div>
+      <div class="item"><div><div class="name">Exa</div><div class="what">Web and code search</div></div><div class="need">No key</div></div>
+      <div class="item"><div><div class="name">Hugging Face</div><div class="what">Models, datasets and papers</div></div><div class="need">No key</div></div>
+      <div class="item"><div><div class="name">Cloudflare Docs</div><div class="what">Search Cloudflare's documentation</div></div><div class="need">No key</div></div>
+      <div class="item"><div><div class="name">GitHub</div><div class="what">Repos, issues and pull requests</div></div><div class="need key">Needs a token</div></div>
+    </div>
+    <div class="group">Another server</div>
+    <div class="action">Paste a config</div>
+    <div class="action">Enter by hand</div>
+  </div>
+</div></div>
+
+<div><div class="cell-label">2. Paste a config: the JSON block most MCP pages show</div>
+<div class="phone leaf dark">
+  <div class="top"><span class="back">←</span>Paste a config</div>
+  <div class="body">
+    <div class="paste">{
+  "mcpServers": {
+    "linear": {
+      "url": "https://mcp.linear.app/mcp",
+      "headers": {
+        "Authorization": "Bearer lin_…"
+      }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontext…"]
+    }
+  }
+}</div>
+    <div class="hint">A web address alone also works.</div>
+    <div class="found"><span class="mark">✓</span><div>linear<div class="why">mcp.linear.app · one header</div></div></div>
+    <div class="found no"><span class="mark">✕</span><div>filesystem<div class="why">Starts with a command, so it runs on a computer. Jonaki needs a web address.</div></div></div>
+    <div class="buttons"><div class="btn">Cancel</div><div class="btn primary">Add 1 server</div></div>
+  </div>
+</div></div>
+
+<div><div class="cell-label">3. A known server that needs a token: everything filled in but the token</div>
+<div class="phone leaf dark">
+  <div class="top"><span class="back">←</span>GitHub</div>
+  <div class="body">
+    <div class="field"><div class="label">Name</div><div class="value">GitHub</div></div>
+    <div class="field"><div class="label">URL</div><div class="value mono">https://api.githubcopilot.com/mcp/</div></div>
+    <div class="field"><div class="label">Header</div><div class="value mono">Authorization</div></div>
+    <div class="field"><div class="label">Header value</div><div class="value mono">Bearer ▏</div></div>
+    <div class="hint">Type your GitHub personal access token after "Bearer ". It is stored encrypted on this phone.</div>
+    <div class="buttons"><div class="btn">Cancel</div><div class="btn primary">Save</div></div>
+  </div>
+</div></div>
+</div>
+</body></html>
