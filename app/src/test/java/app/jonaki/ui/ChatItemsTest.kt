@@ -11,6 +11,7 @@ import kotlinx.coroutines.CompletableDeferred
 import app.jonaki.core.agent.SubagentRunner
 import app.jonaki.feature.chat.ChatItem
 import app.jonaki.feature.chat.NotesBoardUi
+import app.jonaki.feature.chat.RunNoteUi
 import app.jonaki.feature.chat.SubagentCostWarning
 import app.jonaki.core.toolapi.SubagentBudget
 import app.jonaki.core.toolapi.SubagentLimitSettings
@@ -57,6 +58,91 @@ class ChatItemsTest {
         assertEquals("rain dhaka", run.steps.single().query)
         assertEquals(2_100L, run.steps.single().durationMillis)
         assertEquals(StepUiStatus.DONE, run.steps.single().status)
+    }
+
+    @Test
+    fun aNoteBeforeAToolCallGoesIntoTheRun() {
+        val rows = listOf(
+            row("u1", "USER", "weather?"),
+            row("a1", "ASSISTANT", "I'll search for that.", calls = listOf(searchCall)),
+            row("r1", "TOOL", "results", callId = "c1"),
+            row("a2", "ASSISTANT", "It will rain."),
+        )
+        val steps = listOf(step("c1", "web_search", "DONE", searchCall.argumentsJson))
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        assertEquals(listOf("u1", "run-u1", "a2"), items.map { it.id })
+        val run = items[1] as ChatItem.Run
+        assertEquals(listOf(RunNoteUi("a1", "I'll search for that.", isReasoning = false, beforeStepId = "c1")), run.notes)
+    }
+
+    @Test
+    fun aWorkRowsReasoningGoesIntoTheRunBeforeItsNote() {
+        val rows = listOf(
+            row("u1", "USER", "weather?"),
+            row("a1", "ASSISTANT", "I'll search.", calls = listOf(searchCall)).copy(reasoningText = "Need live data"),
+            row("r1", "TOOL", "results", callId = "c1"),
+            row("a2", "ASSISTANT", "It will rain."),
+        )
+        val steps = listOf(step("c1", "web_search", "DONE", searchCall.argumentsJson))
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        assertEquals(emptyList<ChatItem.Reasoning>(), items.filterIsInstance<ChatItem.Reasoning>())
+        val run = items[1] as ChatItem.Run
+        assertEquals(
+            listOf(
+                RunNoteUi("reasoning-a1", "Need live data", isReasoning = true, beforeStepId = "c1"),
+                RunNoteUi("a1", "I'll search.", isReasoning = false, beforeStepId = "c1"),
+            ),
+            run.notes,
+        )
+    }
+
+    @Test
+    fun aFinishedAnswersReasoningGoesIntoTheRunAndTheAnswerStays() {
+        val rows = listOf(
+            row("u1", "USER", "weather?"),
+            row("a1", "ASSISTANT", "", calls = listOf(searchCall)),
+            row("r1", "TOOL", "results", callId = "c1"),
+            row("a2", "ASSISTANT", "It will rain.").copy(reasoningText = "Rain is likely"),
+        )
+        val steps = listOf(step("c1", "web_search", "DONE", searchCall.argumentsJson))
+
+        val items = ChatItems.build(rows, steps, isRunning = false, stepWords = englishStepWords)
+
+        assertEquals(emptyList<ChatItem.Reasoning>(), items.filterIsInstance<ChatItem.Reasoning>())
+        assertEquals(ChatItem.AssistantMessage("a2", "It will rain.", isStreaming = false), items.last())
+        val run = items[1] as ChatItem.Run
+        assertEquals(listOf(RunNoteUi("reasoning-a2", "Rain is likely", isReasoning = true, beforeStepId = null)), run.notes)
+    }
+
+    @Test
+    fun anAnswerStillThinkingKeepsItsReasoningOutOfTheRun() {
+        val rows = listOf(
+            row("u1", "USER", "weather?"),
+            row("a1", "ASSISTANT", "", calls = listOf(searchCall)),
+            row("r1", "TOOL", "results", callId = "c1"),
+            row("a2", "ASSISTANT", "", complete = false).copy(reasoningText = "Let me see"),
+        )
+        val steps = listOf(step("c1", "web_search", "DONE", searchCall.argumentsJson))
+
+        val items = ChatItems.build(rows, steps, isRunning = true, stepWords = englishStepWords)
+
+        assertEquals(ChatItem.Reasoning("reasoning-a2", "Let me see", isStreaming = true), items.filterIsInstance<ChatItem.Reasoning>().single())
+        val run = items.filterIsInstance<ChatItem.Run>().single()
+        assertEquals(emptyList<RunNoteUi>(), run.notes)
+    }
+
+    @Test
+    fun aTurnWithoutToolCallsKeepsReasoningAndAnswerApart() {
+        val rows = listOf(row("u1", "USER", "why?"), row("a1", "ASSISTANT", "Because.").copy(reasoningText = "Let me see"))
+
+        val items = ChatItems.build(rows, emptyList(), isRunning = false, stepWords = englishStepWords)
+
+        assertEquals(listOf("u1", "reasoning-a1", "a1"), items.map { it.id })
+        assertEquals(ChatItem.Reasoning("reasoning-a1", "Let me see", isStreaming = false), items[1])
     }
 
     @Test

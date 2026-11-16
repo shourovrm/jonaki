@@ -18,6 +18,10 @@ object ChatSample {
                     StepUi("s3", "web_fetch", StepUiStatus.RUNNING, "pubmed.ncbi.nlm.nih.gov/38211…", durationMillis = 6_000),
                     StepUi("s4", "write_file", StepUiStatus.WAITING_FOR_APPROVAL, "work/sample-size-notes.md"),
                 ),
+                notes = listOf(
+                    RunNoteUi("n1", "I will search for recent papers first.", isReasoning = false, beforeStepId = "s1"),
+                    RunNoteUi("n2", "Three sources should be enough for a short summary.", isReasoning = true, beforeStepId = null),
+                ),
             ),
             ChatItem.Approval("s4", "write_file", "Create work/sample-size-notes.md (2.3 KB)"),
             ChatItem.AssistantMessage(
@@ -78,6 +82,10 @@ object ChatSample {
                 steps = listOf(
                     StepUi("s1", "web_search", StepUiStatus.DONE, "Tavily · 3 results", query = "Kurzgesagt fusion video", durationMillis = 2_200),
                     StepUi("s2", "youtube_summarize", StepUiStatus.DONE, "19 min video", durationMillis = 14_400),
+                ),
+                notes = listOf(
+                    RunNoteUi("n3", "I will find the video first.", isReasoning = false, beforeStepId = "s1"),
+                    RunNoteUi("n4", "The summary tool should give the main points.", isReasoning = true, beforeStepId = null),
                 ),
             ),
             ChatItem.AssistantMessage(

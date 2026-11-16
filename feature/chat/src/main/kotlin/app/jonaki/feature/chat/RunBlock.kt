@@ -69,6 +69,9 @@ internal fun RunBlock(
             if (open) {
                 Column(Modifier.padding(bottom = 6.dp)) {
                     run.steps.forEachIndexed { index, step ->
+                        for (note in run.notes) {
+                            if (note.beforeStepId == step.id) RunNoteRow(note)
+                        }
                         val group = run.subagents.filter { subagent -> subagent.delegateStepId == step.id }
                         if (group.isEmpty()) {
                             StepRow(
@@ -91,10 +94,35 @@ internal fun RunBlock(
                             }
                         }
                     }
+                    for (note in trailingNotes(run)) {
+                        RunNoteRow(note)
+                    }
                 }
             }
         }
     }
+}
+
+/** The notes no step comes before, so that no text the model wrote is ever dropped (D-194). */
+private fun trailingNotes(run: ChatItem.Run): List<RunNoteUi> {
+    val stepIds = run.steps.map { step -> step.id }
+    val trailing = mutableListOf<RunNoteUi>()
+    for (note in run.notes) {
+        if (note.beforeStepId == null || note.beforeStepId !in stepIds) trailing.add(note)
+    }
+    return trailing
+}
+
+/** A note or reasoning the model wrote in the run, set in the step labels' column, not on the rail (D-194). */
+@Composable
+private fun RunNoteRow(note: RunNoteUi) {
+    Text(
+        note.text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontStyle = if (note.isReasoning) FontStyle.Italic else FontStyle.Normal,
+        modifier = Modifier.padding(start = TrackColumnWidth + 8.dp, top = 4.dp, bottom = 4.dp),
+    )
 }
 
 /** The run block's frame: a hairline border, no fill at night. */

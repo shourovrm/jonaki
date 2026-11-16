@@ -253,6 +253,8 @@ sealed interface ChatItem {
         val costUsd: Double? = null,
         /** The subagents its delegate steps started; each delegate step shows its own as rows (D-126). */
         val subagents: List<SubagentUi> = emptyList(),
+        /** What the model wrote and reasoned between the steps, in the order written (D-194). */
+        val notes: List<RunNoteUi> = emptyList(),
     ) : ChatItem
 
     /** A tool that changes something and waits for the user (D-015 permission broker). */
@@ -370,6 +372,17 @@ sealed interface WorkingActivity {
 
     data class Tool(val toolName: String) : WorkingActivity
 }
+
+/** A text the model wrote, or reasoned, during a run; drawn inside the run block, not as an answer (D-194). */
+@Immutable
+data class RunNoteUi(
+    val id: String,
+    val text: String,
+    /** True for reasoning, false for a note written before a tool call. */
+    val isReasoning: Boolean,
+    /** The step this text came before; null when it came after the last step. */
+    val beforeStepId: String?,
+)
 
 @Immutable
 data class StepUi(

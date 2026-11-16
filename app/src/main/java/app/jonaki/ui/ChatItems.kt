@@ -20,6 +20,7 @@ import app.jonaki.core.agent.SubagentRunner
 import app.jonaki.core.storage.SubagentEntity
 import app.jonaki.core.storage.SubagentStatus
 import app.jonaki.feature.chat.NotesBoardUi
+import app.jonaki.feature.chat.RunNoteUi
 import app.jonaki.feature.chat.SubagentUi
 import app.jonaki.feature.chat.SubagentUiStatus
 import app.jonaki.run.PendingApproval
@@ -219,7 +220,8 @@ object ChatItems {
             .sortedBy { step -> step.startedAtMillis }
         val turnSubagents = turnSteps.flatMap { step -> subagentParts.byParent[step.toolCallId].orEmpty() }
         val subagentRows = turnSubagents.map { subagent -> subagentParts.uiOf(subagent, turnSubagents) }
-        if (turnSteps.isNotEmpty()) {
+        val hasRun = turnSteps.isNotEmpty()
+        if (hasRun) {
             // The turn's cost is only final once the run has ended.
             val turnCost = if (isActiveTurn) null else costOf(turn, turnSubagents)
             items += ChatItem.Run(
@@ -228,6 +230,7 @@ object ChatItems {
                 isActive = isActiveTurn,
                 costUsd = turnCost,
                 subagents = subagentRows,
+                notes = runNotesOf(turn, stepsById, isActiveTurn),
             )
         }
         // A writer subagent's artifacts open from the chat like the thread agent's own.
@@ -238,7 +241,7 @@ object ChatItems {
         items += skillProposalLines(turnSteps)
         for (row in turn) {
             when (row.role) {
-                Role.ASSISTANT.name -> items += assistantItems(row, isActiveTurn)
+                Role.ASSISTANT.name -> items += if (hasRun) answerItemsInRun(row, isActiveTurn) else assistantItems(row, isActiveTurn)
                 HistoryMapper.ERROR_ROLE -> items += errorItem(row, modelNameOf)
             }
             if (row.routingFallback == true && fallbackNote.isNotEmpty()) {
@@ -261,23 +264,92 @@ object ChatItems {
             }
             .filter { board -> board.notes > 0 }
 
-    /** The reasoning block, then the answer text, of one assistant row. */
+    /** The reasoning block, then the answer text, of one assistant row, for a turn without a run. */
     private fun assistantItems(row: MessageEntity, isActiveTurn: Boolean): List<ChatItem> {
         val items = mutableListOf<ChatItem>()
-        val isStreaming = isActiveTurn && !row.isComplete
         val reasoning = row.reasoningText
         if (!reasoning.isNullOrBlank()) {
             // Reasoning stays open only until the answer text starts.
-            val isStillThinking = isStreaming && row.text.isEmpty()
-            items += ChatItem.Reasoning("reasoning-${row.id}", reasoning.trim(), isStreaming = isStillThinking)
+            items += ChatItem.Reasoning("reasoning-${row.id}", reasoning.trim(), isStreaming = isStillThinking(row, isActiveTurn))
         }
-        if (row.text.isNotBlank()) {
-            // Rows from before version 9, subagents and background calls have no first-text time to measure from.
-            val awaitsFirstDraw = row.firstTextElapsedMillis != null && row.firstShownElapsedMillis == null
-            items += ChatItem.AssistantMessage(row.id, row.text, isStreaming = isStreaming, awaitsFirstDraw = awaitsFirstDraw)
+        val answer = answerOf(row, isActiveTurn)
+        if (answer != null) {
+            items += answer
         }
         return items
     }
+
+    /**
+     * In a turn with a run, a work row's words and a finished answer's reasoning
+     * are in the run (D-194); only the answer text stays here, and reasoning that is still open.
+     */
+    private fun answerItemsInRun(row: MessageEntity, isActiveTurn: Boolean): List<ChatItem> {
+        if (isWorkRow(row)) {
+            return emptyList()
+        }
+        if (isStillThinking(row, isActiveTurn)) {
+            return assistantItems(row, isActiveTurn)
+        }
+        return listOfNotNull(answerOf(row, isActiveTurn))
+    }
+
+    /** The answer text of one assistant row, or null while it has none. */
+    private fun answerOf(row: MessageEntity, isActiveTurn: Boolean): ChatItem.AssistantMessage? {
+        if (row.text.isBlank()) {
+            return null
+        }
+        // Rows from before version 9, subagents and background calls have no first-text time to measure from.
+        val awaitsFirstDraw = row.firstTextElapsedMillis != null && row.firstShownElapsedMillis == null
+        return ChatItem.AssistantMessage(row.id, row.text, isStreaming = isActiveTurn && !row.isComplete, awaitsFirstDraw = awaitsFirstDraw)
+    }
+
+    /** Reasoning is still open: the turn runs, the row is not complete and no answer text has come yet. */
+    private fun isStillThinking(row: MessageEntity, isActiveTurn: Boolean): Boolean =
+        isActiveTurn && !row.isComplete && row.text.isEmpty()
+
+    /** An assistant row that called tools; its words belong to the run, not to the answer (D-194). */
+    private fun isWorkRow(row: MessageEntity): Boolean = HistoryMapper.toolCallsFromJson(row.toolCallsJson).isNotEmpty()
+
+    /**
+     * The notes the run shows, in row order (D-194). A work row's words go before
+     * the first step its calls started; an answer's reasoning goes after the last step.
+     */
+    private fun runNotesOf(turn: List<MessageEntity>, stepsById: Map<String, StepEntity>, isActiveTurn: Boolean): List<RunNoteUi> {
+        val notes = mutableListOf<RunNoteUi>()
+        for (row in turn) {
+            if (row.role != Role.ASSISTANT.name) {
+                continue
+            }
+            val isWork = isWorkRow(row)
+            if (!isWork && isStillThinking(row, isActiveTurn)) {
+                continue
+            }
+            val beforeStepId = if (isWork) firstStepIdOf(row, stepsById) else null
+            val reasoningNote = reasoningNoteOf(row, beforeStepId)
+            if (reasoningNote != null) {
+                notes += reasoningNote
+            }
+            if (isWork && row.text.isNotBlank()) {
+                notes += RunNoteUi(row.id, row.text.trim(), isReasoning = false, beforeStepId = beforeStepId)
+            }
+        }
+        return notes
+    }
+
+    private fun reasoningNoteOf(row: MessageEntity, beforeStepId: String?): RunNoteUi? {
+        val reasoning = row.reasoningText
+        if (reasoning.isNullOrBlank()) {
+            return null
+        }
+        return RunNoteUi("reasoning-${row.id}", reasoning.trim(), isReasoning = true, beforeStepId = beforeStepId)
+    }
+
+    /** The step a work row's words lead to: its earliest started call; null while none of its calls has a step yet. */
+    private fun firstStepIdOf(row: MessageEntity, stepsById: Map<String, StepEntity>): String? =
+        HistoryMapper.toolCallsFromJson(row.toolCallsJson)
+            .mapNotNull { call -> stepsById[call.id] }
+            .minByOrNull { step -> step.startedAtMillis }
+            ?.toolCallId
 
     /** One card per file the artifact tool showed in this turn, in the order first shown (D-047). */
     private fun artifactsShown(turnSteps: List<StepEntity>, turnId: String): List<ChatItem> {
