@@ -61,7 +61,7 @@
     <string name="settings_mcp_no_key">No key</string>
     <string name="settings_mcp_needs_token">Needs a token</string>
     <string name="settings_mcp_added">Added</string>
-    <string name="settings_mcp_token_hint">Type your token after "%1$s ". It is stored encrypted on this phone.</string>
+    <string name="settings_mcp_token_hint">Type your token after \"%1$s\" and a space. It is stored encrypted on this phone.</string>
     <string name="settings_mcp_paste_placeholder">{\"mcpServers\": { … }}</string>
     <string name="settings_mcp_paste_hint">A web address alone also works.</string>
     <string name="settings_mcp_found_no_header">%1$s · no header</string>
