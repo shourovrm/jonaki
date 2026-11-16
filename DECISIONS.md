@@ -3034,7 +3034,13 @@ Rejected: running servers on the phone (D-004); several headers per
 server and OAuth sign-in now (larger changes; wait to see which servers
 the user wants); a server list fetched from the internet (a fixed list
 that was checked is enough for six entries).
-Outcome: pending.
+Outcome: built (2026-11-17); the unit tests, lint and the release build
+pass. The parser is in tools/mcp, which already reads JSON, so no module
+gained a dependency. On the phone (A059) the Add server page listed the
+six servers with DeepWiki as "Added", the GitHub form opened filled in
+with Save off until a token is typed, and a typed web address was listed
+as one server. Not tried on the phone: a pasted JSON block (the unit
+tests cover it), and saving a server from either page.
 
 ## D-198 · 2026-11-17 · Each scheduled run is logged: planned, started, ended and why — proposed
 A file beside the schedule book (D-098), files/scheduled-runs.json, gets
@@ -3054,4 +3060,11 @@ stopped is recorded anywhere.
 Rejected: a Room table (D-098 keeps schedule data in a file; no schema
 change for a log); reusing the request log (D-132) or the memory log
 (D-188), which time model calls and background jobs, not runs.
-Outcome: pending.
+Outcome: built (2026-11-17); the unit tests, lint and the release build
+pass, and the build is on the phone (A059). With it came a fix: when the
+user's own run kept the thread busy for the whole 9 minutes, the limit
+stopped that run although the scheduled prompt was never sent; now it
+posts "Not started: the chat was busy" and stops nothing. The stop
+reason is read on Android 12 and later only. Not seen: a logged run and
+the "Past runs" list, which need a scheduled task to run; the run code
+itself has no unit test because it needs Android.
