@@ -2970,3 +2970,37 @@ reasoning that ran to several screens inside the opened block, so a note
 now shows three lines and a tap shows the rest. Not checked: an approval
 card with its new title and Preview (needs a paid message), a turn while
 it runs, and the layout at 360 dp with font scale 1.3.
+
+## D-195 · 2026-11-16 · The user can choose the background model, and a failed background call tries the thread's model — proposed
+Two changes to D-036. (1) Settings > Models gets "Background model":
+"Automatic (cheapest)", the default and today's rule, or one of the
+user's models. The choice applies to every background job together:
+saving memory, naming threads (D-157), summarising long threads (D-033)
+and the scout subagent's default (D-065). A chosen model that is no
+longer usable (removed, or its key deleted) counts as Automatic. (2) When
+a background call fails for any reason and the model was not the
+thread's own, the call is tried once more on the thread's model; today
+that happens only for a "model not found" answer.
+Why: the user's memory saves fail on the phone and nothing in Settings
+lets them pick a model that works. The cheapest priced model is often a
+free one that is rate-limited or withdrawn, and a rate limit is not
+retried.
+Rejected: a setting for memory alone (three settings for jobs that fail
+for the same reason; user ruling "ok" to one setting, 2026-11-16);
+leaving the error until the later memory work (the same small change
+fixes it now).
+Outcome: pending.
+
+## D-196 · 2026-11-16 · A thread's video model is chosen in the model sheet and kept — proposed
+The chat's model sheet gets a "Video model" section under "Image model"
+(D-167), listing the usable video models with the starred one marked.
+The pick is saved per thread beside the thread's image model, and
+generate_video uses it; a thread without a pick uses the starred model
+as now (D-169). The media sheet's video model (D-174) reads and writes
+the same saved pick, so the two places always agree. Today the media
+sheet's pick lives in memory only and is lost when the chat closes.
+Why: the user looked for the video model where the image model is
+chosen and did not find it.
+Rejected: showing the section while keeping the pick in memory (the
+sheet would then show a choice the tool forgets).
+Outcome: pending.
