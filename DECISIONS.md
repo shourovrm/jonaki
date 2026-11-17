@@ -3071,3 +3071,39 @@ posts "Not started: the chat was busy" and stops nothing. The stop
 reason is read on Android 12 and later only. Not seen: a logged run and
 the "Past runs" list, which need a scheduled task to run; the run code
 itself has no unit test because it needs Android.
+
+## D-199 · 2026-11-17 · Allow or Deny from the notification; each step records how it was allowed — proposed
+Stage 1 of the activity log (idea C in
+docs/personal-agent-competitors-2026-11-16.md; mockup
+docs/mockups/activity-and-approvals.html, phones 1 and 2). The "Needs
+approval" notification carries the same plain title as the approval card
+(D-194), one line of detail, and two actions, Allow and Deny. Allow asks
+for the unlock when the screen is locked; Deny does not. The actions
+answer the approval that waits in memory, so they work while the run is
+alive; if Android has ended the app, tapping opens the thread, as today.
+Each step that needed a decision records how it was decided: by the user
+in the chat, by the user from the notification, by the thread's approval
+mode, or denied. That needs one new column on the steps table (Room v14).
+Why: a scheduled or background run that needs approval waits until the
+user opens the right thread, and nothing says afterwards why a change
+was allowed.
+Rejected: keeping pending approvals on disk so they outlive the app (the
+run that asked is gone by then; a larger change for stage 2 or later);
+Allow without unlock (a locked phone must not approve a change).
+
+## D-200 · 2026-11-17 · An Activity page: what waits for the user, then every change Jonaki made — proposed
+Stage 2 (same mockup, phones 3 to 5). One page lists the approvals that
+wait, over all threads, with Allow and Deny in place, and under them the
+steps that changed something (files, calendar, reminders, messages) and
+the scheduled runs (D-198), newest first, each with its time, its thread
+and how it was allowed (D-199). An entry opens to its detail and a link
+to the thread. The thread list shows a row "N waiting for you" only
+while something waits; the page is also reached from Settings > Safety.
+It reads the steps table and the run log; it stores nothing new.
+Undo is stage 3 and gets its own decision: Jonaki keeps no earlier
+version of a file and no id of a calendar event it added today.
+Why: a personal agent that acts while the user is away needs one place
+that answers "what did it do, and who allowed it".
+Rejected: a tab or a top-bar button that is always there (the page is
+empty most of the time); showing read-only steps such as searches (the
+list would be too long to check).

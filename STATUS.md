@@ -29,5 +29,5 @@ Open:         The thread Safety check switch only turns the check off ("Off in S
 Next action:  The user uses scheduled tasks for a week; then read Settings > Reminders and
               schedule > Past runs (D-198; no scheduled task exists yet). On the phone still unseen: an approval card with Preview, a
               running turn, 360 dp at font scale 1.3 (D-194), a video with a picked model
-              (D-196), a pasted JSON config (D-197). Next proposal: activity log and approval
-              inbox, in stages, mockup first. Later: memory that matches meaning.
+              (D-196), a pasted JSON config (D-197). Proposed, waiting for the user: D-199 and D-200
+              (activity and approvals; docs/mockups/activity-and-approvals.html), no code yet. Later: memory that matches meaning.

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jonaki: activity and approvals</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@font-face { font-family: "Geist"; src: url("../../core/ui/src/main/res/font/geist.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url("../../core/ui/src/main/res/font/geist_mono.ttf"); font-weight: 100 900; }
+body { background: #0b0c0b; color: #d9dcd5; font-family: "Geist", system-ui, sans-serif; padding: 24px 32px 48px; }
+h1 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+h2 { font-size: 15px; font-weight: 600; margin: 34px 0 6px; color: #c9e86b; }
+.caption { font-size: 14px; color: #9aa094; margin-bottom: 20px; max-width: 780px; line-height: 1.5; }
+.row { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+.cell-label { font-size: 14px; color: #9aa094; margin: 0 0 10px 6px; max-width: 360px; line-height: 1.4; min-height: 40px; }
+.phone { width: 360px; height: 720px; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); box-shadow: 0 0 0 8px #1b1d1a, 0 30px 80px #00000080; }
+.top { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 18px; font-weight: 600; }
+.top .back { color: var(--ink-2); font-weight: 400; }
+.top .right { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.body { flex: 1; overflow: hidden; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.group { font-size: 12.5px; color: var(--muted); margin: 10px 0 0 2px; }
+
+/* The system notification shade, not Jonaki's own colours. */
+.shade { background: #17181a; flex: 1; padding: 44px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.clock { font-size: 44px; font-weight: 300; color: #e8e9ea; padding: 0 8px 18px; }
+.clock small { display: block; font-size: 13px; color: #9a9da1; margin-top: 2px; }
+.note { background: #26282b; border-radius: 22px; padding: 14px 16px; }
+.note .app { font-size: 12px; color: #9a9da1; display: flex; gap: 6px; align-items: center; }
+.note .dot { width: 8px; height: 8px; border-radius: 50%; background: #c9e86b; }
+.note .title { font-size: 15px; font-weight: 500; color: #eceded; margin-top: 8px; }
+.note .text { font-size: 13.5px; color: #b9bcbf; margin-top: 3px; line-height: 1.4; }
+.note .acts { display: flex; gap: 28px; margin-top: 14px; font-size: 14px; font-weight: 500; color: #c9e86b; }
+.note.dim { opacity: .55; }
+
+.wait { border: 1px solid var(--accent-line); background: var(--field); border-radius: 14px; padding: 12px 14px; }
+.wait .title { font-size: 15px; font-weight: 500; }
+.wait .detail { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.wait .acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.btn { height: 38px; padding: 0 16px; border-radius: 19px; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.act { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.act .time { width: 42px; flex: none; font-family: "Geist Mono", monospace; font-size: 11.5px; color: var(--muted); padding-top: 3px; }
+.act .what { font-size: 14.5px; font-weight: 500; }
+.act .how { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.act .how.denied { color: var(--warn); }
+.chips { display: flex; gap: 8px; }
+.chip { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; color: var(--ink-2); }
+.chip.on { background: var(--field); border-color: var(--accent-line); color: var(--ink); }
+.banner { display: flex; justify-content: space-between; align-items: center; border-radius: 14px; background: var(--field); border: 1px solid var(--accent-line); padding: 12px 14px; font-size: 14px; font-weight: 500; }
+.banner span { color: var(--accent); font-weight: 400; font-size: 13px; }
+.thread { padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.thread .name { font-size: 15px; font-weight: 500; display: flex; justify-content: space-between; }
+.thread .name small { font-size: 12px; color: var(--muted); font-weight: 400; }
+.thread .last { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+.kv { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.kv .k { color: var(--muted); flex: none; }
+.kv .v { text-align: right; overflow-wrap: anywhere; }
+.diff { border-radius: 12px; background: var(--field); border: 1px solid var(--line); padding: 10px 12px; font-family: "Geist Mono", monospace; font-size: 11.5px; line-height: 1.6; }
+.diff .rm { color: var(--warn); } .diff .ad { color: var(--accent); }
+.leaf.dark { --bg:#10130e; --ink:#e6e9e0; --ink-2:#c3c9b9; --muted:#8b927f; --line:#262b21; --field:#1a1e16; --accent:#c9e86b; --accent-line:#3d4a1f; --on-accent:#1f2a00; --warn:#e0b05a; }
+</style></head><body>
+
+<h1>Activity and approvals</h1>
+<div class="caption">Today an approval can only be answered inside the thread that asked, and nothing records how a change was allowed. Proposed in three stages. Each stage is useful alone, and each is decided separately.</div>
+
+<h2>Stage 1: answer from the notification</h2>
+<div class="row">
+<div><div class="cell-label">1. The "Needs approval" notification gets Allow and Deny. It names the action in plain words, the same title the card in the chat uses.</div>
+<div class="phone">
+  <div class="shade">
+    <div class="clock">07:02<small>Tue, 17 Nov</small></div>
+    <div class="note">
+      <div class="app"><span class="dot"></span>Jonaki · Morning brief · now</div>
+      <div class="title">Add to your calendar?</div>
+      <div class="text">Dentist, Thu 19 Nov, 16:30 to 17:00</div>
+      <div class="acts"><span>Allow</span><span>Deny</span></div>
+    </div>
+    <div class="note dim">
+      <div class="app">Messages · 06:48</div>
+      <div class="title">Your parcel is out for delivery</div>
+    </div>
+  </div>
+</div></div>
+
+<div><div class="cell-label">2. If the screen is locked, Allow asks for your unlock first. Deny works without it. Tapping the text opens the thread.</div>
+<div class="phone">
+  <div class="shade">
+    <div class="clock">07:02<small>Tue, 17 Nov</small></div>
+    <div class="note">
+      <div class="app"><span class="dot"></span>Jonaki · Notes cleanup · now</div>
+      <div class="title">Change a file?</div>
+      <div class="text">notes/shopping.md · 2 lines removed, 3 added</div>
+      <div class="acts"><span>Allow</span><span>Deny</span></div>
+    </div>
+    <div class="note">
+      <div class="app"><span class="dot"></span>Jonaki · now</div>
+      <div class="title">Allowed</div>
+      <div class="text">Dentist is on your calendar. Morning brief continues.</div>
+    </div>
+  </div>
+</div></div>
+</div>
+
+<h2>Stage 2: one page for everything Jonaki did</h2>
+<div class="row">
+<div><div class="cell-label">3. The thread list shows a row only while something waits for you.</div>
+<div class="phone leaf dark">
+  <div class="top">Jonaki<span class="right">⚙</span></div>
+  <div class="body">
+    <div class="banner">2 waiting for you<span>Review</span></div>
+    <div class="chips"><div class="chip on">All</div><div class="chip">Reminders</div><div class="chip">Project</div></div>
+    <div class="group">Today</div>
+    <div>
+      <div class="thread"><div class="name">Morning brief<small>07:02</small></div><div class="last">Needs approval: add to your calendar</div></div>
+      <div class="thread"><div class="name">Notes cleanup<small>06:55</small></div><div class="last">Needs approval: change a file</div></div>
+      <div class="thread"><div class="name">Trip to Sylhet<small>Yesterday</small></div><div class="last">The plan is saved as sylhet-plan.md in the Jonaki folder.</div></div>
+    </div>
+  </div>
+</div></div>
+
+<div><div class="cell-label">4. Activity: what waits on top, then every change Jonaki made, newest first, with how it was allowed.</div>
+<div class="phone leaf dark">
+  <div class="top"><span class="back">←</span>Activity</div>
+  <div class="body">
+    <div class="group">Waiting for you</div>
+    <div class="wait">
+      <div class="title">Add to your calendar?</div>
+      <div class="detail">Dentist, Thu 19 Nov, 16:30 to 17:00 · Morning brief</div>
+      <div class="acts"><div class="btn">Deny</div><div class="btn primary">Allow</div></div>
+    </div>
+    <div class="wait">
+      <div class="title">Change a file?</div>
+      <div class="detail">notes/shopping.md · Notes cleanup</div>
+      <div class="acts"><div class="btn">Preview</div><div class="btn">Deny</div><div class="btn primary">Allow</div></div>
+    </div>
+    <div class="group">Today</div>
+    <div>
+      <div class="act"><div class="time">07:00</div><div><div class="what">Ran "Morning brief"</div><div class="how">Scheduled task · started 07:00</div></div></div>
+      <div class="act"><div class="time">00:59</div><div><div class="what">Saved dsa-tutorial.html</div><div class="how">You allowed it · DSA tutorial</div></div></div>
+      <div class="act"><div class="time">00:41</div><div><div class="what">Set a reminder</div><div class="how">Allowed by this thread's setting · DSA tutorial</div></div></div>
+      <div class="act"><div class="time">00:12</div><div><div class="what">Delete old-draft.md</div><div class="how denied">You denied it · Notes cleanup</div></div></div>
+    </div>
+  </div>
+</div></div>
+
+<div><div class="cell-label">5. One entry opened: what changed, when, and the exact way it was allowed.</div>
+<div class="phone leaf dark">
+  <div class="top"><span class="back">←</span>Saved a file</div>
+  <div class="body">
+    <div>
+      <div class="kv"><div class="k">File</div><div class="v">notes/shopping.md</div></div>
+      <div class="kv"><div class="k">When</div><div class="v">Mon 16 Nov, 21:14</div></div>
+      <div class="kv"><div class="k">Thread</div><div class="v">Notes cleanup</div></div>
+      <div class="kv"><div class="k">Allowed</div><div class="v">By you, from the notification</div></div>
+    </div>
+    <div class="group">What changed</div>
+    <div class="diff"><div class="rm">- milk 1 l</div><div class="rm">- bread</div><div class="ad">+ milk 2 l</div><div class="ad">+ bread, brown</div><div class="ad">+ eggs 12</div></div>
+    <div class="btn" style="align-self:flex-start;border:1px solid var(--line)">Open thread</div>
+  </div>
+</div></div>
+</div>
+
+<h2>Stage 3, later: undo</h2>
+<div class="caption">An "Undo" button on an entry, for the changes that can be taken back: a file write or edit (Jonaki keeps the version from before) and a calendar event or reminder it added. Not mocked yet; it needs its own decision because Jonaki keeps no earlier versions today.</div>
+</body></html>
