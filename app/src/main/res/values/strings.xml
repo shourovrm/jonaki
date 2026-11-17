@@ -26,7 +26,8 @@
     <string name="reminder_later_past">Pick a time in the future</string>
     <string name="scheduled_waiting_for_done">Waiting for Done</string>
     <string name="scheduled_tasks_channel_name">Scheduled tasks</string>
-    <string name="scheduled_task_needs_approval">Needs approval</string>
+    <string name="approval_notification_allowed">Allowed</string>
+    <string name="approval_notification_denied">Denied</string>
     <string name="scheduled_task_failed">Failed: %1$s</string>
     <string name="scheduled_task_no_answer">No answer</string>
     <string name="scheduled_task_stopped">Stopped after %1$d minutes</string>

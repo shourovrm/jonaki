@@ -9,7 +9,9 @@ import app.jonaki.phone.JonakiNotifications
 import app.jonaki.run.AgentRunner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -60,13 +62,20 @@ class ScheduledTaskRun(
         }
     }
 
-    /** Posts the approval request if the run waits for one, and returns when the run ends. */
+    /** Posts a request for each approval the run waits for, and returns when the run ends. */
     private suspend fun waitForRunEnd(task: StoredTask) {
         val threadId = task.threadId
         coroutineScope {
             val approvalWatch = launch {
-                runner.pendingApprovals.first { pending -> threadId in pending }
-                post(task, context.getString(R.string.scheduled_task_needs_approval))
+                // After Allow the run can ask again, so every new approval of this thread gets its request.
+                runner.pendingApprovals
+                    .map { pending -> pending[threadId].orEmpty().firstOrNull() }
+                    .distinctUntilChangedBy { approval -> approval?.toolCall?.id }
+                    .collect { approval ->
+                        if (approval != null) {
+                            ApprovalNotification.post(context, task, approval)
+                        }
+                    }
             }
             runner.runningThreadIds.first { running -> threadId !in running }
             approvalWatch.cancel()

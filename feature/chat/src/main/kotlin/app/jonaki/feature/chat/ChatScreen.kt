@@ -818,26 +818,10 @@ private fun ApprovalCard(approval: ChatItem.Approval, onChoice: (String, Approva
 
 /** The card's question in plain words; a tool without one of its own is named by its step label (D-194). */
 @Composable
-private fun approvalTitle(toolName: String): String =
-    when (toolName) {
-        "write_file" -> stringResource(R.string.chat_approval_title_write_file)
-        "edit_file" -> stringResource(R.string.chat_approval_title_edit_file)
-        "share_file" -> stringResource(R.string.chat_approval_title_share_file)
-        "export_pdf" -> stringResource(R.string.chat_approval_title_export_pdf)
-        "run_code" -> stringResource(R.string.chat_approval_title_run_code)
-        "web_fetch" -> stringResource(R.string.chat_approval_title_web_fetch)
-        "web_search" -> stringResource(R.string.chat_approval_title_web_search)
-        "youtube_summarize" -> stringResource(R.string.chat_approval_title_youtube_summarize)
-        "delegate" -> stringResource(R.string.chat_approval_title_delegate)
-        "phone" -> stringResource(R.string.chat_approval_title_phone)
-        "schedule" -> stringResource(R.string.chat_approval_title_schedule)
-        "mcp" -> stringResource(R.string.chat_approval_title_mcp)
-        "memory" -> stringResource(R.string.chat_approval_title_memory)
-        "generate_image", "generate_vector_image" -> stringResource(R.string.chat_approval_title_generate_image)
-        "generate_video" -> stringResource(R.string.chat_approval_title_generate_video)
-        "propose_skill" -> stringResource(R.string.chat_approval_title_propose_skill)
-        else -> stringResource(R.string.chat_approval_title, stepLabel(toolName))
-    }
+private fun approvalTitle(toolName: String): String {
+    val titleResource = approvalTitleResource(toolName) ?: return stringResource(R.string.chat_approval_title, stepLabel(toolName))
+    return stringResource(titleResource)
+}
 
 /** A line without breaks, such as a minified file, wraps this often and then ends in "…". */
 private const val PREVIEW_LINE_WRAPS = 3

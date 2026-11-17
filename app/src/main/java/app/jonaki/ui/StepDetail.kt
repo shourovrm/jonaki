@@ -1,5 +1,7 @@
 package app.jonaki.ui
 
+import android.content.Context
+import app.jonaki.R
 import app.jonaki.core.runtimeapi.CodeLanguage
 import app.jonaki.feature.chat.StepPromptUi
 import kotlinx.serialization.json.Json
@@ -183,4 +185,45 @@ data class StepDetail(
         private fun withoutScheme(url: String): String =
             url.removePrefix("https://").removePrefix("http://").removePrefix("www.")
     }
+}
+
+/**
+ * The labels from string resources, so they follow the app's language. The step track and the approval card in
+ * the app and the approval notifications all build their labels here, so the list of strings exists once.
+ */
+fun stepDetailWords(
+    context: Context,
+    defaultImageModel: String? = null,
+    defaultVectorImageModel: String? = null,
+    video: VideoStepText? = null,
+    imageDefaultIsHigh: Boolean = false,
+): StepDetail.Words {
+    val resources = context.resources
+    return StepDetail.Words(
+        readCalendar = resources.getString(R.string.step_read_calendar),
+        addToCalendar = resources.getString(R.string.step_add_to_calendar),
+        reminder = resources.getString(R.string.step_reminder),
+        notify = resources.getString(R.string.step_notify),
+        readClipboard = resources.getString(R.string.step_read_clipboard),
+        copyToClipboard = resources.getString(R.string.step_copy_to_clipboard),
+        openApp = resources.getString(R.string.step_open_app),
+        schedule = resources.getString(R.string.step_schedule),
+        cancelTask = resources.getString(R.string.step_cancel_task),
+        listTasks = resources.getString(R.string.step_list_tasks),
+        toDownloads = resources.getString(R.string.step_to_downloads),
+        saveAs = resources.getString(R.string.step_save_as),
+        share = resources.getString(R.string.step_share),
+        toLinkedFolder = resources.getString(R.string.step_to_linked_folder),
+        listLinkedFolder = resources.getString(R.string.step_list_linked_folder),
+        fromLinkedFolder = resources.getString(R.string.step_from_linked_folder),
+        lineCount = { lines -> resources.getQuantityString(app.jonaki.feature.chat.R.plurals.chat_code_lines, lines, lines) },
+        defaultImageModel = defaultImageModel,
+        defaultVectorImageModel = defaultVectorImageModel,
+        video = video,
+        image = ImageStepWords(
+            high = resources.getString(app.jonaki.feature.chat.R.string.chat_step_image_high),
+            referenceCount = { count -> resources.getQuantityString(app.jonaki.feature.chat.R.plurals.chat_step_image_references, count, count) },
+            defaultIsHigh = imageDefaultIsHigh,
+        ),
+    )
 }

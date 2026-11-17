@@ -993,6 +993,7 @@ private fun ChatRoute(
             subagentLimits = settingsSnapshot.subagentLimits,
             subagentTypeNames = AgentTypes.ALL.map { type -> type.name } + settingsSnapshot.customSubagents.map { subagent -> subagent.name },
             stepWords = stepDetailWords(
+                LocalContext.current,
                 selectedImageModelKey,
                 selectedVectorImageModelKey,
                 videoStepText,
@@ -1352,44 +1353,6 @@ private fun ChatRoute(
 
 /** The staged file's path when it is an image, so its chip shows a thumbnail. */
 private fun previewPathOf(file: StagedFile): String? = file.file.path.takeIf { ViewedImages.isImagePath(file.name) }
-
-/** The step track's labels in the app's language (M11); the two models are the thread's effective raster and vector image models. */
-@Composable
-private fun stepDetailWords(
-    defaultImageModel: String?,
-    defaultVectorImageModel: String?,
-    video: VideoStepText? = null,
-    imageDefaultIsHigh: Boolean = false,
-): StepDetail.Words {
-    val resources = LocalContext.current.resources
-    return StepDetail.Words(
-        readCalendar = stringResource(R.string.step_read_calendar),
-        addToCalendar = stringResource(R.string.step_add_to_calendar),
-        reminder = stringResource(R.string.step_reminder),
-        notify = stringResource(R.string.step_notify),
-        readClipboard = stringResource(R.string.step_read_clipboard),
-        copyToClipboard = stringResource(R.string.step_copy_to_clipboard),
-        openApp = stringResource(R.string.step_open_app),
-        schedule = stringResource(R.string.step_schedule),
-        cancelTask = stringResource(R.string.step_cancel_task),
-        listTasks = stringResource(R.string.step_list_tasks),
-        toDownloads = stringResource(R.string.step_to_downloads),
-        saveAs = stringResource(R.string.step_save_as),
-        share = stringResource(R.string.step_share),
-        toLinkedFolder = stringResource(R.string.step_to_linked_folder),
-        listLinkedFolder = stringResource(R.string.step_list_linked_folder),
-        fromLinkedFolder = stringResource(R.string.step_from_linked_folder),
-        lineCount = { lines -> resources.getQuantityString(app.jonaki.feature.chat.R.plurals.chat_code_lines, lines, lines) },
-        defaultImageModel = defaultImageModel,
-        defaultVectorImageModel = defaultVectorImageModel,
-        video = video,
-        image = ImageStepWords(
-            high = stringResource(app.jonaki.feature.chat.R.string.chat_step_image_high),
-            referenceCount = { count -> resources.getQuantityString(app.jonaki.feature.chat.R.plurals.chat_step_image_references, count, count) },
-            defaultIsHigh = imageDefaultIsHigh,
-        ),
-    )
-}
 
 /** The downloaded models' keys, read again whenever a download finishes or a model is deleted (D-133). */
 @Composable

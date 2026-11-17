@@ -94,6 +94,9 @@
         <receiver
             android:name=".phone.ReminderReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".schedule.ApprovalReceiver"
+            android:exported="false" />
         <!-- Exported so the system can deliver these; other apps cannot send protected broadcasts. -->
         <receiver
             android:name=".phone.RescheduleReceiver"

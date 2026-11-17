@@ -1,5 +1,6 @@
 package app.jonaki.feature.chat
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import app.jonaki.core.ui.ApprovalModeChoice
 import app.jonaki.core.ui.ThinkingChoice
@@ -477,6 +478,31 @@ fun stepLabel(toolName: String): String {
         return exception
     }
     return toolName.replace('_', ' ').replaceFirstChar { first -> first.uppercaseChar() }
+}
+
+/**
+ * The approval question in plain words, as a string resource; null for a tool without one of its own, which the
+ * approval is then titled with its [stepLabel] (D-194). Notifications use it too, so they ask the same question.
+ */
+@StringRes
+fun approvalTitleResource(toolName: String): Int? = when (toolName) {
+    "write_file" -> R.string.chat_approval_title_write_file
+    "edit_file" -> R.string.chat_approval_title_edit_file
+    "share_file" -> R.string.chat_approval_title_share_file
+    "export_pdf" -> R.string.chat_approval_title_export_pdf
+    "run_code" -> R.string.chat_approval_title_run_code
+    "web_fetch" -> R.string.chat_approval_title_web_fetch
+    "web_search" -> R.string.chat_approval_title_web_search
+    "youtube_summarize" -> R.string.chat_approval_title_youtube_summarize
+    "delegate" -> R.string.chat_approval_title_delegate
+    "phone" -> R.string.chat_approval_title_phone
+    "schedule" -> R.string.chat_approval_title_schedule
+    "mcp" -> R.string.chat_approval_title_mcp
+    "memory" -> R.string.chat_approval_title_memory
+    "generate_image", "generate_vector_image" -> R.string.chat_approval_title_generate_image
+    "generate_video" -> R.string.chat_approval_title_generate_video
+    "propose_skill" -> R.string.chat_approval_title_propose_skill
+    else -> null
 }
 
 fun formatStepDuration(durationMillis: Long): String {
