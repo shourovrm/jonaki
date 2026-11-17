@@ -3090,6 +3090,19 @@ was allowed.
 Rejected: keeping pending approvals on disk so they outlive the app (the
 run that asked is gone by then; a larger change for stage 2 or later);
 Allow without unlock (a locked phone must not approve a change).
+Outcome: built (2026-11-17); the unit tests, lint and the release build
+pass, and the build is on the phone (A059), where the app opened on the
+upgraded database (Room v14). Narrower than written above in two ways.
+Only scheduled tasks post this notification, as before; a chat that
+needs approval while the user is in another app still posts none. And
+the new column, steps.approvalSource, records only an answered card
+(chat or notification); a call that ran without a card (approval mode,
+a Settings rule, the safety check) leaves it empty. The Allow button
+reads "Allow once", as on the card; the unlock is asked on Android 12
+and later. A button tapped after the approval was answered elsewhere
+does nothing. Not seen on the phone: the notification itself, since it
+needs a scheduled task that asks for approval; the receiver has no unit
+test because it needs Android.
 
 ## D-200 · 2026-11-17 · An Activity page: what waits for the user, then every change Jonaki made — proposed
 Stage 2 (same mockup, phones 3 to 5). One page lists the approvals that

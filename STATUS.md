@@ -1,4 +1,4 @@
-# Status — 2026-11-17 (v0.9.0 released; D-194 to D-198 on main, not released)
+# Status — 2026-11-17 (v0.9.0 released; D-194 to D-199 on main, not released)
 
 Phase:        D-186 to D-191 implemented. The app ships in English only (D-191): no
               values-bn, no Bangla in prompts, previews or samples; About keeps "Jonaki is
@@ -13,8 +13,8 @@ Active plan:  docs/plans/2026-10-02-v1-plan.md; its resume line points at this f
 Decisions:    D-177 to D-191 proposed (D-186 to D-191 from 2026-10-25); D-192 accepted
               (version names 0.x from 0.9.0); D-194 accepted (2026-11-16).
 Build:        `gradle testReleaseUnitTest assembleRelease --offline` passes (2026-11-16, Gradle
-              9.9.0 after one online run to fetch its Kotlin library). Version 0.9.0, code 23, tag v0.9.0, pushed and released on GitHub. Room v13.
-Phone (A059): the D-198 build (still 0.9.0, code 23) installed over USB 2026-11-17; the APK is also in Downloads/jonaki-0.9.0.apk.
+              9.9.0 after one online run to fetch its Kotlin library). Version 0.9.0, code 23, tag v0.9.0, pushed and released on GitHub. Room v14 on main (v13 in the release).
+Phone (A059): the D-199 build (Room v14) (still 0.9.0, code 23) installed over USB 2026-11-17; the APK is also in Downloads/jonaki-0.9.0.apk.
 Worker:       Live and working (v4): Free plan, 250 calls a day over all phones, 20 per phone,
               model @cf/qwen/qwen3-30b-a3b-fp8 with thinking off, GET /v1/limit. Verified with
               curl: plain answer, tool call, streaming. Tried from the app on the phone: a message answered through Jonaki Free.
@@ -29,5 +29,6 @@ Open:         The thread Safety check switch only turns the check off ("Off in S
 Next action:  The user uses scheduled tasks for a week; then read Settings > Reminders and
               schedule > Past runs (D-198; no scheduled task exists yet). On the phone still unseen: an approval card with Preview, a
               running turn, 360 dp at font scale 1.3 (D-194), a video with a picked model
-              (D-196), a pasted JSON config (D-197). Proposed, waiting for the user: D-199 and D-200
-              (activity and approvals; docs/mockups/activity-and-approvals.html), no code yet. Later: memory that matches meaning.
+              (D-196), a pasted JSON config (D-197). D-199 (Allow or Deny from a scheduled task's
+              notification) is built, its notification unseen. Next: D-200, the Activity page
+              (docs/mockups/activity-and-approvals.html, phones 3 to 5). Later: memory that matches meaning.
