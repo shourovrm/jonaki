@@ -67,6 +67,7 @@ import app.jonaki.core.providerapi.ChatProvider
 import app.jonaki.core.searchapi.SearchBackend
 import app.jonaki.core.skills.SkillLibrary
 import app.jonaki.core.skills.SkillProposals
+import app.jonaki.core.storage.ApprovalSource
 import app.jonaki.core.storage.CompactionPlan
 import app.jonaki.core.storage.HistoryMapper
 import app.jonaki.core.storage.JonakiDatabase
@@ -614,10 +615,10 @@ class AgentRunner(
     }
 
     /** [approvalId] is the waiting call's id, which the card carries. */
-    fun answerApproval(threadId: String, approvalId: String, decision: ApprovalDecision) {
+    fun answerApproval(threadId: String, approvalId: String, decision: ApprovalDecision, source: ApprovalSource) {
         val pending = approvals.value[threadId].orEmpty().firstOrNull { card -> card.toolCall.id == approvalId } ?: return
         withdrawApproval(pending)
-        pending.answer.complete(decision)
+        pending.answer.complete(ApprovalAnswer(decision, source))
     }
 
     private fun addApproval(pending: PendingApproval) {

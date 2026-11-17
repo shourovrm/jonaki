@@ -64,6 +64,7 @@ import app.jonaki.core.modelcatalog.OpenRouterProviderPolicies
 import app.jonaki.core.modelcatalog.ProviderDataPolicy
 import app.jonaki.core.modelcatalog.ProviderEndpoint
 import app.jonaki.core.modelcatalog.ProviderPrivacy
+import app.jonaki.core.storage.ApprovalSource
 import app.jonaki.core.storage.HistoryMapper
 import app.jonaki.core.storage.MessageEntity
 import app.jonaki.core.storage.ModelUsageRow
@@ -1240,7 +1241,7 @@ private fun ChatRoute(
                 scope.launch { runner.withdrawAllowAll(threadId) }
             }
         },
-        onApprovalChoice = { approvalId, choice -> runner.answerApproval(threadId, approvalId, decisionOf(choice)) },
+        onApprovalChoice = { approvalId, choice -> runner.answerApproval(threadId, approvalId, decisionOf(choice), ApprovalSource.CHAT) },
         onRetry = { runner.retry(threadId) },
         onWebSearchChange = { enabled ->
             if (isNew) {

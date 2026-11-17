@@ -194,7 +194,18 @@ data class StepEntity(
      * detail; null when no guard was asked.
      */
     val guardNote: String? = null,
+    /**
+     * An [ApprovalSource] name: where the user answered this call's approval
+     * card (D-199). Null when no card was shown, and on rows saved before version 14.
+     */
+    val approvalSource: String? = null,
 )
+
+/** Where the user answered a step's approval card (D-199). */
+enum class ApprovalSource {
+    CHAT,
+    NOTIFICATION,
+}
 
 enum class StepStatus {
     WAITING_FOR_APPROVAL,

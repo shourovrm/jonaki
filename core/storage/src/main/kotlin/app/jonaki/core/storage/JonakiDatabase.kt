@@ -22,7 +22,7 @@ import kotlinx.coroutines.Dispatchers
         PersonaEntity::class,
         ProjectEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
     // Version 2 only adds nullable columns (D-027 usage and the thread's model),
     // so Room generates the migration from the exported schemas in schemas/.
@@ -58,6 +58,8 @@ import kotlinx.coroutines.Dispatchers
         // Version 13 adds threads.safetyCheckOff (0 by default) and the nullable
         // messages.backgroundResult, messages.errorDetails and messages.suggestedModelKey.
         AutoMigration(from = 12, to = 13),
+        // Version 14 adds the nullable steps.approvalSource (D-199).
+        AutoMigration(from = 13, to = 14),
     ],
 )
 abstract class JonakiDatabase : RoomDatabase() {

@@ -11,6 +11,7 @@ import app.jonaki.core.agent.RunOutcome
 import app.jonaki.core.agent.StepRecorder
 import app.jonaki.core.model.Role
 import app.jonaki.core.providerapi.Usage
+import app.jonaki.core.storage.ApprovalSource
 import app.jonaki.core.storage.HistoryMapper
 import app.jonaki.core.storage.JonakiDatabase
 import app.jonaki.core.storage.MessageEntity
@@ -90,7 +91,7 @@ class RunSession(
 
     override suspend fun requestApproval(request: ApprovalRequest): ApprovalDecision {
         setStepStatus(request.toolCall.id, StepStatus.WAITING_FOR_APPROVAL)
-        val answer = CompletableDeferred<ApprovalDecision>()
+        val answer = CompletableDeferred<ApprovalAnswer>()
         val subagentsAfter = if (request.toolName == DELEGATE_TOOL) {
             subagentsStarted() + DelegateCalls.taskCount(request.toolCall.argumentsJson)
         } else {
@@ -106,22 +107,27 @@ class RunSession(
             subagentsAfter = subagentsAfter,
         )
         onApprovalNeeded(pending)
-        val decision = try {
+        val approval = try {
             answer.await()
         } finally {
             onApprovalWithdrawn(pending)
         }
-        if (decision == ApprovalDecision.DENY) {
+        if (approval.decision == ApprovalDecision.DENY) {
             deniedToolCallIds += request.toolCall.id
-            setStepStatus(request.toolCall.id, StepStatus.DENIED)
+            val step = database.stepDao().find(request.toolCall.id)
+            if (step != null) {
+                database.stepDao().upsert(step.copy(status = StepStatus.DENIED.name, approvalSource = approval.source.name))
+            }
         } else {
             // The step's time counts from approval, not from the wait for the user.
             val step = database.stepDao().find(request.toolCall.id)
             if (step != null) {
-                database.stepDao().upsert(step.copy(status = StepStatus.RUNNING.name, startedAtMillis = clock()))
+                database.stepDao().upsert(
+                    step.copy(status = StepStatus.RUNNING.name, startedAtMillis = clock(), approvalSource = approval.source.name),
+                )
             }
         }
-        return decision
+        return approval.decision
     }
 
     private suspend fun appendStreamedText(text: String) {
@@ -279,12 +285,15 @@ class RunSession(
     }
 }
 
+/** The user's answer to an approval card, and where they gave it (D-199). */
+data class ApprovalAnswer(val decision: ApprovalDecision, val source: ApprovalSource)
+
 /** An approval card waiting for the user's answer. */
 data class PendingApproval(
     val threadId: String,
     val toolName: String,
     val toolCall: app.jonaki.core.model.ToolCall,
-    val answer: CompletableDeferred<ApprovalDecision>,
+    val answer: CompletableDeferred<ApprovalAnswer>,
     /** False for a call that always asks: the card offers only Allow once and Deny. */
     val offersThreadAllowance: Boolean = true,
     /** True when the card is there because the thread read outside content and this call sends data out. */
