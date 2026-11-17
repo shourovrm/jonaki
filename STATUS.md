@@ -14,7 +14,7 @@ Decisions:    D-177 to D-191 proposed (D-186 to D-191 from 2026-10-25); D-192 ac
               (version names 0.x from 0.9.0); D-194 accepted (2026-11-16).
 Build:        `gradle testReleaseUnitTest assembleRelease --offline` passes (2026-11-16, Gradle
               9.9.0 after one online run to fetch its Kotlin library). Version 0.9.0, code 23, tag v0.9.0, pushed and released on GitHub. Room v13.
-Phone (A059): the D-194 build (still 0.9.0, code 23) installed over USB 2026-11-16; the APK is also in Downloads/jonaki-0.9.0.apk.
+Phone (A059): the D-198 build (still 0.9.0, code 23) installed over USB 2026-11-17; the APK is also in Downloads/jonaki-0.9.0.apk.
 Worker:       Live and working (v4): Free plan, 250 calls a day over all phones, 20 per phone,
               model @cf/qwen/qwen3-30b-a3b-fp8 with thinking off, GET /v1/limit. Verified with
               curl: plain answer, tool call, streaming. Tried from the app on the phone: a message answered through Jonaki Free.
@@ -26,8 +26,8 @@ Checked:      Settings home with six groups, setup card 1, Memory screen with To
 Open:         The thread Safety check switch only turns the check off ("Off in Settings"
               when the default is off). The memory line text is built in Kotlin. Test data in
               other scripts stays in tests (D-191).
-Next action:  The user uses scheduled tasks for a week; then read Settings > Files and schedule
-              > Past runs (D-198). On the phone still unseen: an approval card with Preview, a
+Next action:  The user uses scheduled tasks for a week; then read Settings > Reminders and
+              schedule > Past runs (D-198; no scheduled task exists yet). On the phone still unseen: an approval card with Preview, a
               running turn, 360 dp at font scale 1.3 (D-194), a video with a picked model
               (D-196), a pasted JSON config (D-197). Next proposal: activity log and approval
               inbox, in stages, mockup first. Later: memory that matches meaning.

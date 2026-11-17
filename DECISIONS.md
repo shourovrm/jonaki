@@ -3040,7 +3040,8 @@ gained a dependency. On the phone (A059) the Add server page listed the
 six servers with DeepWiki as "Added", the GitHub form opened filled in
 with Save off until a token is typed, and a typed web address was listed
 as one server. Not tried on the phone: a pasted JSON block (the unit
-tests cover it), and saving a server from either page.
+tests cover it), and saving a server from either page. Seen later the
+same day: the token hint with its quote marks.
 
 ## D-198 · 2026-11-17 · Each scheduled run is logged: planned, started, ended and why — proposed
 A file beside the schedule book (D-098), files/scheduled-runs.json, gets
@@ -3061,8 +3062,9 @@ Rejected: a Room table (D-098 keeps schedule data in a file; no schema
 change for a log); reusing the request log (D-132) or the memory log
 (D-188), which time model calls and background jobs, not runs.
 Outcome: built (2026-11-17); the unit tests, lint and the release build
-pass. The build is not on the phone yet: the phone was unplugged when
-it was ready. With it came a fix: when the
+pass. Installed on the phone (A059) 2026-11-17 07:52; the page, named
+"Reminders and schedule" in the app, shows no "Past runs" while no task
+has run, as intended. With it came a fix: when the
 user's own run kept the thread busy for the whole 9 minutes, the limit
 stopped that run although the scheduled prompt was never sent; now it
 posts "Not started: the chat was busy" and stops nothing. The stop
