@@ -3131,7 +3131,15 @@ a new module providers/chatgpt-plan speaking the Responses API
 (POST https://api.openai.com/v1/responses, store false, stream true) with an
 OAuth token instead of a key; PKCE login in a Custom Tab; the 1-hour access
 token and 30-day rotating refresh token stored encrypted in SecretStore; a
-"Continue with ChatGPT" button on the service card. Preview limits to design
+"Continue with ChatGPT" button on the service card. pi is one of the four
+open-source launch partners and its flow is the reference (pi-ai
+dist/auth/oauth/openai-chatgpt.js): a public client that registers
+dynamically, OpenAI returns the issued client id in the callback, authorize
+at auth.openai.com/api/accounts/authorize, token at
+/api/accounts/oauth/token, scopes openid profile email offline_access
+resource.invoke chatgpt.tokens.use.direct, loopback callback on
+127.0.0.1:1455, refresh 3 minutes before expiry. Jonaki ports the same flow
+with a Custom Tab and a loopback callback served by the app. Preview limits to design
 around: no temperature, top_p or max_output_tokens; no explicit system-role
 message, so the system prompt moves into instructions; a hard stop when the
 user's cap is reached, with no fallback, surfaced as a failed call.
@@ -3140,7 +3148,12 @@ Claude subscription, and Anthropic blocks and revokes those tokens (crackdown
 reported 2026-02, VentureBeat). There is no official sign-in for third-party
 apps, so Claude comes as an API key the user buys from the Console: a new
 module providers/anthropic speaking the Messages API, a new SecretName
-ANTHROPIC, its own card. Claude subscription OAuth is rejected.
+ANTHROPIC, its own card. Claude subscription OAuth is rejected. pi does
+ship such a flow (pi-ai dist/auth/oauth/anthropic.js, claude.ai/oauth/
+authorize with Claude Code's own client id 9d1c250a-…), but pi's own
+subscriptions doc does not list Claude and its container doc only accepts a
+token the user generates with `claude setup-token`; that flow is the exact
+pattern Anthropic's enforcement blocks, so Jonaki does not ship it.
 Why: the user wants both services reachable by login; building the Claude
 half as OAuth would break the terms and risk the user's account.
 Rejected: Claude Pro/Max OAuth (banned, accounts suspended); piggybacking on
