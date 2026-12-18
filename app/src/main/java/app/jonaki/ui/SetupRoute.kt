@@ -94,9 +94,11 @@ internal object Setup {
     // The services most people have a key for come first; the card lists the rest under "More services".
     private val firstServices = listOf(ChatService.OPENROUTER, ChatService.GEMINI, ChatService.DEEPSEEK, ChatService.OPENAI)
 
-    /** The services the model card offers: the ones that work with a key alone, so not ChatGPT's sign-in. */
+    /** The services the model card offers: the ones that work with a key alone, so not the plan sign-ins. */
     fun modelServices(): List<ChatService> {
-        val withKey = ChatService.entries.filter { service -> service.secret != null && service != ChatService.CHATGPT }
+        val withKey = ChatService.entries.filter { service ->
+            service.secret != null && service != ChatService.CHATGPT && service != ChatService.CLAUDE
+        }
         return firstServices + (withKey - firstServices.toSet())
     }
 

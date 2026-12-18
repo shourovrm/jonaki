@@ -77,6 +77,7 @@ import app.jonaki.core.toolapi.ImageGenerator
 import app.jonaki.core.toolapi.ImageModelFacts
 import app.jonaki.core.toolapi.Tool
 import app.jonaki.core.toolapi.ToolContext
+import app.jonaki.providers.anthropic.AnthropicSignIn
 import app.jonaki.providers.chatgptplan.ChatGptSignIn
 import app.jonaki.providers.gemini.GeminiImageGenerator
 import app.jonaki.providers.gemini.GeminiProvider
@@ -93,6 +94,7 @@ import app.jonaki.feature.settings.ApprovalRuleChoiceUi
 import app.jonaki.settings.AppSettings
 import app.jonaki.settings.ApprovalRuleChoices
 import app.jonaki.settings.ApprovalModes
+import app.jonaki.settings.AnthropicTokens
 import app.jonaki.settings.ChatGptTokens
 import app.jonaki.settings.ChatService
 import app.jonaki.settings.ImageService
@@ -1397,6 +1399,7 @@ class AgentRunner(
             localRuntime,
             deviceId = DeviceId.get(context),
             chatGptTokens = ChatGptTokens(secrets, ChatGptSignIn(httpClient)),
+            claudeTokens = AnthropicTokens(secrets, AnthropicSignIn(httpClient)),
         )
         if (service != ChatService.JONAKI_FREE) {
             return provider

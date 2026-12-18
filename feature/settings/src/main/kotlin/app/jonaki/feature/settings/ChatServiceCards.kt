@@ -69,7 +69,7 @@ internal fun ChatServicesSection(state: SettingsUiState, actions: SettingsAction
         val limit = state.freeCallLimit
         val freeCalls = if (today != null && limit != null) FreeCalls(today, limit) else null
         for (card in state.chatServices) {
-            ServiceCard(card, freeCalls, state.chatGptSignIn, actions)
+            ServiceCard(card, freeCalls, state.chatGptSignIn, state.claudeSignIn, actions)
         }
         if (state.addableServices.isNotEmpty()) {
             AddServiceDropdown(state.addableServices, actions.onAddService)
@@ -78,12 +78,12 @@ internal fun ChatServicesSection(state: SettingsUiState, actions: SettingsAction
 }
 
 @Composable
-private fun ServiceCard(card: ChatServiceCardUi, freeCalls: FreeCalls?, chatGptSignIn: ChatGptSignInUi, actions: SettingsActions) {
+private fun ServiceCard(card: ChatServiceCardUi, freeCalls: FreeCalls?, chatGptSignIn: SignInUi, claudeSignIn: SignInUi, actions: SettingsActions) {
     // A card with no key yet opens by itself, so the key field is in view.
     val startsOpen = card.apiKey != null && !card.apiKey.isSet
     val summary = collapsedSummary(card.apiKey, card.models.size)
     ServiceCardFrame(card.serviceKey, startsOpen, card.displayName, summary, card.account) {
-        CardBody(card, freeCalls, chatGptSignIn, actions)
+        CardBody(card, freeCalls, chatGptSignIn, claudeSignIn, actions)
     }
 }
 
@@ -179,13 +179,15 @@ private fun AccountLine(account: AccountLineUi) {
 private const val FREE_SERVICE_KEY = "jonaki-free"
 
 @Composable
-private fun CardBody(card: ChatServiceCardUi, state: FreeCalls?, chatGptSignIn: ChatGptSignInUi, actions: SettingsActions) {
+private fun CardBody(card: ChatServiceCardUi, state: FreeCalls?, chatGptSignIn: SignInUi, claudeSignIn: SignInUi, actions: SettingsActions) {
     val isFree = card.serviceKey == FREE_SERVICE_KEY
     val slot = card.apiKey
-    if (slot != null && card.signsInWithChatGpt) {
-        ChatGptSignInField(slot, chatGptSignIn, actions)
-    } else if (slot != null) {
-        KeyField(stringResource(R.string.settings_api_key), slot, actions)
+    if (slot != null) {
+        when (card.signIn) {
+            CardSignIn.CHATGPT -> ChatGptSignInField(slot, chatGptSignIn, actions)
+            CardSignIn.CLAUDE -> ClaudeSignInField(slot, claudeSignIn, actions)
+            null -> KeyField(stringResource(R.string.settings_api_key), slot, actions)
+        }
     }
     if (isFree && state != null) {
         Text(
@@ -228,7 +230,7 @@ private fun CardBody(card: ChatServiceCardUi, state: FreeCalls?, chatGptSignIn: 
             }
             if (needsKey) {
                 Text(
-                    stringResource(if (card.signsInWithChatGpt) R.string.settings_add_model_needs_sign_in else R.string.settings_add_model_needs_key),
+                    stringResource(if (card.signIn != null) R.string.settings_add_model_needs_sign_in else R.string.settings_add_model_needs_key),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),

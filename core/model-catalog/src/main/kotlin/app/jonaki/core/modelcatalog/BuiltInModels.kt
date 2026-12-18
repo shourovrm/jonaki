@@ -52,6 +52,18 @@ object BuiltInModels {
         plan("gpt-6.2-astra", "GPT-6.2 Astra", 272_000),
         plan("gpt-6.3-astra", "GPT-6.3 Astra", 272_000),
         plan("gpt-5.6-luna", "GPT-5.6 Luna", 272_000),
+        // Claude models from pi's catalog on 2026-12-18 (D-202); the plan, not tokens, pays.
+        claude("claude-opus-5-5", "Claude Opus 5.5", 1_000_000),
+        claude("claude-sonnet-5-5", "Claude Sonnet 5.5", 1_000_000),
+        claude("claude-opus-5", "Claude Opus 5", 1_000_000),
+        claude("claude-sonnet-5", "Claude Sonnet 5", 1_000_000),
+        claude("claude-haiku-5-5", "Claude Haiku 5.5", 1_000_000),
+        claude("claude-fable-5-2", "Claude Fable 5.2", 1_000_000),
+        claude("claude-opus-4-8", "Claude Opus 4.8", 1_000_000),
+        claude("claude-opus-4-7", "Claude Opus 4.7", 1_000_000),
+        claude("claude-sonnet-4-6", "Claude Sonnet 4.6", 1_000_000),
+        claude("claude-opus-4-5", "Claude Opus 4.5", 200_000),
+        claude("claude-haiku-4-5", "Claude Haiku 4.5", 200_000),
         // MiniMax pay-as-you-go page; MiniMax-M3 up to 512K input tokens (double above).
         official("minimax", "MiniMax-M3", "MiniMax M3", 1_048_576, 0.30, 1.20, 0.06, acceptsImages = true),
         official("minimax", "MiniMax-M2.7", "MiniMax M2.7", 204_800, 0.30, 1.20, 0.06),
@@ -69,6 +81,9 @@ object BuiltInModels {
 
     private fun plan(modelId: String, displayName: String, contextWindowTokens: Int) =
         ModelInfo("chatgpt", modelId, displayName, contextWindowTokens, null, null, acceptsImages = true)
+
+    private fun claude(modelId: String, displayName: String, contextWindowTokens: Int) =
+        ModelInfo("claude", modelId, displayName, contextWindowTokens, null, null, acceptsImages = true)
 
     private fun official(
         serviceKey: String,

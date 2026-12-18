@@ -32,7 +32,7 @@ import app.jonaki.core.ui.JonakiTheme
  * browser shows if its redirect did not reach the app.
  */
 @Composable
-internal fun ChatGptSignInField(slot: KeySlot, signIn: ChatGptSignInUi, actions: SettingsActions) {
+internal fun ChatGptSignInField(slot: KeySlot, signIn: SignInUi, actions: SettingsActions) {
     if (slot.isSet) {
         SignedIn(onSignOut = { actions.onKeyClear(slot.id) })
         return

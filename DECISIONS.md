@@ -3168,4 +3168,29 @@ max_output_tokens; it requires stream true and input as a list. /v1/models
 lists 13 models (gpt-6-luna, gpt-6.3-astra and others; 272K or 500K context).
 New dependency: none (a plain browser intent and java.net.ServerSocket replace
 Custom Tabs).
+Outcome: the ChatGPT half is built (2026-12-18). The Claude half is set aside
+by the user's request for Claude OAuth, recorded as D-202.
+
+## D-202 · 2026-12-18 · Claude sign-in through the OAuth flow pi uses — proposed
+The user asked for Claude OAuth like pi's, setting aside D-201's plan for
+Claude as an API key. A new module providers/anthropic speaks the Anthropic
+Messages API (POST https://api.anthropic.com/v1/messages, stream true) with
+the OAuth access token as a Bearer token and the Claude Code identity headers
+and system prompt block pi sends (user-agent claude-cli/2.1.322, x-app cli,
+anthropic-beta claude-code-20250219,oauth-2025-04-20). The sign-in is pi's
+copy-code flow: PKCE S256 with Claude Code's public client id
+9d1c250a-e61b-44d9-88ed-5944d1962f5e, authorize at claude.ai/oauth/authorize,
+the code shown at platform.claude.com/oauth/code/callback and pasted into
+Settings, token exchange and refresh at platform.claude.com/v1/oauth/token,
+tokens saved encrypted in SecretStore under CLAUDE and refreshed 5 minutes
+before expiry. The card sits beside ChatGPT plan, excluded from the key-only
+setup card. No thinking parameter is sent: Claude's extended thinking needs
+signed thinking blocks replayed between tool calls, which Jonaki's message
+history does not store yet.
+Why: the user wants Claude reachable by sign-in, and pi's flow is the reference.
+Risk: Anthropic's Consumer Terms (section 3.7) forbid third-party apps on a
+Claude subscription and Anthropic blocks such tokens; D-201 said so. The user
+chose to proceed anyway.
+Rejected: a loopback callback listener (copy-code needs none on a phone);
+thinking levels for Claude now.
 Outcome: (pending)

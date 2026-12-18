@@ -117,7 +117,8 @@ import app.jonaki.core.modelcatalog.ImagePriceResult
 import app.jonaki.feature.settings.AddModelsUiState
 import app.jonaki.feature.settings.AddableModelUi
 import app.jonaki.feature.settings.AddableServiceUi
-import app.jonaki.feature.settings.ChatGptSignInUi
+import app.jonaki.feature.settings.CardSignIn
+import app.jonaki.feature.settings.SignInUi
 import app.jonaki.feature.settings.ChatServiceCardUi
 import app.jonaki.feature.settings.KeySlot
 import app.jonaki.feature.settings.LocalModelsSummaryUi
@@ -148,6 +149,7 @@ import app.jonaki.run.ChatProviders
 import app.jonaki.run.VideoToolSetup
 import app.jonaki.settings.ChatModels
 import app.jonaki.settings.ChatGptSignInStatus
+import app.jonaki.settings.ClaudeSignInStatus
 import app.jonaki.settings.ChatService
 import app.jonaki.settings.PinnedProviders
 import app.jonaki.settings.CustomSubagents
@@ -1522,6 +1524,7 @@ private fun SettingsRoute(
     }
     val updateState by updateController.state.collectAsState()
     val chatGptSignInStatus by application.chatGptSignIn.status.collectAsState()
+    val claudeSignInStatus by application.claudeSignIn.status.collectAsState()
     val jevCostThisMonth by remember {
         application.database.messageDao().observeModelCostSince(GuardRecorder.JEV_MODEL_KEY, startOfThisMonthMillis())
     }.collectAsState(initial = null)
@@ -1645,15 +1648,22 @@ private fun SettingsRoute(
         localModels = localModelsSummary,
         imageGeneration = imageGeneration,
         videoGeneration = videoGeneration,
-        chatGptSignIn = ChatGptSignInUi(
+        chatGptSignIn = SignInUi(
             waitingForBrowser = chatGptSignInStatus == ChatGptSignInStatus.WaitingForBrowser,
             error = (chatGptSignInStatus as? ChatGptSignInStatus.Failed)?.message,
+        ),
+        claudeSignIn = SignInUi(
+            waitingForBrowser = claudeSignInStatus == ClaudeSignInStatus.WaitingForBrowser,
+            error = (claudeSignInStatus as? ClaudeSignInStatus.Failed)?.message,
         ),
     )
     val actions = SettingsActions(
         onChatGptSignIn = { application.chatGptSignIn.start() },
         onChatGptCallbackPaste = { address -> application.chatGptSignIn.pasteCallback(address) },
         onChatGptSignInCancel = { application.chatGptSignIn.cancel() },
+        onClaudeSignIn = { application.claudeSignIn.start() },
+        onClaudeCodePaste = { code -> application.claudeSignIn.pasteCode(code) },
+        onClaudeSignInCancel = { application.claudeSignIn.cancel() },
         onToolGroupSwitch = { choice, on -> switchToolGroup(application.settings, application.python, choice, on) },
         onBack = onBack,
         onKeySave = { slotId, value -> secrets.save(SecretName.valueOf(slotId), value) },
@@ -1900,14 +1910,18 @@ private fun serviceCards(
     val chatModels = snapshot.chatModels
     return chatModels.addedServices.map { service ->
         val isOpenRouter = service == ChatService.OPENROUTER
-        val isChatGpt = service == ChatService.CHATGPT
+        val signIn = when (service) {
+            ChatService.CHATGPT -> CardSignIn.CHATGPT
+            ChatService.CLAUDE -> CardSignIn.CLAUDE
+            else -> null
+        }
         val slot = service.secret?.let(slotFor)
         ChatServiceCardUi(
             serviceKey = service.key,
             displayName = serviceNameOf(service, application),
             // The saved value is a credential, not a key, so its first characters mean nothing to the user.
-            apiKey = if (isChatGpt) slot?.copy(maskedKey = application.getString(R.string.chatgpt_signed_in_short)) else slot,
-            signsInWithChatGpt = isChatGpt,
+            apiKey = if (signIn != null) slot?.copy(maskedKey = application.getString(R.string.chatgpt_signed_in_short)) else slot,
+            signIn = signIn,
             routing = if (isOpenRouter) routingUiOf(snapshot.routing.openRouter) else null,
             account = accountFor(service),
             models = chatModels.modelsByService[service].orEmpty().map { modelId ->
@@ -2225,6 +2239,7 @@ internal fun hintFor(service: ChatService): String = when (service) {
     ChatService.MINIMAX -> "minimax.io"
     ChatService.QWEN -> "modelstudio.console.alibabacloud.com"
     ChatService.CHATGPT -> "Sign in with your ChatGPT plan"
+    ChatService.CLAUDE -> "Sign in with your Claude plan"
     ChatService.JONAKI_FREE -> "Jonaki"
     ChatService.LOCAL -> "llama.cpp"
 }

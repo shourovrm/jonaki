@@ -19,4 +19,11 @@
     <string name="settings_chatgpt_paste_label">Address from the browser</string>
     <string name="settings_chatgpt_paste_use">Use address</string>
     <string name="settings_add_model_needs_sign_in">Sign in first</string>
+    <string name="settings_claude_explain">Uses your Claude plan. Replies count against the plan\'s limits instead of a paid key.</string>
+    <string name="settings_claude_continue">Continue with Claude</string>
+    <string name="settings_claude_signed_in">Signed in with Claude</string>
+    <string name="settings_claude_sign_out">Sign out</string>
+    <string name="settings_claude_waiting">Finish signing in in the browser, then paste the code Claude shows here.</string>
+    <string name="settings_claude_code_label">Code from the browser</string>
+    <string name="settings_claude_code_use">Use code</string>
 </resources>

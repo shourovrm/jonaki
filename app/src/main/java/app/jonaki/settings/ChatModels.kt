@@ -26,6 +26,9 @@ enum class ChatService(
     // Billed to the user's ChatGPT plan through Sign in with ChatGPT, not a key (D-201).
     CHATGPT("chatgpt", "ChatGPT plan", SecretName.CHATGPT),
 
+    // Billed to the user's Claude plan through the Claude sign-in pi uses, not a key (D-202).
+    CLAUDE("claude", "Claude plan", SecretName.CLAUDE),
+
     // Jonaki's own free service: a Cloudflare Worker with a daily limit per phone, no key (D-186).
     JONAKI_FREE("jonaki-free", "Jonaki Free", null),
 

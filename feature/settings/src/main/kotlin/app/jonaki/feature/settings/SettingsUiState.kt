@@ -83,7 +83,9 @@ data class SettingsUiState(
     /** The switches of Settings > Tools, in the order they show. */
     val toolGroupRows: List<ToolGroupRowUi> = emptyList(),
     /** The ChatGPT card's sign-in, when one is running or has just failed (D-201). */
-    val chatGptSignIn: ChatGptSignInUi = ChatGptSignInUi(),
+    val chatGptSignIn: SignInUi = SignInUi(),
+    /** The Claude card's sign-in, when one is running or has just failed (D-202). */
+    val claudeSignIn: SignInUi = SignInUi(),
     /** Calls Jonaki Free has served today; null while the count is not known. */
     val freeCallsToday: Int? = null,
     /** Calls Jonaki Free serves per day. */
@@ -155,13 +157,19 @@ data class ChatServiceCardUi(
     val models: List<ServiceModelUi> = emptyList(),
     /** Money left and this month's spend for the closed card (D-032); null shows no line. */
     val account: AccountLineUi? = null,
-    /** ChatGPT's card signs in through the browser instead of taking a key (D-201). */
-    val signsInWithChatGpt: Boolean = false,
+    /** A card that signs in through the browser instead of taking a key (D-201, D-202). */
+    val signIn: CardSignIn? = null,
 )
 
-/** A ChatGPT sign-in in progress: waiting for the browser, or the reason the last try failed. */
+/** Which browser sign-in a service card shows. */
+enum class CardSignIn {
+    CHATGPT,
+    CLAUDE,
+}
+
+/** A sign-in in progress: waiting for the browser, or the reason the last try failed. */
 @Immutable
-data class ChatGptSignInUi(
+data class SignInUi(
     val waitingForBrowser: Boolean = false,
     val error: String? = null,
 )
@@ -281,6 +289,11 @@ class SettingsActions(
     /** The address the browser shows when its redirect did not reach the app. */
     val onChatGptCallbackPaste: (address: String) -> Unit = {},
     val onChatGptSignInCancel: () -> Unit = {},
+    /** Opens Claude's sign-in page in the browser (D-202). Signing out is [onKeyClear]. */
+    val onClaudeSignIn: () -> Unit = {},
+    /** The code Claude shows after sign-in: "code#state", an address, or a bare code. */
+    val onClaudeCodePaste: (code: String) -> Unit = {},
+    val onClaudeSignInCancel: () -> Unit = {},
     /** Removes the service, its key and its models. */
     val onRemoveService: (serviceKey: String) -> Unit = {},
     val onServiceRoutingChange: (serviceKey: String, routing: RoutingUi) -> Unit = { _, _ -> },

@@ -15,7 +15,9 @@ import app.jonaki.core.providerapi.Usage
 import app.jonaki.core.storage.HistoryMapper
 import app.jonaki.core.storage.JonakiDatabase
 import app.jonaki.core.storage.MessageEntity
+import app.jonaki.providers.anthropic.AnthropicSignIn
 import app.jonaki.providers.chatgptplan.ChatGptSignIn
+import app.jonaki.settings.AnthropicTokens
 import app.jonaki.settings.AppSettings
 import app.jonaki.settings.ChatGptTokens
 import app.jonaki.settings.ChatService
@@ -115,6 +117,7 @@ class BackgroundModel(
             localRuntime,
             deviceId = deviceId(),
             chatGptTokens = ChatGptTokens(secrets, ChatGptSignIn(httpClient)),
+            claudeTokens = AnthropicTokens(secrets, AnthropicSignIn(httpClient)),
         )
         val request = ChatRequest(
             model = ModelKey.modelOf(modelKey),

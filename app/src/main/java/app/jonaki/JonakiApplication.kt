@@ -51,6 +51,7 @@ import app.jonaki.skills.SkillProposalReview
 import app.jonaki.settings.AccountBalances
 import app.jonaki.settings.AppSettings
 import app.jonaki.settings.ChatGptSignInFlow
+import app.jonaki.settings.ClaudeSignInFlow
 import app.jonaki.settings.DeviceId
 import app.jonaki.providers.openaicompatible.ProviderPresets
 import app.jonaki.settings.FreeTierUsage
@@ -157,6 +158,10 @@ class JonakiApplication : Application() {
     lateinit var chatGptSignIn: ChatGptSignInFlow
         private set
 
+    /** The Claude sign-in in progress, kept here for the same reason (D-202). */
+    lateinit var claudeSignIn: ClaudeSignInFlow
+        private set
+
     /** The activity on screen, for pickers and the share sheet that share_file opens (D-045). */
     val visibleActivity = VisibleActivity()
 
@@ -232,6 +237,7 @@ class JonakiApplication : Application() {
             .build()
         mcpServers = McpServerStore(this, secrets, File(filesDir, "mcp-tools"))
         chatGptSignIn = ChatGptSignInFlow(this, secrets, httpClient, applicationScope)
+        claudeSignIn = ClaudeSignInFlow(this, secrets, httpClient, applicationScope)
         linkedFolder = LinkedFolder(this)
         // In files/, not the cache, because Android may clear the cache while chips wait (D-112).
         attachmentDrafts = AttachmentDrafts(File(filesDir, "waiting-attachments"))
