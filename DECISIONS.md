@@ -3120,3 +3120,30 @@ that answers "what did it do, and who allowed it".
 Rejected: a tab or a top-bar button that is always there (the page is
 empty most of the time); showing read-only steps such as searches (the
 list would be too long to check).
+
+## D-201 · 2026-11-17 · ChatGPT sign-in through Sign in with ChatGPT; Claude as an API key, never subscription OAuth — proposed
+The user asked for Claude and ChatGPT OAuth login. Only the ChatGPT half has an
+official path. OpenAI's "Sign in with ChatGPT" (DevDay, 2026-09-29) lets an app
+bill model calls to the user's Plus or Pro plan; at launch it is open to
+open-source and locally running apps, which fits Jonaki (MIT, runs on the
+phone). Plan: register the app at developers.openai.com/siwc for a client id;
+a new module providers/chatgpt-plan speaking the Responses API
+(POST https://api.openai.com/v1/responses, store false, stream true) with an
+OAuth token instead of a key; PKCE login in a Custom Tab; the 1-hour access
+token and 30-day rotating refresh token stored encrypted in SecretStore; a
+"Continue with ChatGPT" button on the service card. Preview limits to design
+around: no temperature, top_p or max_output_tokens; no explicit system-role
+message, so the system prompt moves into instructions; a hard stop when the
+user's cap is reached, with no fallback, surfaced as a failed call.
+Claude: Anthropic's Consumer Terms (section 3.7) forbid third-party apps on a
+Claude subscription, and Anthropic blocks and revokes those tokens (crackdown
+reported 2026-02, VentureBeat). There is no official sign-in for third-party
+apps, so Claude comes as an API key the user buys from the Console: a new
+module providers/anthropic speaking the Messages API, a new SecretName
+ANTHROPIC, its own card. Claude subscription OAuth is rejected.
+Why: the user wants both services reachable by login; building the Claude
+half as OAuth would break the terms and risk the user's account.
+Rejected: Claude Pro/Max OAuth (banned, accounts suspended); piggybacking on
+Codex CLI's client id (an unapproved client, the same risk Anthropic enforces).
+New dependency: androidx.browser (Custom Tabs) for the login screen.
+Outcome: (pending)

@@ -11,7 +11,9 @@ Phase:        D-186 to D-191 implemented. The app ships in English only (D-191):
               configs) and D-198 (log of scheduled runs) are built too; all four still proposed.
 Active plan:  docs/plans/2026-10-02-v1-plan.md; its resume line points at this file.
 Decisions:    D-177 to D-191 proposed (D-186 to D-191 from 2026-10-25); D-192 accepted
-              (version names 0.x from 0.9.0); D-194 accepted (2026-11-16).
+              (version names 0.x from 0.9.0); D-194 accepted (2026-11-16); D-201
+              proposed (2026-11-17: ChatGPT sign-in through Sign in with ChatGPT,
+              Claude as an API key; no code written, waiting for the user).
 Build:        `gradle testReleaseUnitTest assembleRelease --offline` passes (2026-11-16, Gradle
               9.9.0 after one online run to fetch its Kotlin library). Version 0.9.0, code 23, tag v0.9.0, pushed and released on GitHub. Room v14 on main (v13 in the release).
 Phone (A059): the D-199 build (Room v14) (still 0.9.0, code 23) installed over USB 2026-11-17; the APK is also in Downloads/jonaki-0.9.0.apk.
