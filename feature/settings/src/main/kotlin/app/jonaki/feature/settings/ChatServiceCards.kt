@@ -228,7 +228,7 @@ private fun CardBody(card: ChatServiceCardUi, state: FreeCalls?, chatGptSignIn: 
             }
             if (needsKey) {
                 Text(
-                    stringResource(R.string.settings_add_model_needs_key),
+                    stringResource(if (card.signsInWithChatGpt) R.string.settings_add_model_needs_sign_in else R.string.settings_add_model_needs_key),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 12.dp, bottom = 8.dp),

@@ -18,4 +18,5 @@
     <string name="settings_chatgpt_waiting">Finish signing in in the browser, then come back. If the browser shows an error page instead, copy its address and paste it here.</string>
     <string name="settings_chatgpt_paste_label">Address from the browser</string>
     <string name="settings_chatgpt_paste_use">Use address</string>
+    <string name="settings_add_model_needs_sign_in">Sign in first</string>
 </resources>
