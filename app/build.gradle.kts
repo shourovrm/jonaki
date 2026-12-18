@@ -69,6 +69,7 @@ dependencies {
     implementation(project(":providers:openai-compatible"))
     implementation(project(":providers:gemini"))
     implementation(project(":providers:local-llama"))
+    implementation(project(":providers:chatgpt-plan"))
     implementation(project(":search:tavily"))
     implementation(project(":search:serper"))
     implementation(project(":search:ollama"))

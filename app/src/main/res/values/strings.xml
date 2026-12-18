@@ -55,6 +55,7 @@
     <string name="error_free_plan_model">%1$s\'s free plan does not include %2$s.</string>
     <string name="youtube_fallback_note">Used %1$s; %2$s was busy.</string>
     <string name="service_ollama_local">Ollama on this network</string>
+    <string name="chatgpt_signed_in_short">Signed in</string>
     <!-- Approval card and step track lines: what a phone, schedule or share_file call does. -->
     <string name="step_read_calendar">Read calendar</string>
     <string name="step_add_to_calendar">Add to calendar</string>

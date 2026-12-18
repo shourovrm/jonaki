@@ -23,6 +23,9 @@ enum class ChatService(
     MINIMAX("minimax", "MiniMax", SecretName.MINIMAX),
     QWEN("qwen", "Qwen", SecretName.QWEN),
 
+    // Billed to the user's ChatGPT plan through Sign in with ChatGPT, not a key (D-201).
+    CHATGPT("chatgpt", "ChatGPT plan", SecretName.CHATGPT),
+
     // Jonaki's own free service: a Cloudflare Worker with a daily limit per phone, no key (D-186).
     JONAKI_FREE("jonaki-free", "Jonaki Free", null),
 

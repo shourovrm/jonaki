@@ -69,7 +69,7 @@ internal fun ChatServicesSection(state: SettingsUiState, actions: SettingsAction
         val limit = state.freeCallLimit
         val freeCalls = if (today != null && limit != null) FreeCalls(today, limit) else null
         for (card in state.chatServices) {
-            ServiceCard(card, freeCalls, actions)
+            ServiceCard(card, freeCalls, state.chatGptSignIn, actions)
         }
         if (state.addableServices.isNotEmpty()) {
             AddServiceDropdown(state.addableServices, actions.onAddService)
@@ -78,12 +78,12 @@ internal fun ChatServicesSection(state: SettingsUiState, actions: SettingsAction
 }
 
 @Composable
-private fun ServiceCard(card: ChatServiceCardUi, freeCalls: FreeCalls?, actions: SettingsActions) {
+private fun ServiceCard(card: ChatServiceCardUi, freeCalls: FreeCalls?, chatGptSignIn: ChatGptSignInUi, actions: SettingsActions) {
     // A card with no key yet opens by itself, so the key field is in view.
     val startsOpen = card.apiKey != null && !card.apiKey.isSet
     val summary = collapsedSummary(card.apiKey, card.models.size)
     ServiceCardFrame(card.serviceKey, startsOpen, card.displayName, summary, card.account) {
-        CardBody(card, freeCalls, actions)
+        CardBody(card, freeCalls, chatGptSignIn, actions)
     }
 }
 
@@ -179,10 +179,12 @@ private fun AccountLine(account: AccountLineUi) {
 private const val FREE_SERVICE_KEY = "jonaki-free"
 
 @Composable
-private fun CardBody(card: ChatServiceCardUi, state: FreeCalls?, actions: SettingsActions) {
+private fun CardBody(card: ChatServiceCardUi, state: FreeCalls?, chatGptSignIn: ChatGptSignInUi, actions: SettingsActions) {
     val isFree = card.serviceKey == FREE_SERVICE_KEY
     val slot = card.apiKey
-    if (slot != null) {
+    if (slot != null && card.signsInWithChatGpt) {
+        ChatGptSignInField(slot, chatGptSignIn, actions)
+    } else if (slot != null) {
         KeyField(stringResource(R.string.settings_api_key), slot, actions)
     }
     if (isFree && state != null) {

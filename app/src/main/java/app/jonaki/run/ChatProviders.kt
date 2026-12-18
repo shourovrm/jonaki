@@ -1,11 +1,13 @@
 package app.jonaki.run
 
 import app.jonaki.core.providerapi.ChatProvider
+import app.jonaki.providers.chatgptplan.ChatGptPlanProvider
 import app.jonaki.providers.gemini.GeminiProvider
 import app.jonaki.providers.openaicompatible.OpenAiCompatibleProvider
 import app.jonaki.providers.openaicompatible.OpenRouterRoute
 import app.jonaki.providers.openaicompatible.ProviderPreset
 import app.jonaki.providers.openaicompatible.ProviderPresets
+import app.jonaki.settings.ChatGptTokens
 import app.jonaki.settings.ChatService
 import okhttp3.OkHttpClient
 
@@ -15,7 +17,8 @@ object ChatProviders {
      * [apiKey] is null only for a service without a key (Ollama on the user's
      * network, local models). [route] and [onRoutingFallback] apply to
      * OpenRouter only (D-030). Local models share [localRuntime]'s one
-     * provider, which keeps one model loaded (D-133).
+     * provider, which keeps one model loaded (D-133). ChatGPT needs
+     * [chatGptTokens] instead of a key (D-201).
      */
     fun create(
         service: ChatService,
@@ -25,12 +28,17 @@ object ChatProviders {
         onRoutingFallback: () -> Unit,
         localRuntime: LocalModelRuntime,
         deviceId: String? = null,
+        chatGptTokens: ChatGptTokens? = null,
     ): ChatProvider {
         if (service == ChatService.LOCAL) {
             return localRuntime.provider
         }
         if (service == ChatService.GEMINI) {
             return GeminiProvider(apiKey.orEmpty(), httpClient)
+        }
+        if (service == ChatService.CHATGPT) {
+            val tokens = requireNotNull(chatGptTokens) { "ChatGPT needs its token source" }
+            return ChatGptPlanProvider(tokens::accessToken, httpClient)
         }
         val preset = presetFor(service)
         // Jonaki Free counts its daily calls per phone, so it needs the device id.
@@ -54,10 +62,13 @@ object ChatProviders {
         if (service == ChatService.GEMINI) {
             return GeminiProvider.DEFAULT_MODEL
         }
+        if (service == ChatService.CHATGPT) {
+            return ChatGptPlanProvider.DEFAULT_MODEL
+        }
         return presetFor(service).defaultModel
     }
 
-    /** Null for Gemini, which has its own provider module. */
+    /** Null for Gemini and ChatGPT, which have their own provider modules. */
     fun presetOrNull(service: ChatService): ProviderPreset? =
         ProviderPresets.all.firstOrNull { preset -> preset.key == service.key }
 

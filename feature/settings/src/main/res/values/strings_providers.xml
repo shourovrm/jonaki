@@ -11,4 +11,11 @@
     <string name="settings_providers_private">Private</string>
     <string name="settings_providers_keeps_prompts">Keeps prompts</string>
     <string name="settings_providers_may_train">Trains on prompts</string>
+    <string name="settings_chatgpt_explain">Uses your ChatGPT plan. Replies count against the plan\'s limits instead of a paid key.</string>
+    <string name="settings_chatgpt_continue">Continue with ChatGPT</string>
+    <string name="settings_chatgpt_signed_in">Signed in with ChatGPT</string>
+    <string name="settings_chatgpt_sign_out">Sign out</string>
+    <string name="settings_chatgpt_waiting">Finish signing in in the browser, then come back. If the browser shows an error page instead, copy its address and paste it here.</string>
+    <string name="settings_chatgpt_paste_label">Address from the browser</string>
+    <string name="settings_chatgpt_paste_use">Use address</string>
 </resources>

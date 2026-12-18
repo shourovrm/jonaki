@@ -77,6 +77,7 @@ import app.jonaki.core.toolapi.ImageGenerator
 import app.jonaki.core.toolapi.ImageModelFacts
 import app.jonaki.core.toolapi.Tool
 import app.jonaki.core.toolapi.ToolContext
+import app.jonaki.providers.chatgptplan.ChatGptSignIn
 import app.jonaki.providers.gemini.GeminiImageGenerator
 import app.jonaki.providers.gemini.GeminiProvider
 import app.jonaki.providers.gemini.VideoSummaryOutcome
@@ -92,6 +93,7 @@ import app.jonaki.feature.settings.ApprovalRuleChoiceUi
 import app.jonaki.settings.AppSettings
 import app.jonaki.settings.ApprovalRuleChoices
 import app.jonaki.settings.ApprovalModes
+import app.jonaki.settings.ChatGptTokens
 import app.jonaki.settings.ChatService
 import app.jonaki.settings.ImageService
 import app.jonaki.settings.CustomSubagents
@@ -1386,7 +1388,16 @@ class AgentRunner(
     private fun chatProvider(service: ChatService, route: OpenRouterRoute, onRoutingFallback: () -> Unit): ChatProvider? {
         val secret = service.secret
         val key = if (secret == null) null else secrets.read(secret) ?: return null
-        val provider = ChatProviders.create(service, key, httpClient, route, onRoutingFallback, localRuntime, deviceId = DeviceId.get(context))
+        val provider = ChatProviders.create(
+            service,
+            key,
+            httpClient,
+            route,
+            onRoutingFallback,
+            localRuntime,
+            deviceId = DeviceId.get(context),
+            chatGptTokens = ChatGptTokens(secrets, ChatGptSignIn(httpClient)),
+        )
         if (service != ChatService.JONAKI_FREE) {
             return provider
         }

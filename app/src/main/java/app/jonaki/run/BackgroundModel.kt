@@ -15,7 +15,9 @@ import app.jonaki.core.providerapi.Usage
 import app.jonaki.core.storage.HistoryMapper
 import app.jonaki.core.storage.JonakiDatabase
 import app.jonaki.core.storage.MessageEntity
+import app.jonaki.providers.chatgptplan.ChatGptSignIn
 import app.jonaki.settings.AppSettings
+import app.jonaki.settings.ChatGptTokens
 import app.jonaki.settings.ChatService
 import app.jonaki.settings.SecretStore
 import java.util.UUID
@@ -104,7 +106,16 @@ class BackgroundModel(
             secrets.read(secret) ?: return failedWithRow(threadId, modelKey, "no key for ${service.displayName}", purpose)
         }
         val routing = settings.snapshot.value.routing.effectiveFor(modelKey)
-        val provider = ChatProviders.create(service, apiKey, httpClient, routing, onRoutingFallback = {}, localRuntime, deviceId = deviceId())
+        val provider = ChatProviders.create(
+            service,
+            apiKey,
+            httpClient,
+            routing,
+            onRoutingFallback = {},
+            localRuntime,
+            deviceId = deviceId(),
+            chatGptTokens = ChatGptTokens(secrets, ChatGptSignIn(httpClient)),
+        )
         val request = ChatRequest(
             model = ModelKey.modelOf(modelKey),
             systemPrompt = systemPrompt,

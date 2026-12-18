@@ -42,6 +42,16 @@ object BuiltInModels {
         official("openai", "gpt-5-mini", "GPT-5 Mini", 400_000, 0.25, 2.00, 0.025, acceptsImages = true),
         official("openai", "gpt-5.4-nano", "GPT-5.4 Nano", 400_000, 0.20, 1.25, 0.02, acceptsImages = true),
         official("openai", "gpt-5.5", "GPT-5.5", 1_050_000, 5.00, 30.00, 0.50, acceptsImages = true),
+        // The models a ChatGPT plan listed at /v1/models on 2026-12-18 (D-201); the plan, not tokens, pays.
+        plan("gpt-6-luna", "GPT-6 Luna", 272_000),
+        plan("gpt-6-sol", "GPT-6 Sol", 272_000),
+        plan("gpt-6-astra", "GPT-6 Astra", 272_000),
+        plan("gpt-6.1-sol", "GPT-6.1 Sol", 500_000),
+        plan("gpt-6.1-terra", "GPT-6.1 Terra", 500_000),
+        plan("gpt-6.2-sol", "GPT-6.2 Sol", 500_000),
+        plan("gpt-6.2-astra", "GPT-6.2 Astra", 272_000),
+        plan("gpt-6.3-astra", "GPT-6.3 Astra", 272_000),
+        plan("gpt-5.6-luna", "GPT-5.6 Luna", 272_000),
         // MiniMax pay-as-you-go page; MiniMax-M3 up to 512K input tokens (double above).
         official("minimax", "MiniMax-M3", "MiniMax M3", 1_048_576, 0.30, 1.20, 0.06, acceptsImages = true),
         official("minimax", "MiniMax-M2.7", "MiniMax M2.7", 204_800, 0.30, 1.20, 0.06),
@@ -56,6 +66,9 @@ object BuiltInModels {
         // Jonaki Free has no per-token price, so the background rule never picks it (D-186).
         ModelInfo("jonaki-free", "free", "Free model", 128_000, null, null, isEstimate = true, freePlan = true),
     )
+
+    private fun plan(modelId: String, displayName: String, contextWindowTokens: Int) =
+        ModelInfo("chatgpt", modelId, displayName, contextWindowTokens, null, null, acceptsImages = true)
 
     private fun official(
         serviceKey: String,

@@ -3126,10 +3126,9 @@ The user asked for Claude and ChatGPT OAuth login. Only the ChatGPT half has an
 official path. OpenAI's "Sign in with ChatGPT" (DevDay, 2026-09-29) lets an app
 bill model calls to the user's Plus or Pro plan; at launch it is open to
 open-source and locally running apps, which fits Jonaki (MIT, runs on the
-phone). Plan: register the app at developers.openai.com/siwc for a client id;
-a new module providers/chatgpt-plan speaking the Responses API
+phone). Plan: a new module providers/chatgpt-plan speaking the Responses API
 (POST https://api.openai.com/v1/responses, store false, stream true) with an
-OAuth token instead of a key; PKCE login in a Custom Tab; the 1-hour access
+OAuth token instead of a key; PKCE login in the phone's browser; the 1-hour access
 token and 30-day rotating refresh token stored encrypted in SecretStore; a
 "Continue with ChatGPT" button on the service card. pi is one of the four
 open-source launch partners and its flow is the reference (pi-ai
@@ -3139,7 +3138,8 @@ at auth.openai.com/api/accounts/authorize, token at
 /api/accounts/oauth/token, scopes openid profile email offline_access
 resource.invoke chatgpt.tokens.use.direct, loopback callback on
 127.0.0.1:1455, refresh 3 minutes before expiry. Jonaki ports the same flow
-with a Custom Tab and a loopback callback served by the app. Preview limits to design
+with the browser and a loopback callback served by the app, plus a field for
+the address the browser shows when its redirect does not reach the app. Preview limits to design
 around: no temperature, top_p or max_output_tokens; no explicit system-role
 message, so the system prompt moves into instructions; a hard stop when the
 user's cap is reached, with no fallback, surfaced as a failed call.
@@ -3158,5 +3158,14 @@ Why: the user wants both services reachable by login; building the Claude
 half as OAuth would break the terms and risk the user's account.
 Rejected: Claude Pro/Max OAuth (banned, accounts suspended); piggybacking on
 Codex CLI's client id (an unapproved client, the same risk Anthropic enforces).
-New dependency: androidx.browser (Custom Tabs) for the login screen.
+Checked 2026-12-18 with the user's own ChatGPT sign-in (pi's stored token): no
+app registration is needed, since OpenAI issues a client per sign-in
+(client_id=dynamic_agent_client). POST /v1/chat/completions refuses the token
+(401 rejected_by_access_enforcement), so Chat Completions is out and the
+Responses API module is needed. /v1/responses works for text, tool calls,
+tool results sent back, reasoning effort none to high with summaries, and
+max_output_tokens; it requires stream true and input as a list. /v1/models
+lists 13 models (gpt-6-luna, gpt-6.3-astra and others; 272K or 500K context).
+New dependency: none (a plain browser intent and java.net.ServerSocket replace
+Custom Tabs).
 Outcome: (pending)

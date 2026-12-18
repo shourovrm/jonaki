@@ -82,6 +82,8 @@ data class SettingsUiState(
     val toolGroupCount: Int = 0,
     /** The switches of Settings > Tools, in the order they show. */
     val toolGroupRows: List<ToolGroupRowUi> = emptyList(),
+    /** The ChatGPT card's sign-in, when one is running or has just failed (D-201). */
+    val chatGptSignIn: ChatGptSignInUi = ChatGptSignInUi(),
     /** Calls Jonaki Free has served today; null while the count is not known. */
     val freeCallsToday: Int? = null,
     /** Calls Jonaki Free serves per day. */
@@ -153,6 +155,15 @@ data class ChatServiceCardUi(
     val models: List<ServiceModelUi> = emptyList(),
     /** Money left and this month's spend for the closed card (D-032); null shows no line. */
     val account: AccountLineUi? = null,
+    /** ChatGPT's card signs in through the browser instead of taking a key (D-201). */
+    val signsInWithChatGpt: Boolean = false,
+)
+
+/** A ChatGPT sign-in in progress: waiting for the browser, or the reason the last try failed. */
+@Immutable
+data class ChatGptSignInUi(
+    val waitingForBrowser: Boolean = false,
+    val error: String? = null,
 )
 
 /** "$12.87 left · $0.08 this month", already formatted by the app. */
@@ -265,6 +276,11 @@ class SettingsActions(
     /** Cancels a reminder or a scheduled task by its [ScheduledItemUi.id]. */
     val onCancelScheduled: (id: String) -> Unit = {},
     val onAddService: (serviceKey: String) -> Unit = {},
+    /** Opens OpenAI's sign-in page in the browser (D-201). Signing out is [onKeyClear]. */
+    val onChatGptSignIn: () -> Unit = {},
+    /** The address the browser shows when its redirect did not reach the app. */
+    val onChatGptCallbackPaste: (address: String) -> Unit = {},
+    val onChatGptSignInCancel: () -> Unit = {},
     /** Removes the service, its key and its models. */
     val onRemoveService: (serviceKey: String) -> Unit = {},
     val onServiceRoutingChange: (serviceKey: String, routing: RoutingUi) -> Unit = { _, _ -> },
