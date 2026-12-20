@@ -285,7 +285,13 @@ requests send it at the start of the first kept message, so its bytes stay
 the same until the next compaction (D-005). The chat still shows every
 original message. A failed or cut-off summary (4,000-token limit) leaves
 the thread whole until the next run. Why: plan M4 step 6. Limit: the chat
-does not yet mark where the summary begins. Outcome: pending.
+does not yet mark where the summary begins. Outcome: 2026-12-20 on the A059, a
+test build with the threshold set to 3,000 tokens (not committed), Claude Sonnet
+5.5: after the third message the chat showed "Earlier messages summarised" and
+the context sheet "covers 2 messages"; the summary held the code word from the
+first message; the fourth message recalled it, read notes.txt and appended to it,
+and a second compaction then covered 5 messages. Compaction never runs inside a
+run, so one run that outgrows the window is not rescued.
 
 ## D-034 · 2026-10-02 · Memory tool runs without approval — accepted
 The memory tool (remember, forget, recall) declares a new cost,
@@ -3208,7 +3214,9 @@ catalog (pi-ai 1.10.0): 128,000 tokens, 64,000 for Claude Opus 4.5 and Haiku
 provider's default. A length stop (and Claude's model_context_window_exceeded)
 ends the run with "The reply reached the model's output limit and was cut
 off.", for every provider, also when the cut came inside a tool call.
-Why: the user asked for each model's real maximum and a loud failure.
+Why: the user asked for each model's real maximum and a loud failure. Claude
+Code's own model catalog (fetched 2026-12-20) gives the same limits: 128,000
+output tokens, 64,000 for Haiku 4.5. Codex's catalog has no output limit field.
 Outcome: 0.9.1 on the A059, Claude Sonnet 5.5, same request: the run wrote
 artifacts/dust-riders.html after about 6 minutes and answered; the game opens
 in the viewer.
