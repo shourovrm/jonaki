@@ -13,6 +13,8 @@ Output limit: D-203: plan models send their own output limit (128k, 64k for Clau
 Phone (A059): 0.9.1 installed 2026-12-20. Claude is signed in and answers on the plan (Opus 5.5,
               Sonnet 5.5). Not seen: the length error card itself, 360 dp at font scale 1.3.
 Claude:       Extended thinking is off until thinking signatures can be replayed (D-202).
-Next action:  The user decides on D-201 to D-203.
+Images:       D-204 built 2026-12-20: `![caption](path)` alone on a line shows a thread-folder
+              picture inline; web addresses stay text. Seen on the A059 with GPT-6 Luna.
+Next action:  The user decides on D-201 to D-204.
 Open:         On device still unseen: D-199 notification, D-194 preview, D-196 video model,
               D-197 pasted config, the error card, the No-model composer, D-198 past runs.

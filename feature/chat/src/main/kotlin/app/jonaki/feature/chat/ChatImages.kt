@@ -29,8 +29,10 @@ interface ChatImages {
     suspend fun full(path: String, screenWidthPx: Int, screenHeightPx: Int): ChatImageResult
 
     /**
-     * The text of an SVG file that generate_vector_image saved (already
-     * sanitised); null when the file is gone, over 2 MB or not readable.
+     * The text of an SVG file in the thread: one generate_vector_image saved
+     * (sanitised) or one the model wrote and placed in its answer (not
+     * sanitised; [SvgPage] draws both as a script-free image). Null when the
+     * file is gone, over 2 MB or not readable.
      */
     suspend fun svgText(path: String): String?
 }

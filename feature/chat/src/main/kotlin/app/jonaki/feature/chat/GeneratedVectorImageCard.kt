@@ -75,7 +75,7 @@ internal fun GeneratedVectorImageCard(path: String, onSave: (String) -> Unit, on
 
 /** The SVG fitted to the screen on the theme's surface colour; the WebView's own pinch zoom and drag work here. A dialog gives Back for free. */
 @Composable
-private fun FullSvgDialog(path: String, onDismiss: () -> Unit) {
+internal fun FullSvgDialog(path: String, onDismiss: () -> Unit) {
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),

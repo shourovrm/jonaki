@@ -3,6 +3,7 @@ package app.jonaki.core.ui
 import app.jonaki.core.ui.MarkdownBlock.BulletList
 import app.jonaki.core.ui.MarkdownBlock.CodeBlock
 import app.jonaki.core.ui.MarkdownBlock.Heading
+import app.jonaki.core.ui.MarkdownBlock.Image
 import app.jonaki.core.ui.MarkdownBlock.OrderedList
 import app.jonaki.core.ui.MarkdownBlock.Paragraph
 import app.jonaki.core.ui.MarkdownBlock.Rule
@@ -178,5 +179,45 @@ class MarkdownParserTest {
         val blocks = MarkdownParser.parse("**সিলেট** ভ্রমণ")
 
         assertEquals(listOf(Paragraph(listOf(Strong(listOf(Text("সিলেট"))), Text(" ভ্রমণ")))), blocks)
+    }
+
+    @Test
+    fun aPictureAloneOnItsLineIsAnImageBlock() {
+        val blocks = MarkdownParser.parse("Before\n![How a lookup flows](artifacts/lesson-1-dns.svg)\nAfter")
+
+        assertEquals(
+            listOf(
+                Paragraph(listOf(Text("Before"))),
+                Image("How a lookup flows", "artifacts/lesson-1-dns.svg"),
+                Paragraph(listOf(Text("After"))),
+            ),
+            blocks,
+        )
+    }
+
+    @Test
+    fun aWebAddressIsNeverAnImageBlock() {
+        val blocks = MarkdownParser.parse("![x](https://attacker.example/p.png?d=secret)")
+
+        assertEquals(listOf(Paragraph(listOf(Text("!"), Link("x", "https://attacker.example/p.png?d=secret")))), blocks)
+    }
+
+    @Test
+    fun pathsOutsideTheThreadFolderAreNeverImageBlocks() {
+        val paths = listOf("/data/data/app.jonaki/files/a.png", "../other/a.png", "work/../../a.png", "data:image/svg+xml;base64,AA", "content://x/a.png")
+
+        for (path in paths) {
+            val blocks = MarkdownParser.parse("![x]($path)")
+            assertTrue(path, blocks.none { block -> block is Image })
+        }
+    }
+
+    @Test
+    fun aPictureInsideTextOrCodeStaysText() {
+        val inline = MarkdownParser.parse("See ![x](artifacts/a.svg) here")
+        val fenced = MarkdownParser.parse("```\n![x](artifacts/a.svg)\n```")
+
+        assertTrue(inline.none { block -> block is Image })
+        assertEquals(listOf(CodeBlock("![x](artifacts/a.svg)", null)), fenced)
     }
 }

@@ -641,7 +641,7 @@ private fun MessageList(
                     MessageActions(item.text, alignEnd = true, onEdit = onEditMessage?.let { edit -> { edit(item.id, item.text) } })
                 }
                 is ChatItem.AssistantMessage -> Column(Modifier.reportDraw(item.awaitsFirstDraw) { onAnswerDrawn(item.id) }) {
-                    MarkdownText(item.markdown, showCaret = item.isStreaming)
+                    MarkdownText(item.markdown, showCaret = item.isStreaming, image = { block -> AnswerImage(block) })
                     if (!item.isStreaming && item.sources.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
                         SourceChips(item.sources)

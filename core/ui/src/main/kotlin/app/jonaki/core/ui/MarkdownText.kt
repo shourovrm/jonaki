@@ -55,10 +55,17 @@ private const val CARET_ID = "caret"
 
 /**
  * Renders an assistant answer. [showCaret] draws the live caret after the
- * last block while the answer is still streaming.
+ * last block while the answer is still streaming. [image] draws a picture
+ * block; this module cannot read thread files, so the chat passes its own,
+ * and elsewhere the picture's description is shown as text.
  */
 @Composable
-fun MarkdownText(markdown: String, modifier: Modifier = Modifier, showCaret: Boolean = false) {
+fun MarkdownText(
+    markdown: String,
+    modifier: Modifier = Modifier,
+    showCaret: Boolean = false,
+    image: @Composable (MarkdownBlock.Image) -> Unit = { block -> ImageDescription(block) },
+) {
     val blocks = remember(markdown) { MarkdownParser.parse(markdown) }
     val inlineColors = InlineColors(
         codeBackground = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -77,7 +84,7 @@ fun MarkdownText(markdown: String, modifier: Modifier = Modifier, showCaret: Boo
             }
             blocks.forEachIndexed { index, block ->
                 val caretHere = showCaret && index == blocks.lastIndex
-                MarkdownBlockView(block, inlineColors, caretHere, caretContent)
+                MarkdownBlockView(block, inlineColors, caretHere, caretContent, image)
             }
         }
     }
@@ -97,6 +104,7 @@ private fun MarkdownBlockView(
     colors: InlineColors,
     showCaret: Boolean,
     caretContent: Map<String, InlineTextContent>,
+    image: @Composable (MarkdownBlock.Image) -> Unit,
 ) {
     val bodyStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.sp)
     when (block) {
@@ -131,7 +139,17 @@ private fun MarkdownBlockView(
             modifier = Modifier.padding(vertical = 8.dp),
             color = MaterialTheme.colorScheme.outlineVariant,
         )
+        is MarkdownBlock.Image -> image(block)
     }
+}
+
+@Composable
+private fun ImageDescription(block: MarkdownBlock.Image) {
+    Text(
+        block.description.ifEmpty { block.path },
+        style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

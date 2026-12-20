@@ -20,6 +20,13 @@ sealed interface MarkdownBlock {
     data object Rule : MarkdownBlock
 
     /**
+     * A picture alone on its line, `![description](artifacts/flow.svg)`. [path]
+     * is relative to the thread folder; a web address or a path that leaves
+     * the folder stays text, because loading it would send data out of the app.
+     */
+    data class Image(val description: String, val path: String) : MarkdownBlock
+
+    /**
      * A GitHub-style table. Every row has exactly as many cells as [header];
      * [source] is the table's Markdown as the model wrote it, for copying.
      */
@@ -57,6 +64,8 @@ object MarkdownParser {
 
     /** CommonMark's thematic break; "- - -" would otherwise read as a bullet. */
     private val rulePattern = Regex("^ {0,3}([-*_])(?:[ \\t]*\\1){2,}[ \\t]*$")
+
+    private val imagePattern = Regex("^\\s*!\\[([^\\]]*)]\\(([^)\\s]+)\\)\\s*$")
 
     fun parse(markdown: String): List<MarkdownBlock> {
         val builder = BlockBuilder()
@@ -114,6 +123,12 @@ object MarkdownParser {
                 blocks += MarkdownBlock.Rule
                 return
             }
+            val image = imageAt(line)
+            if (image != null) {
+                flush()
+                blocks += image
+                return
+            }
             val bullet = bulletPattern.matchEntire(line)
             if (bullet != null) {
                 flushParagraph()
@@ -160,6 +175,20 @@ object MarkdownParser {
             orderedItems.clear()
         }
     }
+
+    private fun imageAt(line: String): MarkdownBlock.Image? {
+        val match = imagePattern.matchEntire(line) ?: return null
+        val path = match.groupValues[2]
+        if (!isThreadFilePath(path)) return null
+        return MarkdownBlock.Image(match.groupValues[1].trim(), path)
+    }
+
+    /** Relative, with no scheme ("https:", "data:", "content:") and no step up out of the folder. */
+    private fun isThreadFilePath(path: String): Boolean =
+        !path.startsWith("/") &&
+            !path.startsWith("\\") &&
+            !path.contains(':') &&
+            path.split('/', '\\').none { segment -> segment == ".." }
 
     fun parseInline(text: String): List<MarkdownInline> {
         val inlines = mutableListOf<MarkdownInline>()
