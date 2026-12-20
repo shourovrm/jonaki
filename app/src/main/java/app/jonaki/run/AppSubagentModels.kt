@@ -76,6 +76,7 @@ class AppSubagentModels(
             hasKnownPrice = hasKnownPrice(key, info),
             priceOf = { usage -> CostCalculator.costUsd(usage, info) },
             imageMessages = imageMessagesFor(acceptsImages),
+            maxOutputTokens = info?.maxOutputTokens,
         )
     }
 }

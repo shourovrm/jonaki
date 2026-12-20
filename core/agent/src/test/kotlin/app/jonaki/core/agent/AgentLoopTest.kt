@@ -4,6 +4,7 @@ import app.jonaki.core.model.ImagePart
 import app.jonaki.core.model.Message
 import app.jonaki.core.model.Role
 import app.jonaki.core.providerapi.ChatProvider
+import app.jonaki.core.providerapi.FinishReason
 import app.jonaki.core.providerapi.StreamEvent
 import app.jonaki.core.toolapi.ImageSource
 import app.jonaki.core.toolapi.SideEffect
@@ -190,6 +191,23 @@ class AgentLoopTest {
         val outcome = loop(provider, emptyList()).run(history)
 
         assertEquals(RunOutcome.ProviderFailed("model overloaded", retryable = true), outcome)
+    }
+
+    @Test
+    fun replyCutAtTheOutputLimitIsAFailureNotAnEmptyAnswer() = runBlocking {
+        val cutToolCall = call("call-1", "lookup", "query" to "half")
+        val provider = ScriptedProvider(
+            flowOf(StreamEvent.ToolCallReady(cutToolCall), StreamEvent.Finished(FinishReason.LENGTH, usage = null)),
+        )
+        val lookup = FakeTool("lookup")
+
+        val outcome = loop(provider, listOf(lookup)).run(history)
+
+        assertEquals(
+            RunOutcome.ProviderFailed("The reply reached the model's output limit and was cut off.", retryable = false),
+            outcome,
+        )
+        assertTrue(lookup.receivedArguments.isEmpty())
     }
 
     @Test

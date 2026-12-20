@@ -959,6 +959,7 @@ class AgentRunner(
                 model = ModelKey.modelOf(modelKey),
                 thinkingLevel = thinkingLevel,
                 systemPrompt = systemPrompt,
+                maxOutputTokens = catalog.find(modelKey)?.maxOutputTokens,
             ),
             imageMessages = threadImageMessages,
             takeQueuedMessages = { deliverQueuedMessages(threadId) },

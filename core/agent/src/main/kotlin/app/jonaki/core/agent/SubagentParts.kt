@@ -31,6 +31,8 @@ class SubagentModel(
     val priceOf: (Usage) -> Double?,
     /** Adds viewed images to requests; null sends text only. */
     val imageMessages: ImageMessages?,
+    /** The model's own output limit from the catalog; null leaves it to the provider. */
+    val maxOutputTokens: Int? = null,
 )
 
 /** Picks the model for each subagent. The app implements it with the user's settings. */

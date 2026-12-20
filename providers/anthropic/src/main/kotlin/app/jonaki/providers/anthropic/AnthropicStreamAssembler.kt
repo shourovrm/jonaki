@@ -159,8 +159,9 @@ class AnthropicStreamAssembler(private val tools: List<ToolDefinition> = emptyLi
             return listOf(StreamEvent.Finished(FinishReason.STOP, usageOrNull()))
         }
         val finish = when {
+            // Both cut the reply short, even inside a tool call: the first at max_tokens, the second at the context window.
+            reason == "max_tokens" || reason == "model_context_window_exceeded" -> FinishReason.LENGTH
             sawToolCall || reason == "tool_use" -> FinishReason.TOOL_CALLS
-            reason == "max_tokens" -> FinishReason.LENGTH
             reason == "end_turn" || reason == "stop_sequence" || reason == "pause_turn" -> FinishReason.STOP
             else -> FinishReason.OTHER
         }

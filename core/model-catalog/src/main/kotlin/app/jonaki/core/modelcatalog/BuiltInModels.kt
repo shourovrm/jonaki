@@ -43,27 +43,29 @@ object BuiltInModels {
         official("openai", "gpt-5.4-nano", "GPT-5.4 Nano", 400_000, 0.20, 1.25, 0.02, acceptsImages = true),
         official("openai", "gpt-5.5", "GPT-5.5", 1_050_000, 5.00, 30.00, 0.50, acceptsImages = true),
         // The models a ChatGPT plan listed at /v1/models on 2026-12-18 (D-201); the plan, not tokens, pays.
-        plan("gpt-6-luna", "GPT-6 Luna", 272_000),
-        plan("gpt-6-sol", "GPT-6 Sol", 272_000),
-        plan("gpt-6-astra", "GPT-6 Astra", 272_000),
-        plan("gpt-6.1-sol", "GPT-6.1 Sol", 500_000),
-        plan("gpt-6.1-terra", "GPT-6.1 Terra", 500_000),
-        plan("gpt-6.2-sol", "GPT-6.2 Sol", 500_000),
-        plan("gpt-6.2-astra", "GPT-6.2 Astra", 272_000),
-        plan("gpt-6.3-astra", "GPT-6.3 Astra", 272_000),
-        plan("gpt-5.6-luna", "GPT-5.6 Luna", 272_000),
+        // Output limits from pi's catalog (pi-ai 1.10.0, openai-codex) on 2026-12-20 (D-203).
+        plan("gpt-6-luna", "GPT-6 Luna", 272_000, 128_000),
+        plan("gpt-6-sol", "GPT-6 Sol", 272_000, 128_000),
+        plan("gpt-6-astra", "GPT-6 Astra", 272_000, 128_000),
+        plan("gpt-6.1-sol", "GPT-6.1 Sol", 500_000, 128_000),
+        plan("gpt-6.1-terra", "GPT-6.1 Terra", 500_000, 128_000),
+        plan("gpt-6.2-sol", "GPT-6.2 Sol", 500_000, 128_000),
+        plan("gpt-6.2-astra", "GPT-6.2 Astra", 272_000, 128_000),
+        plan("gpt-6.3-astra", "GPT-6.3 Astra", 272_000, 128_000),
+        plan("gpt-5.6-luna", "GPT-5.6 Luna", 272_000, 128_000),
         // Claude models from pi's catalog on 2026-12-18 (D-202); the plan, not tokens, pays.
-        claude("claude-opus-5-5", "Claude Opus 5.5", 1_000_000),
-        claude("claude-sonnet-5-5", "Claude Sonnet 5.5", 1_000_000),
-        claude("claude-opus-5", "Claude Opus 5", 1_000_000),
-        claude("claude-sonnet-5", "Claude Sonnet 5", 1_000_000),
-        claude("claude-haiku-5-5", "Claude Haiku 5.5", 1_000_000),
-        claude("claude-fable-5-2", "Claude Fable 5.2", 1_000_000),
-        claude("claude-opus-4-8", "Claude Opus 4.8", 1_000_000),
-        claude("claude-opus-4-7", "Claude Opus 4.7", 1_000_000),
-        claude("claude-sonnet-4-6", "Claude Sonnet 4.6", 1_000_000),
-        claude("claude-opus-4-5", "Claude Opus 4.5", 200_000),
-        claude("claude-haiku-4-5", "Claude Haiku 4.5", 200_000),
+        // Output limits from the same catalog (pi-ai 1.10.0) on 2026-12-20 (D-203).
+        claude("claude-opus-5-5", "Claude Opus 5.5", 1_000_000, 128_000),
+        claude("claude-sonnet-5-5", "Claude Sonnet 5.5", 1_000_000, 128_000),
+        claude("claude-opus-5", "Claude Opus 5", 1_000_000, 128_000),
+        claude("claude-sonnet-5", "Claude Sonnet 5", 1_000_000, 128_000),
+        claude("claude-haiku-5-5", "Claude Haiku 5.5", 1_000_000, 128_000),
+        claude("claude-fable-5-2", "Claude Fable 5.2", 1_000_000, 128_000),
+        claude("claude-opus-4-8", "Claude Opus 4.8", 1_000_000, 128_000),
+        claude("claude-opus-4-7", "Claude Opus 4.7", 1_000_000, 128_000),
+        claude("claude-sonnet-4-6", "Claude Sonnet 4.6", 1_000_000, 128_000),
+        claude("claude-opus-4-5", "Claude Opus 4.5", 200_000, 64_000),
+        claude("claude-haiku-4-5", "Claude Haiku 4.5", 200_000, 64_000),
         // MiniMax pay-as-you-go page; MiniMax-M3 up to 512K input tokens (double above).
         official("minimax", "MiniMax-M3", "MiniMax M3", 1_048_576, 0.30, 1.20, 0.06, acceptsImages = true),
         official("minimax", "MiniMax-M2.7", "MiniMax M2.7", 204_800, 0.30, 1.20, 0.06),
@@ -79,11 +81,11 @@ object BuiltInModels {
         ModelInfo("jonaki-free", "free", "Free model", 128_000, null, null, isEstimate = true, freePlan = true),
     )
 
-    private fun plan(modelId: String, displayName: String, contextWindowTokens: Int) =
-        ModelInfo("chatgpt", modelId, displayName, contextWindowTokens, null, null, acceptsImages = true)
+    private fun plan(modelId: String, displayName: String, contextWindowTokens: Int, maxOutputTokens: Int) =
+        ModelInfo("chatgpt", modelId, displayName, contextWindowTokens, null, null, acceptsImages = true, maxOutputTokens = maxOutputTokens)
 
-    private fun claude(modelId: String, displayName: String, contextWindowTokens: Int) =
-        ModelInfo("claude", modelId, displayName, contextWindowTokens, null, null, acceptsImages = true)
+    private fun claude(modelId: String, displayName: String, contextWindowTokens: Int, maxOutputTokens: Int) =
+        ModelInfo("claude", modelId, displayName, contextWindowTokens, null, null, acceptsImages = true, maxOutputTokens = maxOutputTokens)
 
     private fun official(
         serviceKey: String,

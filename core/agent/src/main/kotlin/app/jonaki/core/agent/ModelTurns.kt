@@ -5,6 +5,7 @@ import app.jonaki.core.model.Role
 import app.jonaki.core.model.ToolCall
 import app.jonaki.core.providerapi.ChatProvider
 import app.jonaki.core.providerapi.FailureKind
+import app.jonaki.core.providerapi.FinishReason
 import app.jonaki.core.providerapi.ChatRequest
 import app.jonaki.core.providerapi.StreamEvent
 import app.jonaki.core.providerapi.Usage
@@ -57,6 +58,10 @@ internal suspend fun streamTurn(
     }
     val finish = finished
         ?: return TurnResult.Failed("the model's reply stopped before it finished", retryable = true)
+    // A cut-off reply may hold half a tool call or no text at all; an empty answer would hide that.
+    if (finish.reason == FinishReason.LENGTH) {
+        return TurnResult.Failed("The reply reached the model's output limit and was cut off.", retryable = false)
+    }
     val message = Message(role = Role.ASSISTANT, text = text.toString(), toolCalls = toolCalls.toList())
     return TurnResult.Answered(message, finish.usage)
 }

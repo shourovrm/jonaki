@@ -3194,3 +3194,21 @@ chose to proceed anyway.
 Rejected: a loopback callback listener (copy-code needs none on a phone);
 thinking levels for Claude now.
 Outcome: (pending)
+
+## D-203 · 2026-12-20 · Plan models send their own output limit; a cut-off reply is an error — proposed
+Two Claude plan threads (Opus 5.5 and Sonnet 5.5, 2026-12-18) asked for an
+HTML game and showed no answer, no step and no error. The Claude provider
+sent max_tokens 8192 when the agent loop gave no limit, so a whole game in one
+write_file call was cut off; streamTurn ignored the length stop, the turn
+counted as an empty answer and ChatItems hides blank answers. Haiku 5.5 on
+OpenRouter worked because that provider sends no limit. Now every ChatGPT
+plan and Claude model in BuiltInModels names its output limit from pi's
+catalog (pi-ai 1.10.0): 128,000 tokens, 64,000 for Claude Opus 4.5 and Haiku
+4.5. Thread runs and subagents send it; models without one keep the
+provider's default. A length stop (and Claude's model_context_window_exceeded)
+ends the run with "The reply reached the model's output limit and was cut
+off.", for every provider, also when the cut came inside a tool call.
+Why: the user asked for each model's real maximum and a loud failure.
+Outcome: 0.9.1 on the A059, Claude Sonnet 5.5, same request: the run wrote
+artifacts/dust-riders.html after about 6 minutes and answered; the game opens
+in the viewer.

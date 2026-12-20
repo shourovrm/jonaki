@@ -81,6 +81,29 @@ class AnthropicStreamAssemblerTest {
     }
 
     @Test
+    fun toolCallCutAtMaxTokensFinishesWithLength() {
+        val events = assemble(
+            """{"type":"content_block_start","index":0,"content_block":{"type":"tool_use","id":"toolu_1","name":"write_file","input":{}}}""",
+            """{"type":"content_block_delta","index":0,"delta":{"type":"input_json_delta","partial_json":"{\"path\":\"game.html\",\"content\":\"<html>"}}""",
+            """{"type":"content_block_stop","index":0}""",
+            """{"type":"message_delta","delta":{"stop_reason":"max_tokens"}}""",
+            """{"type":"message_stop"}""",
+        )
+        assertEquals(FinishReason.LENGTH, (events.last() as StreamEvent.Finished).reason)
+    }
+
+    @Test
+    fun contextWindowStopFinishesWithLength() {
+        val events = assemble(
+            """{"type":"content_block_start","index":0,"content_block":{"type":"text","text":"Part"}}""",
+            """{"type":"content_block_stop","index":0}""",
+            """{"type":"message_delta","delta":{"stop_reason":"model_context_window_exceeded"}}""",
+            """{"type":"message_stop"}""",
+        )
+        assertEquals(FinishReason.LENGTH, (events.last() as StreamEvent.Finished).reason)
+    }
+
+    @Test
     fun streamCutBeforeTheEndIsARetryableFailure() {
         val events = assemble("""{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hal"}}""")
         val failure = events.last() as StreamEvent.Failed

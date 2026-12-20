@@ -25,6 +25,11 @@ data class ModelInfo(
      * paid plan does, null when the app does not know (most services).
      */
     val freePlan: Boolean? = null,
+    /**
+     * The most output tokens one reply may have; null when unknown, and the
+     * request then leaves the limit to the provider's own default.
+     */
+    val maxOutputTokens: Int? = null,
 ) {
     /** "service:modelId", the form stored in settings and on each thread. */
     val key: String

@@ -152,6 +152,7 @@ internal class SubagentLoop(
         systemPrompt = systemPrompt,
         messages = model.imageMessages?.prepare(conversation) ?: conversation.toList(),
         tools = tools,
+        maxOutputTokens = model.maxOutputTokens,
         thinkingLevel = model.thinkingLevel,
     )
 

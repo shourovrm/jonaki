@@ -167,4 +167,13 @@ class ModelCatalogTest {
         assertNull(catalog.find("openrouter:anthropic/claude-haiku-5.5:batch"))
         assertTrue(catalog.search("openrouter", "haiku").none { BatchModels.isBatchKey(it.key) })
     }
+
+    @Test
+    fun everyPlanModelNamesItsOutputLimit() {
+        val planModels = BuiltInModels.all.filter { model -> model.serviceKey == "claude" || model.serviceKey == "chatgpt" }
+
+        assertTrue(planModels.isNotEmpty())
+        assertTrue(planModels.all { model -> model.maxOutputTokens != null })
+        assertEquals(128_000, BuiltInModels.all.first { model -> model.key == "claude:claude-sonnet-5-5" }.maxOutputTokens)
+    }
 }
