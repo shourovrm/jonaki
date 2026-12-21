@@ -7,7 +7,7 @@ Active plan:  docs/plans/2026-10-02-v1-plan.md; its resume line points at this f
 Decisions:    D-177 to D-191 and D-194 to D-216 proposed; D-192 and D-194 accepted. Only the
               user changes a status.
 Build:        `gradle testReleaseUnitTest assembleRelease --offline` passes (2026-12-21, cached
-              Gradle 9.8.2). Version 0.9.1, code 24 (not tagged); Room v14.
+              Gradle 9.8.2). Version 0.9.2, code 25 (not tagged); Room v14.
 Output limit: D-203: plan models send their own output limit (128k, 64k for Claude 4.5);
               a length stop is an error card. Seen on the A059 with Claude Sonnet 5.5.
 Phone (A059): 0.9.1 installed 2026-12-21. Claude is signed in and answers on the plan (Opus 5.5,
@@ -15,6 +15,6 @@ Phone (A059): 0.9.1 installed 2026-12-21. Claude is signed in and answers on the
 Claude:       Extended thinking is off until thinking signatures can be replayed (D-202).
 Lessons:      D-204 to D-207 (pictures in answers, save_web_image, quiz cards, search_images on
               Wikimedia Commons) seen on the A059 on 2026-12-21; the teach skill there is current.
-Next action:  The user decides on D-201 to D-212 and adds a NanoGPT key and an AnonRouter management key.
+Next action:  Install 0.9.2, then check the Codex sign-in, Connectors (needs a GitHub token) and scrolling.
 Open:         On device still unseen: D-199 notification, D-194 preview, D-196 video model,
               D-197 pasted config, the error card, the No-model composer, D-198 past runs.
