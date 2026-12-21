@@ -4,7 +4,7 @@ Phase:        D-186 to D-199 and D-203 built. D-201 (ChatGPT sign-in) built 2026
               aside D-201's Claude-as-API-key half. Both sign-in services are added from
               Settings > Models > Add service; both are signed in on the phone.
 Active plan:  docs/plans/2026-10-02-v1-plan.md; its resume line points at this file.
-Decisions:    D-177 to D-191 and D-194 to D-212 proposed; D-192 and D-194 accepted. Only the
+Decisions:    D-177 to D-191 and D-194 to D-213 proposed; D-192 and D-194 accepted. Only the
               user changes a status.
 Build:        `gradle testReleaseUnitTest assembleRelease --offline` passes (2026-12-21, cached
               Gradle 9.8.2). Version 0.9.1, code 24 (not tagged); Room v14.

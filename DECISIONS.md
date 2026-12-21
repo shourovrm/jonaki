@@ -3347,5 +3347,17 @@ than three times for one model. It is still an estimate from the catalog.
 Balance: AnonRouter gives it only to a management key, a second key in the
 service's card. A key's own credit limit is told by no address found.
 Outcome: seen on the A059 on 2026-12-21: the sheet listed the providers, a
-chat went to the ticked one and was priced at its rate. The balance has a
-unit test from the documentation only, as no management key existed yet.
+chat went to the ticked one and was priced at its rate. With the user's
+management key the card showed "$5.00 left".
+
+## D-213 · 2026-12-21 · No pictures on the ChatGPT plan — proposed
+User ask: generate_image through the ChatGPT plan. Built as an image service
+that calls OpenAI's image_generation tool on /v1/responses, tried once on the
+A059 with the signed-in plan, and removed again. OpenAI answered HTTP 400:
+"User subscription sharing currently supports only 'web_search', 'clock' for
+persistent reasoning, 'tool_search', and developer-defined 'function' and
+'custom' tools […]. The tool 'image_generation' is not supported. Remove it
+or use an API key instead."
+Rejected: the address Codex itself uses, which does make pictures, for the
+reason in D-201 (posing as another client puts the user's account at risk).
+Look again when OpenAI's list of supported tools changes ("currently").
