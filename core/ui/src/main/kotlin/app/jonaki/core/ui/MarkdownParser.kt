@@ -65,6 +65,8 @@ object MarkdownParser {
     /** CommonMark's thematic break; "- - -" would otherwise read as a bullet. */
     private val rulePattern = Regex("^ {0,3}([-*_])(?:[ \\t]*\\1){2,}[ \\t]*$")
 
+    private val addressPattern = Regex("https?://[\\p{L}\\p{N}][^\\s<>\"`*\\]]*")
+
     private val imagePattern = Regex("^\\s*!\\[([^\\]]*)]\\(([^)\\s]+)\\)\\s*$")
 
     fun parse(markdown: String): List<MarkdownBlock> {
@@ -225,6 +227,7 @@ object MarkdownParser {
             text.startsWith("**", index) -> strongSpan(text, index)
             text[index] == '*' -> emphasisSpan(text, index)
             text[index] == '[' -> linkSpan(text, index)
+            text.startsWith("http", index) -> addressSpan(text, index)
             else -> null
         }
     }
@@ -264,6 +267,16 @@ object MarkdownParser {
         val url = text.substring(textEnd + 2, urlEnd).trim()
         if (label.isEmpty() || url.isEmpty() || url.contains(' ')) return null
         return Span(MarkdownInline.Link(label, url), urlEnd + 1)
+    }
+
+    /** A web address written without Markdown's link form. */
+    private fun addressSpan(text: String, index: Int): Span? {
+        var address = addressPattern.matchAt(text, index)?.value ?: return null
+        // The end of a sentence or of a bracket around the address is not part of it; "Ada_(name)" keeps its own bracket.
+        while (address.last() in ".,;:!?'" || (address.last() == ')' && address.count { it == ')' } > address.count { it == '(' })) {
+            address = address.dropLast(1)
+        }
+        return Span(MarkdownInline.Link(address, address), index + address.length)
     }
 
     /** "2 * 3 * 4" is arithmetic, not emphasis: markers must hug their text. */

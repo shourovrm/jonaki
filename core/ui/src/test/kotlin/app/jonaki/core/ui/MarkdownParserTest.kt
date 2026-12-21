@@ -220,4 +220,15 @@ class MarkdownParserTest {
         assertTrue(inline.none { block -> block is Image })
         assertEquals(listOf(CodeBlock("![x](artifacts/a.svg)", null)), fenced)
     }
+
+    @Test
+    fun aPlainWebAddressIsALinkWithoutTheSentenceAroundIt() {
+        fun linksIn(text: String) = MarkdownParser.parseInline(text).filterIsInstance<MarkdownInline.Link>().map { link -> link.url }
+
+        assertEquals(listOf("https://hajj.gov.bd/prp"), linksIn("Page: https://hajj.gov.bd/prp."))
+        assertEquals(listOf("https://a.org/x?y=1&z=2"), linksIn("(see https://a.org/x?y=1&z=2)"))
+        assertEquals(listOf("https://en.wikipedia.org/wiki/Ada_(name)"), linksIn("https://en.wikipedia.org/wiki/Ada_(name)"))
+        assertEquals(listOf("https://a.org"), linksIn("[site](https://a.org)"))
+        assertEquals(emptyList<String>(), linksIn("http and https:// are schemes; `https://a.org` is code"))
+    }
 }
