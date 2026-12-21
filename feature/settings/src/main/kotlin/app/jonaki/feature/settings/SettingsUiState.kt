@@ -20,6 +20,9 @@ data class SettingsUiState(
     /** Services offered by "Add service": the ones not added yet. */
     val addableServices: List<AddableServiceUi> = emptyList(),
     val geminiKey: KeySlot,
+    /** The Gemini model for YouTube summaries, or null for the recommended one (D-219). */
+    val youTubeModelKey: String? = null,
+    val youTubeModelOptions: List<ModelOptionUi> = emptyList(),
     /** In the order web_search tries them (D-011). */
     val searchServices: List<SearchServiceRow>,
     val webSearchOffInNewThreads: Boolean,
@@ -334,6 +337,7 @@ class SettingsActions(
     val onImageQualityChange: (isHigh: Boolean) -> Unit = {},
     /** The model background jobs use; null is Automatic (D-195). */
     val onBackgroundModelChange: (modelKey: String?) -> Unit = {},
+    val onYouTubeModelChange: (modelKey: String?) -> Unit = {},
     val onAddVideoService: (serviceKey: String) -> Unit = {},
     /** Removes the video service and its models; the key stays, since a chat service may share it. */
     val onVideoServiceRemove: (serviceKey: String) -> Unit = {},

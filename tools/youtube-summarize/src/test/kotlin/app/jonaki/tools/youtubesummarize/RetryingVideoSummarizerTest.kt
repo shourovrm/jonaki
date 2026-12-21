@@ -1,5 +1,6 @@
 package app.jonaki.tools.youtubesummarize
 
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,6 +51,16 @@ class RetryingVideoSummarizerTest {
         assertEquals(1, calls())
         assertEquals(0, fallbackCalls())
         assertTrue(waits.isEmpty())
+    }
+
+    @Test
+    fun `a model that hangs leaves time for the fallback`() = runBlocking {
+        val hanging = VideoSummarizer { awaitCancellation() }
+        val (fallback, fallbackCalls) = scripted(listOf(VideoAnswer.Success("lite summary", 5)))
+        val summarizer = RetryingVideoSummarizer(hanging, fallback, fallbackNote = "Used another model.", primaryMillis = 20)
+        val answer = summarizer.summarize(request) as VideoAnswer.Success
+        assertEquals(1, fallbackCalls())
+        assertEquals("Used another model.\n\nlite summary", answer.text)
     }
 
     @Test

@@ -34,6 +34,7 @@ object SettingsSearch {
             R.string.settings_search_off_new,
             R.string.settings_section_youtube,
             R.string.settings_gemini_key,
+            R.string.settings_youtube_model,
         ),
         SettingsPage.TOOLS to listOf(
             R.string.settings_tools_all,

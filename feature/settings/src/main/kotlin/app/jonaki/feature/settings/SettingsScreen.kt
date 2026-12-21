@@ -140,6 +140,15 @@ private fun WebPage(state: SettingsUiState, actions: SettingsActions) {
     SectionLabel(stringResource(R.string.settings_section_youtube))
     Group {
         KeyField(stringResource(R.string.settings_gemini_key), state.geminiKey, actions)
+        GroupDivider()
+        ModelChoiceRow(
+            title = stringResource(R.string.settings_youtube_model),
+            selectedKey = state.youTubeModelKey,
+            defaultLabel = stringResource(R.string.settings_youtube_model_recommended),
+            options = state.youTubeModelOptions,
+            onSelect = actions.onYouTubeModelChange,
+            supportingText = stringResource(R.string.settings_youtube_model_help),
+        )
     }
 }
 

@@ -11,6 +11,9 @@
     <string name="settings_management_key">Management key, to show the balance</string>
     <string name="settings_section_youtube">YouTube summaries</string>
     <string name="settings_gemini_key">Gemini API key</string>
+    <string name="settings_youtube_model">YouTube model</string>
+    <string name="settings_youtube_model_help">If it is busy, another one is used</string>
+    <string name="settings_youtube_model_recommended">Gemini 3.5 Flash Lite (recommended)</string>
     <string name="settings_section_search">Web search</string>
     <string name="settings_search_order">Tried in this order</string>
     <string name="settings_move_up">Move %1$s up</string>

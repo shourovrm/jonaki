@@ -3419,3 +3419,11 @@ D-020's "Never: SMS" (reading or sending) still holds. All three ask first
 and count as sending data out, because another app gets the text. They use
 links (a web address, smsto:, mailto:), so no new permission. Alarms wait:
 Android wants the permission SET_ALARM for them.
+
+## D-219 · 2026-12-22 · The YouTube model is a setting, with a time limit on it — proposed
+User ask: "is there any way to choose models for youtube? if yes, then add
+those options". Settings > Web search and YouTube lists five Gemini models;
+3.5 Flash Lite stays the default. On 2026-12-22 the Lite models and 3 Flash
+(preview) answered for a short video while 3.5 to 3.8 Flash said "high
+demand". All tries on the chosen model share 100 s, then a Lite model is
+asked once, so a model that hangs no longer uses up the tool's 180 s.

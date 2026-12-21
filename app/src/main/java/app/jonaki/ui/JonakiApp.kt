@@ -131,6 +131,7 @@ import app.jonaki.feature.settings.ChatServiceCardUi
 import app.jonaki.feature.settings.KeySlot
 import app.jonaki.feature.settings.LocalModelsSummaryUi
 import app.jonaki.feature.settings.McpServerUi
+import app.jonaki.feature.settings.ModelOptionUi
 import app.jonaki.feature.settings.RoutingUi
 import app.jonaki.feature.settings.SearchServiceRow
 import app.jonaki.feature.settings.ProviderOptionUi
@@ -185,6 +186,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.jonaki.settings.FreeTierUsage
+import app.jonaki.settings.YouTubeModel
 
 /** Routes are plain strings so they survive process death through rememberSaveable. */
 private const val ROUTE_THREADS = "threads"
@@ -1618,6 +1620,10 @@ private fun SettingsRoute(
             .filter { service -> service !in snapshot.chatModels.addedServices }
             .map { service -> AddableServiceUi(service.key, serviceNameOf(service, application), hintFor(service)) },
         geminiKey = slotFor(SecretName.GEMINI),
+        youTubeModelKey = snapshot.youTubeModel.id,
+        youTubeModelOptions = YouTubeModel.entries
+            .filter { model -> model != YouTubeModel.DEFAULT }
+            .map { model -> ModelOptionUi(model.id, model.displayName, serviceName = "Google") },
         searchServices = snapshot.searchOrder.map { service ->
             SearchServiceRow(service.name, displayNameOf(service), slotFor(service.secret))
         },
@@ -1827,6 +1833,7 @@ private fun SettingsRoute(
         onImageQualityChange = { isHigh ->
             settings.update { current -> current.copy(imageQuality = if (isHigh) ImageQuality.HIGH else ImageQuality.STANDARD) }
         },
+        onYouTubeModelChange = { modelId -> settings.update { current -> current.copy(youTubeModel = YouTubeModel.fromId(modelId)) } },
         onBackgroundModelChange = { modelKey -> settings.update { current -> current.copy(backgroundModelKey = modelKey) } },
         // Only OpenRouter serves video, so the picker needs no service name.
         onAddVideoModels = { onAddVideoModels() },
