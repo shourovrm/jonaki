@@ -7,10 +7,10 @@ Active plan:  docs/plans/2026-10-02-v1-plan.md; its resume line points at this f
 Decisions:    D-177 to D-191 and D-194 to D-220 proposed; D-192 and D-194 accepted. Only the
               user changes a status.
 Build:        `gradle testReleaseUnitTest assembleRelease --offline` passes (2026-12-21, cached
-              Gradle 9.8.2). Version 0.9.2, code 25 (not tagged); Room v14.
+              Gradle 9.8.2). Version 0.9.3, code 26 (not tagged); Room v14.
 Output limit: D-203: plan models send their own output limit (128k, 64k for Claude 4.5);
               a length stop is an error card. Seen on the A059 with Claude Sonnet 5.5.
-Phone (A059): 0.9.2 installed 2026-12-22 (built from D-220). Claude is signed in and answers on the plan (Opus 5.5,
+Phone (A059): 0.9.3 installed 2026-12-22. Claude is signed in and answers on the plan (Opus 5.5,
               Sonnet 5.5). Not seen: the length error card itself, 360 dp at font scale 1.3.
 Claude:       Extended thinking is off until thinking signatures can be replayed (D-202).
 Lessons:      D-204 to D-207 (pictures in answers, save_web_image, quiz cards, search_images on
