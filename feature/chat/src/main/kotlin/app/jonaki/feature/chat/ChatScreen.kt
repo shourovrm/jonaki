@@ -349,7 +349,11 @@ fun ChatScreen(
                 },
                 onDismiss = { openSheet = ChatSheet.NONE },
             )
-            openSheet == ChatSheet.USAGE && usage != null -> UsageSheet(usage, onDismiss = { openSheet = ChatSheet.NONE })
+            openSheet == ChatSheet.USAGE && usage != null -> UsageSheet(
+                usage = usage,
+                plan = state.status?.plan,
+                onDismiss = { openSheet = ChatSheet.NONE },
+            )
             openSheet == ChatSheet.CONTEXT -> ContextSheet(state.context, onDismiss = { openSheet = ChatSheet.NONE })
             openSheet == ChatSheet.APPROVALS -> ApprovalSheet(
                 threadMode = state.threadApprovalMode,

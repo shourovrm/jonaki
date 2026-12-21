@@ -1,6 +1,7 @@
 package app.jonaki.ui
 
 import app.jonaki.core.balanceapi.Balance
+import app.jonaki.core.balanceapi.PlanWindow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -11,11 +12,20 @@ class BalanceTextTest {
         creditsOfLimit = { used, limit -> "$used / $limit credits this month" },
         creditsUsed = { used -> "$used credits used" },
         leftAndMonth = { left, month -> "$left left · $month this month" },
+        limitsUsed = { limits -> "$limits used" },
     )
 
     @Test
     fun dollarsShowWithTwoDecimals() {
         assertEquals("$12.87 left", BalanceText.of(Balance.Money(12.873781, "USD"), words))
+    }
+
+    @Test
+    fun planWindowsShowTheirLengthAndUse() {
+        val limits = Balance.PlanLimits(listOf(PlanWindow(5, 23, null), PlanWindow(168, 91, null)))
+
+        assertEquals("5h 23% · 7d 91% used", BalanceText.of(limits, words))
+        assertEquals(BalanceText.CardLine("5h 23% · 7d 91% used", isLow = true), BalanceText.cardLine(limits, words))
     }
 
     @Test

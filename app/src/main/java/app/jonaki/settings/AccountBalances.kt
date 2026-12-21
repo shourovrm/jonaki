@@ -2,17 +2,22 @@ package app.jonaki.settings
 
 import app.jonaki.core.balanceapi.Balance
 import app.jonaki.core.balanceapi.BalanceSource
+import app.jonaki.providers.anthropic.AnthropicSignIn
+import app.jonaki.providers.anthropic.ClaudePlanLimits
 import app.jonaki.providers.openaicompatible.DeepSeekBalance
 import app.jonaki.providers.openaicompatible.MiniMaxBalance
 import app.jonaki.providers.openaicompatible.NanoGptBalance
 import app.jonaki.providers.openaicompatible.OpenRouterBalance
 import app.jonaki.search.tavily.TavilyBalance
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import okhttp3.OkHttpClient
 
 /**
@@ -25,6 +30,8 @@ class AccountBalances(
     private val httpClient: OkHttpClient,
     private val usdRates: UsdRates,
 ) {
+    private val askedAtMillis = ConcurrentHashMap<SecretName, Long>()
+
     private val latest = MutableStateFlow<Map<SecretName, Balance>>(emptyMap())
 
     /** The last answer per account; an account without a saved key has no entry. */
@@ -50,6 +57,21 @@ class AccountBalances(
         }
     }
 
+    /**
+     * Asks one account again, for a chat that shows its plan's limits. Asked
+     * at most once a minute: Claude's address refuses more frequent calls.
+     */
+    suspend fun refresh(name: SecretName) {
+        val sinceLast = System.currentTimeMillis() - (askedAtMillis[name] ?: 0L)
+        delay(ASK_AGAIN_AFTER_MILLIS - sinceLast)
+        val source = sourcesWithKeys()[name] ?: return
+        askedAtMillis[name] = System.currentTimeMillis()
+        val balance = source.fetch()
+        if (balance !is Balance.Failed) {
+            latest.update { balances -> balances + (name to balance) }
+        }
+    }
+
     private fun sourcesWithKeys(): Map<SecretName, BalanceSource> {
         val sources = mutableMapOf<SecretName, BalanceSource>()
         secrets.read(SecretName.OPENROUTER)?.let { key -> sources[SecretName.OPENROUTER] = OpenRouterBalance(key, httpClient) }
@@ -57,6 +79,14 @@ class AccountBalances(
         secrets.read(SecretName.MINIMAX)?.let { key -> sources[SecretName.MINIMAX] = MiniMaxBalance(key, httpClient) }
         secrets.read(SecretName.TAVILY)?.let { key -> sources[SecretName.TAVILY] = TavilyBalance(key, httpClient) }
         secrets.read(SecretName.NANOGPT)?.let { key -> sources[SecretName.NANOGPT] = NanoGptBalance(key, httpClient) }
+        if (SecretName.CLAUDE in secrets.names.value) {
+            val tokens = AnthropicTokens(secrets, AnthropicSignIn(httpClient))
+            sources[SecretName.CLAUDE] = ClaudePlanLimits(tokens::accessToken, httpClient)
+        }
         return sources
+    }
+
+    private companion object {
+        const val ASK_AGAIN_AFTER_MILLIS = 60_000L
     }
 }

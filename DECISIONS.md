@@ -3295,3 +3295,14 @@ Limits: the $12 subscription covers only the models NanoGPT includes; the app
 does not mark them and prices every model as if paid by balance.
 Outcome: unit tests only. No NanoGPT account existed yet, so no chat and no
 balance was checked against the live service.
+
+## D-209 · 2026-12-21 · Plan limits instead of dollars for plan models — proposed
+User ask: a plan has 5-hour and weekly limits, so show those and not dollars.
+On the Claude plan the chat strip shows both windows ("5h 0% 7d 3%"), and a
+tap shows when they reset. The numbers come from the address Claude Code's
+own /usage reads, asked at most once a minute. It is undocumented; when it
+fails the strip says "Plan" and the sheet links to the service's usage page.
+ChatGPT does not tell apps its limits: with our sign-in (D-201) the address
+Codex uses answers 401, and neither the headers nor the events of an answer
+carry the numbers. Its strip always says "Plan", with the same kind of link.
+Outcome: Claude's numbers seen on the A059; ChatGPT's refusal seen there too.

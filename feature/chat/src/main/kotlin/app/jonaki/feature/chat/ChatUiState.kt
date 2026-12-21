@@ -139,6 +139,27 @@ data class ChatStatusUi(
     /** Input tokens of the latest request, which is what the next request starts from. */
     val contextUsedTokens: Int,
     val costUsd: Double,
+    /** For a model paid by a plan, which then shows instead of the cost (D-209); null for any other model. */
+    val plan: PlanUi? = null,
+)
+
+/** The plan that pays for the thread's model. */
+@Immutable
+data class PlanUi(
+    /** The service's own page about the plan's use. */
+    val usagePageUrl: String,
+    /** Empty while unknown, and always for ChatGPT, which does not tell apps. */
+    val limits: List<PlanLimitUi>,
+)
+
+/** One usage window of a plan. */
+@Immutable
+data class PlanLimitUi(
+    /** The window's length, for example "5h" or "7d". */
+    val label: String,
+    val usedPercent: Int,
+    /** When it starts again, already formatted; null when unknown. */
+    val resetsAt: String?,
 )
 
 /** How the context window is used, like Claude Code's /context (D-081). */

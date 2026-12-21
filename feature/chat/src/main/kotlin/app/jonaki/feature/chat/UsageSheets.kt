@@ -1,9 +1,11 @@
 package app.jonaki.feature.chat
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -285,7 +288,7 @@ private fun ModelPrices(choice: ModelChoiceUi) {
 /** Where this thread's money went: totals, token kinds, and a line per model. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun UsageSheet(usage: UsageUi, onDismiss: () -> Unit) {
+internal fun UsageSheet(usage: UsageUi, plan: PlanUi?, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier
@@ -294,6 +297,9 @@ internal fun UsageSheet(usage: UsageUi, onDismiss: () -> Unit) {
                 .padding(bottom = 16.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
+            if (plan != null) {
+                PlanSection(plan)
+            }
             SheetTitle(stringResource(R.string.chat_usage_sheet_title))
             Text(
                 UsageFormat.cost(usage.totalCostUsd),
@@ -320,6 +326,31 @@ internal fun UsageSheet(usage: UsageUi, onDismiss: () -> Unit) {
                 RequestLog(usage.requests)
             }
         }
+    }
+}
+
+@Composable
+private fun PlanSection(plan: PlanUi) {
+    val uriHandler = LocalUriHandler.current
+    SheetTitle(stringResource(R.string.chat_usage_plan_title))
+    for (limit in plan.limits) {
+        PlanLimitRow(limit)
+    }
+    TextButton(onClick = { uriHandler.openUri(plan.usagePageUrl) }, contentPadding = PaddingValues(0.dp)) {
+        Text(stringResource(R.string.chat_usage_plan_page, Uri.parse(plan.usagePageUrl).host.orEmpty()))
+    }
+}
+
+@Composable
+private fun PlanLimitRow(limit: PlanLimitUi) {
+    val used = if (limit.resetsAt == null) {
+        stringResource(R.string.chat_usage_plan_used, limit.usedPercent)
+    } else {
+        stringResource(R.string.chat_usage_plan_used_resets, limit.usedPercent, limit.resetsAt)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        Text(limit.label, style = MaterialTheme.typography.bodyLarge.copy(fontFamily = MonospaceFamily), fontWeight = FontWeight.SemiBold)
+        Text(used, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

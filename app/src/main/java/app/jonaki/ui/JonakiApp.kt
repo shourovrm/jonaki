@@ -21,7 +21,9 @@ import app.jonaki.core.ui.UsageFormat
 import app.jonaki.core.ui.ThinkingChoice
 import android.net.Uri
 import android.os.SystemClock
+import android.text.format.DateUtils
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -96,10 +98,13 @@ import app.jonaki.feature.chat.MediaKind
 import app.jonaki.feature.chat.MediaModelRowUi
 import app.jonaki.feature.chat.MediaSettingChange
 import app.jonaki.feature.chat.MediaMode
+import app.jonaki.feature.chat.PlanLimitUi
+import app.jonaki.feature.chat.PlanUi
 import app.jonaki.feature.chat.QueuedMessageUi
 import app.jonaki.feature.chat.UsageUi
 import app.jonaki.feature.chat.VideoModelChoiceUi
 import app.jonaki.core.agent.ZoneInMessages
+import app.jonaki.core.balanceapi.Balance
 import app.jonaki.feature.settings.ZoneChoice
 import app.jonaki.feature.settings.AccountLineUi
 import app.jonaki.feature.settings.AddImageModelsScreen
@@ -897,12 +902,14 @@ private fun ChatRoute(
     val modelInfo = modelKey?.let(catalog::find)
     // With no model the pill says so and still opens the picker, which links to Settings.
     val modelName = modelInfo?.displayName ?: modelKey?.let(ModelKey::modelOf) ?: stringResource(R.string.status_no_model)
+    val plan = rememberPlan(application, modelKey, isRunning)
     val status = if (settingsSnapshot.showStatusStrip) {
         ChatStatusUi(
             modelName = modelName,
             contextWindowTokens = modelInfo?.contextWindowTokens,
             contextUsedTokens = lastInputTokens ?: 0,
             costUsd = threadCost ?: 0.0,
+            plan = plan,
         )
     } else {
         null
@@ -1424,6 +1431,37 @@ private fun thinkingLevelOf(choice: ThinkingChoice): ThinkingLevel? = when (choi
     ThinkingChoice.HIGH -> ThinkingLevel.HIGH
 }
 
+/** The plan that pays for [modelKey]; null for a model paid by a key. Its limits are asked again after every run. */
+@Composable
+private fun rememberPlan(application: JonakiApplication, modelKey: String?, isRunning: Boolean): PlanUi? {
+    val service = modelKey?.let(ModelKey::serviceOf)?.let(ChatService::byKey)
+    val balances by application.balances.balances.collectAsState()
+    LaunchedEffect(service, isRunning) {
+        // ChatGPT does not tell apps its limits, so only Claude is asked.
+        if (service == ChatService.CLAUDE && !isRunning) {
+            application.balances.refresh(SecretName.CLAUDE)
+        }
+    }
+    return when (service) {
+        ChatService.CHATGPT -> PlanUi("https://chatgpt.com/settings/usage", limits = emptyList())
+        ChatService.CLAUDE -> PlanUi("https://claude.ai/settings/usage", planLimits(application, balances[SecretName.CLAUDE]))
+        else -> null
+    }
+}
+
+private fun planLimits(context: Context, balance: Balance?): List<PlanLimitUi> {
+    val limits = balance as? Balance.PlanLimits ?: return emptyList()
+    return limits.windows.map { window ->
+        PlanLimitUi(
+            label = BalanceText.windowLabel(window),
+            usedPercent = window.usedPercent,
+            resetsAt = window.resetsAtMillis?.let { millis ->
+                DateUtils.formatDateTime(context, millis, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY)
+            },
+        )
+    }
+}
+
 private fun thinkingChoiceOf(level: ThinkingLevel?): ThinkingChoice = when (level) {
     null -> ThinkingChoice.DEFAULT
     ThinkingLevel.OFF -> ThinkingChoice.OFF
@@ -1494,6 +1532,7 @@ private fun SettingsRoute(
         creditsOfLimit = { used, limit -> application.getString(R.string.balance_credits_of_limit, used, limit) },
         creditsUsed = { used -> application.getString(R.string.balance_credits_used, used) },
         leftAndMonth = { left, month -> application.getString(R.string.balance_left_and_month, left, month) },
+        limitsUsed = { limits -> application.getString(R.string.balance_limits_used, limits) },
     )
     val linkedFolder by application.linkedFolder.current.collectAsState()
     val reminders by application.reminders.book.reminders.collectAsState()

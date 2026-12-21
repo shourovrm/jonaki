@@ -56,6 +56,8 @@
     <string name="chat_retry">Retry</string>
     <string name="chat_status_model">Model: %1$s. Change</string>
     <string name="chat_status_cost">Cost: %1$s</string>
+    <string name="chat_status_plan">Plan</string>
+    <string name="chat_status_plan_limits">Plan used: %1$s</string>
     <string name="chat_status_web_on">Web search on</string>
     <string name="chat_status_web_off">Web search off</string>
     <string name="chat_menu_approvals">Approvals</string>
@@ -66,6 +68,10 @@
     <string name="chat_price_cache">cache %1$s</string>
     <string name="chat_model_sheet_edit">Edit list</string>
     <string name="chat_usage_sheet_title">Usage in this thread</string>
+    <string name="chat_usage_plan_title">Plan limits</string>
+    <string name="chat_usage_plan_page">See usage on %1$s</string>
+    <string name="chat_usage_plan_used">%1$d%% used</string>
+    <string name="chat_usage_plan_used_resets">%1$d%% used, resets %2$s</string>
     <string name="chat_usage_input">Input</string>
     <string name="chat_usage_cached">Cached</string>
     <string name="chat_usage_output">Output</string>

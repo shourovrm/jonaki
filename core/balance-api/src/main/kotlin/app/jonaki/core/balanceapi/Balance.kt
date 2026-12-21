@@ -20,6 +20,9 @@ sealed interface Balance {
     /** Credits used and allowed in the current period, for example Tavily's 3 of 1,000. */
     data class Credits(val used: Long, val limit: Long?) : Balance
 
+    /** A plan with usage windows instead of money, such as 5 hours and 7 days on Claude (D-209). */
+    data class PlanLimits(val windows: List<PlanWindow>) : Balance
+
     /** The account gives no balance through this key, for example a key without a spending limit. */
     data object Unavailable : Balance
 

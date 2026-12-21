@@ -66,6 +66,12 @@ private fun StatusStripPreviewContent() {
             StatusStrip(status, onCostClick = {}, webSearchEnabled = true, onWebSearchChange = {})
             StatusStrip(status, onCostClick = {}, webSearchEnabled = false, onWebSearchChange = {})
             StatusStrip(
+                status.copy(plan = PlanUi("https://claude.ai", listOf(PlanLimitUi("5h", 23, null), PlanLimitUi("7d", 41, null)))),
+                onCostClick = {},
+                webSearchEnabled = false,
+                onWebSearchChange = {},
+            )
+            StatusStrip(
                 status,
                 onCostClick = {},
                 webSearchEnabled = false,

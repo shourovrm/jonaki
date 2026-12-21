@@ -47,7 +47,7 @@ import app.jonaki.core.ui.approvalModeLabel
 
 /**
  * The status strip above the message field (D-027): context window with the
- * share of it in use, this thread's cost, then at the right the media button
+ * share of it in use, this thread's cost or the plan's limits (D-209), then at the right the media button
  * (D-174), the web search switch (D-123) and the approval mode. The model is in
  * the top bar (D-176).
  * Each pill is labelled for screen readers; Settings has a page that
@@ -73,7 +73,8 @@ internal fun StatusStrip(
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         // The context sheet shows the window's size too, so the pill can drop it on a narrow phone.
-        val showsWindowSize = maxWidth >= WidthForWindowSize
+        val isWide = maxWidth >= WidthForWindowSize
+        val showsWindowSize = isWide && status.plan == null
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -92,10 +93,24 @@ internal fun StatusStrip(
                     }
                 }
             }
-            val costText = UsageFormat.cost(status.costUsd)
-            Pill(description = stringResource(R.string.chat_status_cost, costText), onClick = onCostClick) {
-                Icon(JonakiIcons.Payments, contentDescription = null, modifier = Modifier.size(PillIconSize))
-                PillNumber(costText)
+            if (status.plan == null) {
+                val costText = UsageFormat.cost(status.costUsd)
+                Pill(description = stringResource(R.string.chat_status_cost, costText), onClick = onCostClick) {
+                    Icon(JonakiIcons.Payments, contentDescription = null, modifier = Modifier.size(PillIconSize))
+                    PillNumber(costText)
+                }
+            } else if (status.plan.limits.isEmpty()) {
+                val planText = stringResource(R.string.chat_status_plan)
+                Pill(description = planText, onClick = onCostClick) {
+                    PillNumber(planText)
+                }
+            } else {
+                // A narrow phone has room for one window: the one that runs out first.
+                val shown = if (isWide) status.plan.limits else listOf(status.plan.limits.maxBy(PlanLimitUi::usedPercent))
+                val limitsText = shown.joinToString(" ") { limit -> "${limit.label} ${limit.usedPercent}%" }
+                Pill(description = stringResource(R.string.chat_status_plan_limits, limitsText), onClick = onCostClick) {
+                    PillNumber(limitsText)
+                }
             }
             // The numbers sit at the left and the switches at the right.
             Spacer(Modifier.weight(1f))

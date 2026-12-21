@@ -1,6 +1,7 @@
 package app.jonaki.ui
 
 import app.jonaki.core.balanceapi.Balance
+import app.jonaki.core.balanceapi.PlanWindow
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -12,16 +13,19 @@ object BalanceText {
         val creditsOfLimit: (used: String, limit: String) -> String,
         val creditsUsed: (used: String) -> String,
         val leftAndMonth: (left: String, month: String) -> String,
+        val limitsUsed: (limits: String) -> String,
     )
 
     /** The line on a closed chat service card. */
     data class CardLine(
         val text: String,
-        /** Under one dollar left: the card draws the amount in the error colour. */
+        /** Under one dollar left, or a plan window nearly used up: the card draws the amount in the error colour. */
         val isLow: Boolean,
     )
 
     private const val LOW_BALANCE_USD = 1.0
+    private const val NEARLY_USED_PERCENT = 90
+    private const val HOURS_PER_DAY = 24
 
     /** Balances from 100 dollars up drop the cents, so the card line stays on one line. */
     private const val WHOLE_DOLLARS_FROM = 100.0
@@ -33,6 +37,7 @@ object BalanceText {
     fun of(balance: Balance?, words: Words): String? = when (balance) {
         is Balance.Money -> words.moneyLeft(money(balance))
         is Balance.Credits -> credits(balance, words)
+        is Balance.PlanLimits -> limits(balance, words)
         // A failed lookup is not worth a line on the card; the key still works.
         is Balance.Failed, Balance.Unavailable, null -> null
     }
@@ -42,6 +47,9 @@ object BalanceText {
      * service that reports no balance gets no line (D-032).
      */
     fun cardLine(balance: Balance?, words: Words): CardLine? {
+        if (balance is Balance.PlanLimits) {
+            return CardLine(limits(balance, words), isLow = balance.windows.any { window -> window.usedPercent >= NEARLY_USED_PERCENT })
+        }
         if (balance !is Balance.Money) {
             return null
         }
@@ -50,6 +58,13 @@ object BalanceText {
         val serviceMonth = balance.spentThisMonth ?: return CardLine(words.moneyLeft(left), isLow)
         return CardLine(words.leftAndMonth(left, spend(serviceMonth)), isLow)
     }
+
+    /** The window's length as the plans' own pages name it: "5h", "7d". */
+    fun windowLabel(window: PlanWindow): String =
+        if (window.lengthHours < HOURS_PER_DAY) "${window.lengthHours}h" else "${window.lengthHours / HOURS_PER_DAY}d"
+
+    private fun limits(balance: Balance.PlanLimits, words: Words): String =
+        words.limitsUsed(balance.windows.joinToString(" · ") { window -> "${windowLabel(window)} ${window.usedPercent}%" })
 
     private fun money(balance: Balance.Money): String = when (balance.currency.uppercase()) {
         "USD" -> dollarsLeft(balance.amount)
