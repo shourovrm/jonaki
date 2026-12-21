@@ -134,7 +134,7 @@ private fun QuizFeedback(question: QuizQuestion, isCorrect: Boolean) {
     Text(
         "$verdict ${question.reason}".trim(),
         style = MaterialTheme.typography.bodyMedium,
-        color = if (isCorrect) JonakiTheme.colors.done else JonakiTheme.colors.deny,
+        color = if (isCorrect) MaterialTheme.colorScheme.primary else JonakiTheme.colors.deny,
     )
 }
 

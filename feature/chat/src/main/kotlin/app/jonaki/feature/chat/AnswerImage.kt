@@ -28,8 +28,9 @@ import androidx.compose.ui.unit.dp
 import app.jonaki.core.ui.MarkdownBlock
 
 private val AnswerImageShape = RoundedCornerShape(12.dp)
-private val SvgHeight = 300.dp
-private val RasterMaxHeight = 480.dp
+
+/** About a quarter of the screen, so that the text around the picture stays in view; a tap opens it full size. */
+private val AnswerImageHeight = 220.dp
 
 /**
  * A picture the model placed in its answer with `![description](path)`: an
@@ -46,7 +47,7 @@ internal fun AnswerImage(block: MarkdownBlock.Image) {
             SvgView(
                 path = block.path,
                 allowsZoom = false,
-                modifier = Modifier.fillMaxWidth().height(SvgHeight).clip(AnswerImageShape),
+                modifier = Modifier.fillMaxWidth().height(AnswerImageHeight).clip(AnswerImageShape),
                 onClick = { isOpen = true },
             )
         } else {
@@ -85,8 +86,7 @@ private fun RasterAnswerImage(path: String, onClick: () -> Unit) {
                 contentScale = ContentScale.Fit,
                 alignment = Alignment.TopStart,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = RasterMaxHeight)
+                    .heightIn(max = AnswerImageHeight)
                     .clip(AnswerImageShape)
                     .clickable(onClick = onClick),
             )
@@ -102,7 +102,7 @@ private fun RasterAnswerImage(path: String, onClick: () -> Unit) {
             null -> Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(SvgHeight)
+                    .height(AnswerImageHeight)
                     .background(MaterialTheme.colorScheme.surfaceVariant, AnswerImageShape),
             )
         }
