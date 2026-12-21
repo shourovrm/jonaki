@@ -15,6 +15,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -27,7 +28,8 @@ import kotlinx.serialization.json.putJsonObject
 
 /**
  * Calendar, reminders, notifications, the clipboard and opening apps (D-020),
- * also with a route, a message or an email filled in (D-218).
+ * also with a route, a message or an email filled in (D-218), and alarms in
+ * the clock app (D-220).
  * Reading the calendar and the clipboard runs at once; every other action
  * changes something outside the app and asks the user first (D-096).
  */
@@ -38,12 +40,13 @@ class PhoneTool(
     override val name: String = "phone"
 
     override val promptLine: String =
-        "phone: read or add calendar events, set reminders, post a notification, read or set the clipboard, open an app, " +
+        "phone: read or add calendar events, set reminders and alarms, post a notification, read or set the clipboard, open an app, " +
             "show directions, fill in a message or email for the user to send"
 
     override val guidelines: List<String> = listOf(
         "phone times are the user's local time, for example 2026-10-04T08:00; a reminder may use in_minutes instead.",
         "A phone reminder is a notification at a time; to have the agent do work at a time, use schedule.",
+        "Use phone alarm when it must ring loudly, such as to wake the user; it can be at most 24 hours ahead. Use reminder for the rest.",
         "phone message and email only fill in a draft: say that the user still has to send it, never that it was sent.",
     )
 
@@ -74,15 +77,15 @@ class PhoneTool(
             putJsonObject("location") { put("type", "string") }
             putJsonObject("text") {
                 put("type", "string")
-                put("description", "reminder, notify, clipboard_write, message, email; calendar_add: the event's notes")
+                put("description", "reminder, notify, clipboard_write, message, email; alarm: its label; calendar_add: the event's notes")
             }
             putJsonObject("at") {
                 put("type", "string")
-                put("description", "reminder: when")
+                put("description", "reminder, alarm: when")
             }
             putJsonObject("in_minutes") {
                 put("type", "integer")
-                put("description", "reminder: minutes from now, instead of at")
+                put("description", "reminder, alarm: minutes from now, instead of at")
             }
             putJsonObject("app") {
                 put("type", "string")
@@ -130,7 +133,7 @@ class PhoneTool(
     override fun actionOf(arguments: JsonObject): String? = arguments.stringArgument("action")
 
     override val ruleActions: List<String> =
-        listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email")
+        listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email", "alarm")
 
     override val requiredCapabilities: Set<Capability> = emptySet()
 
@@ -148,6 +151,7 @@ class PhoneTool(
         DIRECTIONS("directions"),
         MESSAGE("message"),
         EMAIL("email"),
+        ALARM("alarm"),
         ;
 
         companion object {
@@ -168,6 +172,7 @@ class PhoneTool(
             Action.DIRECTIONS -> directions(arguments)
             Action.MESSAGE -> message(arguments)
             Action.EMAIL -> email(arguments)
+            Action.ALARM -> alarm(arguments)
             null -> {
                 val whatFailed = if (actionArgument == null) "argument action is missing" else "action $actionArgument is unknown"
                 ToolOutput.error(whatFailed, "Use one of: ${Action.entries.joinToString(", ") { it.argument }}.")
@@ -319,6 +324,31 @@ class PhoneTool(
                 "the user can turn on Alarms & reminders for Jonaki in Android settings."
         }
         return ToolOutput.success("Reminder set for $reminderTime: \"$text\". It rings again until the user taps Done.$timingNote")
+    }
+
+    private suspend fun alarm(arguments: JsonObject): ToolOutput {
+        val now = clock()
+        val inMinutes = arguments.intArgument("in_minutes")
+        val atArgument = arguments.stringArgument("at")?.trim().orEmpty()
+        val at = when {
+            inMinutes != null -> now.plusMinutes(inMinutes.toLong())
+            else -> TimeArguments.parse(atArgument, now) ?: return unreadableTime("at", atArgument)
+        }
+        // Clock apps take a time of day, not a date, and ring at its next occurrence.
+        val ringsAt = at.truncatedTo(ChronoUnit.MINUTES)
+        if (!ringsAt.isAfter(now) || ringsAt.isAfter(now.plusDays(1))) {
+            return ToolOutput.error(
+                "${ringsAt.format(DAY_AND_TIME)} is not within the next 24 hours",
+                "Give a time in the next 24 hours, or use reminder for a later day.",
+            )
+        }
+        val label = arguments.stringArgument("text")?.trim().orEmpty()
+        return when (val answer = phone.setAlarm(ringsAt.toLocalTime(), label)) {
+            is PhoneAnswer.Done -> ToolOutput.success(
+                "Asked the clock app for an alarm at ${ringsAt.format(DAY_AND_TIME)} (local time). The user changes or removes it there.",
+            )
+            else -> errorFor(answer, "the clock app")
+        }
     }
 
     private suspend fun notify(arguments: JsonObject): ToolOutput {

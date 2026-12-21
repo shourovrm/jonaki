@@ -12,6 +12,7 @@ val englishStepWords = StepDetail.Words(
     directions = "Directions",
     message = "Message",
     email = "Email",
+    alarm = "Alarm",
     schedule = "Schedule",
     cancelTask = "Cancel task",
     listTasks = "List tasks",

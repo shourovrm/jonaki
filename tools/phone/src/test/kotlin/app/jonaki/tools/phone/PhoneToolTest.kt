@@ -5,6 +5,7 @@ import app.jonaki.core.toolapi.ToolContext
 import app.jonaki.core.toolapi.ToolOutput
 import java.nio.file.Files
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -31,6 +32,7 @@ class PhoneToolTest {
         var apps = emptyList<LaunchableApp>()
         val openedPackages = mutableListOf<String>()
         val openedLinks = mutableListOf<String>()
+        val alarms = mutableListOf<Pair<LocalTime, String>>()
 
         private fun <T> answer(value: T): PhoneAnswer<T> = denial ?: PhoneAnswer.Done(value)
 
@@ -49,6 +51,12 @@ class PhoneToolTest {
             denial?.let { return it }
             reminders += text to at
             return PhoneAnswer.Done(reminderTiming)
+        }
+
+        override suspend fun setAlarm(time: LocalTime, label: String): PhoneAnswer<Unit> {
+            denial?.let { return it }
+            alarms += time to label
+            return PhoneAnswer.Done(Unit)
         }
 
         override suspend fun notify(title: String, text: String): PhoneAnswer<Unit> {
@@ -109,7 +117,7 @@ class PhoneToolTest {
 
         assertEquals(SideEffect.READ_ONLY, costOf("calendar_list"))
         assertEquals(SideEffect.READ_ONLY, costOf("clipboard_read"))
-        for (action in listOf("calendar_add", "notify", "clipboard_write", "open_app", "directions", "message", "email")) {
+        for (action in listOf("calendar_add", "notify", "clipboard_write", "open_app", "directions", "message", "email", "alarm")) {
             assertEquals(action, SideEffect.CHANGES, costOf(action))
         }
     }
@@ -280,14 +288,14 @@ class PhoneToolTest {
     @Test
     fun onlyTheReminderIsReversible() {
         assertEquals(SideEffect.CHANGES_REVERSIBLE, tool.sideEffectOf(callOf("reminder")))
-        for (action in listOf("calendar_add", "notify", "clipboard_write", "open_app", "directions", "message", "email")) {
+        for (action in listOf("calendar_add", "notify", "clipboard_write", "open_app", "directions", "message", "email", "alarm")) {
             assertEquals(action, SideEffect.CHANGES, tool.sideEffectOf(callOf(action)))
         }
     }
 
     @Test
     fun whatAnotherAppIsGivenSendsDataOutAndTheRestDoesNot() {
-        val sendingOut = listOf("calendar_list", "calendar_add", "reminder", "notify", "clipboard_read", "clipboard_write", "open_app", "directions", "message", "email")
+        val sendingOut = listOf("calendar_list", "calendar_add", "reminder", "notify", "clipboard_read", "clipboard_write", "open_app", "directions", "message", "email", "alarm")
             .filter { action -> tool.sendsOutOf(callOf(action)) }
 
         assertEquals(listOf("calendar_add", "clipboard_write", "directions", "message", "email"), sendingOut)
@@ -295,12 +303,12 @@ class PhoneToolTest {
 
     @Test
     fun noActionIsVeryRiskyYet() {
-        assertTrue(listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email").none { action -> tool.isVeryRiskyOf(callOf(action)) })
+        assertTrue(listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email", "alarm").none { action -> tool.isVeryRiskyOf(callOf(action)) })
     }
 
     @Test
     fun theChangingActionsCanBeNamedByARule() {
-        assertEquals(listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email"), tool.ruleActions)
+        assertEquals(listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email", "alarm"), tool.ruleActions)
     }
 
     @Test
@@ -337,5 +345,21 @@ class PhoneToolTest {
         run("action" to "email", "to" to "a@b.org?bcc=x@y.org", "title" to "Hello", "text" to "Line 1\nLine 2")
 
         assertEquals("mailto:a%40b.org%3Fbcc%3Dx%40y.org?subject=Hello&body=Line%201%0ALine%202", phone.openedLinks.single())
+    }
+
+    @Test
+    fun anAlarmIsSetForTheNextTimeItIsThatHour() {
+        val output = run("action" to "alarm", "at" to "07:00", "text" to "Wake up")
+        run("action" to "alarm", "in_minutes" to 20)
+
+        assertTrue(output.text, output.text.contains("Sun 4 Oct 2026 07:00"))
+        assertEquals(listOf(LocalTime.of(7, 0) to "Wake up", LocalTime.of(14, 50) to ""), phone.alarms)
+    }
+
+    @Test
+    fun anAlarmMoreThanADayAheadOrInThePastIsRefused() {
+        assertTrue(run("action" to "alarm", "at" to "2026-10-05T07:00").isError)
+        assertTrue(run("action" to "alarm", "at" to "2026-10-03T09:00").isError)
+        assertTrue(phone.alarms.isEmpty())
     }
 }

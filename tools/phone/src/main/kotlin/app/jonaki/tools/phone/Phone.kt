@@ -1,5 +1,6 @@
 package app.jonaki.tools.phone
 
+import java.time.LocalTime
 import java.time.ZonedDateTime
 
 /**
@@ -17,6 +18,9 @@ interface Phone {
 
     /** Saves the reminder so it survives a restart and sets an alarm that posts it as a notification at [at]. */
     suspend fun setReminder(text: String, at: ZonedDateTime): PhoneAnswer<ReminderTiming>
+
+    /** Sets a one-time alarm in the clock app for the next time it is [time]. */
+    suspend fun setAlarm(time: LocalTime, label: String): PhoneAnswer<Unit>
 
     /** Posts a notification now. */
     suspend fun notify(title: String, text: String): PhoneAnswer<Unit>

@@ -69,6 +69,7 @@
     <string name="step_directions">Directions</string>
     <string name="step_message">Message</string>
     <string name="step_email">Email</string>
+    <string name="step_alarm">Alarm</string>
     <string name="step_schedule">Schedule</string>
     <string name="step_cancel_task">Cancel task</string>
     <string name="step_list_tasks">List tasks</string>

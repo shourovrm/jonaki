@@ -31,7 +31,7 @@
     <string name="ui_tools_share">Share</string>
     <string name="ui_tools_share_help">Save, share and import files</string>
     <string name="ui_tools_phone">Phone</string>
-    <string name="ui_tools_phone_help">Calendar, reminders, clipboard, apps, directions and message drafts</string>
+    <string name="ui_tools_phone_help">Calendar, reminders, alarms, clipboard, apps, directions and message drafts</string>
     <string name="ui_tools_schedule">Schedule</string>
     <string name="ui_tools_schedule_help">Run a prompt at a set time</string>
     <string name="ui_tools_mcp">MCP</string>

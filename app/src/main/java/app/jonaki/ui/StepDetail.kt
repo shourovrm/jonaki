@@ -35,6 +35,7 @@ data class StepDetail(
         val directions: String,
         val message: String,
         val email: String,
+        val alarm: String,
         val schedule: String,
         val cancelTask: String,
         val listTasks: String,
@@ -100,7 +101,14 @@ data class StepDetail(
             "directions" -> labelled(words.directions, arguments.text("to"))
             "message" -> labelled(words.message, arguments.text("to") ?: arguments.text("text"))
             "email" -> labelled(words.email, arguments.text("to") ?: arguments.text("title"))
+            "alarm" -> labelled(words.alarm, alarmSubject(arguments))
             else -> null
+        }
+
+        /** "07:00 · Wake up", or "20 min" for an alarm that many minutes ahead. */
+        private fun alarmSubject(arguments: JsonObject): String? {
+            val time = arguments.text("in_minutes")?.let { minutes -> "$minutes min" } ?: arguments.text("at")
+            return listOfNotNull(time, arguments.text("text")).joinToString(" · ").ifEmpty { null }
         }
 
         /** The approval card shows the whole message or email that another app will be given. */
@@ -239,6 +247,7 @@ fun stepDetailWords(
         directions = resources.getString(R.string.step_directions),
         message = resources.getString(R.string.step_message),
         email = resources.getString(R.string.step_email),
+        alarm = resources.getString(R.string.step_alarm),
         schedule = resources.getString(R.string.step_schedule),
         cancelTask = resources.getString(R.string.step_cancel_task),
         listTasks = resources.getString(R.string.step_list_tasks),

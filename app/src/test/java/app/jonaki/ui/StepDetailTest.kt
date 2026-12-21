@@ -57,6 +57,14 @@ class StepDetailTest {
     }
 
     @Test
+    fun aDraftShowsItsWholeTextAndAnAlarmItsTime() {
+        val email = StepDetail.of("phone", """{"action":"email","to":"a@b.org","title":"Hi","text":"See you"}""", englishStepWords)
+        assertEquals("Email: a@b.org\n\nHi\n\nSee you", email.approvalText)
+        assertEquals("Alarm: 07:00 · Wake up", StepDetail.of("phone", """{"action":"alarm","at":"07:00","text":"Wake up"}""", englishStepWords).target)
+        assertEquals("Alarm: 20 min", StepDetail.of("phone", """{"action":"alarm","in_minutes":20}""", englishStepWords).target)
+    }
+
+    @Test
     fun mcpNamesTheServerAndToolOrTheSearchWords() {
         assertEquals("deepwiki: ask_wiki_question", StepDetail.of("mcp", """{"action":"call","server":"deepwiki","tool":"ask_wiki_question"}""", englishStepWords).target)
         assertEquals("wiki pages", StepDetail.of("mcp", """{"action":"search","query":"wiki pages"}""", englishStepWords).query)
@@ -97,7 +105,7 @@ class StepDetailTest {
         assertEquals("A boat", StepDetail.of("generate_video", """{"prompt":"A boat"}""", englishStepWords).target)
 
         val words = StepDetail.Words(
-            readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "", directions = "", message = "", email = "",
+            readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "", directions = "", message = "", email = "", alarm = "",
             schedule = "", cancelTask = "", listTasks = "", toDownloads = "", saveAs = "", share = "", toLinkedFolder = "",
             listLinkedFolder = "", fromLinkedFolder = "", lineCount = { "" },
             video = VideoStepText(
@@ -121,7 +129,7 @@ class StepDetailTest {
 
         // With no model in the call, the first vector model is named, not the raster default.
         val words = StepDetail.Words(
-            readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "", directions = "", message = "", email = "",
+            readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "", directions = "", message = "", email = "", alarm = "",
             schedule = "", cancelTask = "", listTasks = "", toDownloads = "", saveAs = "", share = "", toLinkedFolder = "",
             listLinkedFolder = "", fromLinkedFolder = "", lineCount = { lines -> "$lines lines" },
             defaultImageModel = "openrouter:flux",

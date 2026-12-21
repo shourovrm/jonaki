@@ -20,7 +20,7 @@ class PromptStepTextTest {
     )
 
     private fun words(imageDefaultIsHigh: Boolean = false) = StepDetail.Words(
-        readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "", directions = "", message = "", email = "",
+        readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "", directions = "", message = "", email = "", alarm = "",
         schedule = "", cancelTask = "", listTasks = "", toDownloads = "", saveAs = "", share = "", toLinkedFolder = "",
         listLinkedFolder = "", fromLinkedFolder = "", lineCount = { "" },
         defaultImageModel = "openrouter:flux",

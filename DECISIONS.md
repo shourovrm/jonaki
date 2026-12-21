@@ -3427,3 +3427,11 @@ those options". Settings > Web search and YouTube lists five Gemini models;
 (preview) answered for a short video while 3.5 to 3.8 Flash said "high
 demand". All tries on the chosen model share 100 s, then a Lite model is
 asked once, so a model that hangs no longer uses up the tool's 180 s.
+
+## D-220 · 2026-12-22 · Phone tool: alarms in the clock app — proposed
+User ask: "yes, add the alarm permission and build it". alarm asks the
+phone's clock app to ring at a time of day, once, with a label; Android
+grants the permission SET_ALARM without a prompt. The clock app takes no
+date, so a time more than 24 hours ahead is refused in favour of reminder.
+It asks first, and nothing leaves the phone. Left out until asked for:
+repeating alarms, timers, and removing an alarm.

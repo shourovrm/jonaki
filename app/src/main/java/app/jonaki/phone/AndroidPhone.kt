@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.AlarmClock
 import app.jonaki.files.VisibleActivity
 import app.jonaki.tools.phone.CalendarEvent
 import app.jonaki.tools.phone.LaunchableApp
@@ -13,6 +14,7 @@ import app.jonaki.tools.phone.NewCalendarEvent
 import app.jonaki.tools.phone.Phone
 import app.jonaki.tools.phone.PhoneAnswer
 import app.jonaki.tools.phone.ReminderTiming
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,20 @@ class AndroidPhone(
         }
         val timing = withContext(Dispatchers.IO) { reminders.add(text, at.toInstant().toEpochMilli()) }
         return PhoneAnswer.Done(timing)
+    }
+
+    override suspend fun setAlarm(time: LocalTime, label: String): PhoneAnswer<Unit> {
+        val alarm = Intent(AlarmClock.ACTION_SET_ALARM)
+            .putExtra(AlarmClock.EXTRA_HOUR, time.hour)
+            .putExtra(AlarmClock.EXTRA_MINUTES, time.minute)
+            .putExtra(AlarmClock.EXTRA_MESSAGE, label)
+            // The user has already allowed it on Jonaki's card.
+            .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+        return when (visibleActivity.start(alarm)) {
+            is VisibleActivity.Answer.Result -> PhoneAnswer.Done(Unit)
+            VisibleActivity.Answer.NotOnScreen -> PhoneAnswer.AppNotOnScreen
+            VisibleActivity.Answer.NoAppToHandle -> PhoneAnswer.Failed("no clock app on the phone can set an alarm")
+        }
     }
 
     override suspend fun notify(title: String, text: String): PhoneAnswer<Unit> {

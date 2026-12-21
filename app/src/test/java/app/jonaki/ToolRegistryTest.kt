@@ -43,6 +43,7 @@ import app.jonaki.tools.sharefile.FileDestinations
 import app.jonaki.tools.sharefile.LinkedListing
 import app.jonaki.tools.youtubesummarize.VideoAnswer
 import java.io.File
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -91,6 +92,8 @@ class ToolRegistryTest {
         override suspend fun addCalendarEvent(event: NewCalendarEvent): PhoneAnswer<String> = unused
 
         override suspend fun setReminder(text: String, at: ZonedDateTime): PhoneAnswer<ReminderTiming> = unused
+
+        override suspend fun setAlarm(time: LocalTime, label: String): PhoneAnswer<Unit> = unused
 
         override suspend fun notify(title: String, text: String): PhoneAnswer<Unit> = unused
 

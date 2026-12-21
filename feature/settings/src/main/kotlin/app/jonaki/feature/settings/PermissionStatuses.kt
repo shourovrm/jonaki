@@ -120,6 +120,11 @@ enum class AlwaysOnRow(
         R.string.settings_permissions_install_updates_purpose,
         listOf(Manifest.permission.REQUEST_INSTALL_PACKAGES),
     ),
+    CLOCK_ALARMS(
+        R.string.settings_permissions_clock_alarms,
+        R.string.settings_permissions_clock_alarms_purpose,
+        listOf(Manifest.permission.SET_ALARM),
+    ),
 }
 
 /**
