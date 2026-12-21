@@ -26,27 +26,36 @@ import androidx.compose.ui.unit.dp
 import app.jonaki.core.ui.JonakiTheme
 
 /**
- * The ChatGPT card's sign-in, in the place other cards show their key (D-201):
+ * A ChatGPT card's sign-in, for chats or for pictures, in the place other cards show their key (D-201):
  * signed in with a Sign out button, or a button that opens OpenAI's page in
  * the browser. While the browser is open, a field takes the address the
- * browser shows if its redirect did not reach the app.
+ * browser shows if its redirect did not reach the app. [explanation] says
+ * what the sign-in is used for.
  */
 @Composable
-internal fun ChatGptSignInField(slot: KeySlot, signIn: SignInUi, actions: SettingsActions) {
+internal fun ChatGptSignInField(
+    slot: KeySlot,
+    signIn: SignInUi,
+    explanation: String,
+    onSignIn: () -> Unit,
+    onCallbackPaste: (address: String) -> Unit,
+    onCancel: () -> Unit,
+    onSignOut: () -> Unit,
+) {
     if (slot.isSet) {
-        SignedIn(onSignOut = { actions.onKeyClear(slot.id) })
+        SignedIn(onSignOut)
         return
     }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
         Text(
-            stringResource(R.string.settings_chatgpt_explain),
+            explanation,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (signIn.waitingForBrowser) {
-            PasteAddress(actions)
+            PasteAddress(onCallbackPaste, onCancel)
         } else {
-            Button(onClick = actions.onChatGptSignIn, modifier = Modifier.padding(top = 8.dp)) {
+            Button(onClick = onSignIn, modifier = Modifier.padding(top = 8.dp)) {
                 Text(stringResource(R.string.settings_chatgpt_continue))
             }
         }
@@ -82,7 +91,7 @@ private fun SignedIn(onSignOut: () -> Unit) {
 }
 
 @Composable
-private fun PasteAddress(actions: SettingsActions) {
+private fun PasteAddress(onCallbackPaste: (address: String) -> Unit, onCancel: () -> Unit) {
     var address by rememberSaveable { mutableStateOf("") }
     Text(
         stringResource(R.string.settings_chatgpt_waiting),
@@ -98,10 +107,10 @@ private fun PasteAddress(actions: SettingsActions) {
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-        TextButton(onClick = actions.onChatGptSignInCancel) {
+        TextButton(onClick = onCancel) {
             Text(stringResource(R.string.settings_cancel))
         }
-        TextButton(onClick = { actions.onChatGptCallbackPaste(address) }, enabled = address.isNotEmpty()) {
+        TextButton(onClick = { onCallbackPaste(address) }, enabled = address.isNotEmpty()) {
             Text(stringResource(R.string.settings_chatgpt_paste_use))
         }
     }

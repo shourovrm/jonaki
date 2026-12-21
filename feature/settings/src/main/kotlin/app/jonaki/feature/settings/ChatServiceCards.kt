@@ -184,7 +184,15 @@ private fun CardBody(card: ChatServiceCardUi, state: FreeCalls?, chatGptSignIn: 
     val slot = card.apiKey
     if (slot != null) {
         when (card.signIn) {
-            CardSignIn.CHATGPT -> ChatGptSignInField(slot, chatGptSignIn, actions)
+            CardSignIn.CHATGPT -> ChatGptSignInField(
+                slot,
+                chatGptSignIn,
+                explanation = stringResource(R.string.settings_chatgpt_explain),
+                onSignIn = actions.onChatGptSignIn,
+                onCallbackPaste = actions.onChatGptCallbackPaste,
+                onCancel = actions.onChatGptSignInCancel,
+                onSignOut = { actions.onKeyClear(slot.id) },
+            )
             CardSignIn.CLAUDE -> ClaudeSignInField(slot, claudeSignIn, actions)
             null -> KeyField(stringResource(R.string.settings_api_key), slot, actions)
         }

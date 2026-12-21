@@ -1563,6 +1563,7 @@ private fun SettingsRoute(
     }
     val updateState by updateController.state.collectAsState()
     val chatGptSignInStatus by application.chatGptSignIn.status.collectAsState()
+    val codexSignInStatus by application.codexSignIn.status.collectAsState()
     val claudeSignInStatus by application.claudeSignIn.status.collectAsState()
     val jevCostThisMonth by remember {
         application.database.messageDao().observeModelCostSince(GuardRecorder.JEV_MODEL_KEY, startOfThisMonthMillis())
@@ -1589,7 +1590,13 @@ private fun SettingsRoute(
         balance = BalanceText.of(balances[secret], balanceWords),
     )
 
-    val imageGeneration = imageGenerationFor(application, snapshot.imageModels, ::slotFor, snapshot.imageQuality == ImageQuality.HIGH)
+    val imageGeneration = imageGenerationFor(
+        application,
+        snapshot.imageModels,
+        ::slotFor,
+        signInUiOf(codexSignInStatus),
+        snapshot.imageQuality == ImageQuality.HIGH,
+    )
     val videoGeneration = videoGenerationFor(application, snapshot.videoModels, slotFor(SecretName.OPENROUTER))
     val freeTierUsage = remember { FreeTierUsage(FreeTierUsage.inPreferences(application)) }
     val state = SettingsUiState(
@@ -1687,10 +1694,7 @@ private fun SettingsRoute(
         localModels = localModelsSummary,
         imageGeneration = imageGeneration,
         videoGeneration = videoGeneration,
-        chatGptSignIn = SignInUi(
-            waitingForBrowser = chatGptSignInStatus == ChatGptSignInStatus.WaitingForBrowser,
-            error = (chatGptSignInStatus as? ChatGptSignInStatus.Failed)?.message,
-        ),
+        chatGptSignIn = signInUiOf(chatGptSignInStatus),
         claudeSignIn = SignInUi(
             waitingForBrowser = claudeSignInStatus == ClaudeSignInStatus.WaitingForBrowser,
             error = (claudeSignInStatus as? ClaudeSignInStatus.Failed)?.message,
@@ -1700,6 +1704,9 @@ private fun SettingsRoute(
         onChatGptSignIn = { application.chatGptSignIn.start() },
         onChatGptCallbackPaste = { address -> application.chatGptSignIn.pasteCallback(address) },
         onChatGptSignInCancel = { application.chatGptSignIn.cancel() },
+        onCodexSignIn = { application.codexSignIn.start() },
+        onCodexCallbackPaste = { address -> application.codexSignIn.pasteCallback(address) },
+        onCodexSignInCancel = { application.codexSignIn.cancel() },
         onClaudeSignIn = { application.claudeSignIn.start() },
         onClaudeCodePaste = { code -> application.claudeSignIn.pasteCode(code) },
         onClaudeSignInCancel = { application.claudeSignIn.cancel() },
@@ -2074,7 +2081,7 @@ private fun AddImageModelsRoute(application: JonakiApplication, serviceKey: Stri
         AddOpenRouterImageModelsScreen(application, alreadyAdded, vectorOnly, onFinished, onDone)
         return
     }
-    // Gemini has no list that marks image models, so the picker offers documented ids and any id typed by hand.
+    // Gemini and Codex have no list that marks image models, so the picker offers documented ids and any id typed by hand.
     val suggestions = service.suggestedModels.map { model ->
         AddableModelUi(id = model.id, name = model.name, isAdded = model.id in alreadyAdded)
     }
@@ -2158,6 +2165,7 @@ private fun imageGenerationFor(
     application: JonakiApplication,
     imageModels: ImageModels,
     slotFor: (SecretName) -> KeySlot,
+    codexSignIn: SignInUi,
     isHighQuality: Boolean = false,
 ): ImageGenerationUi {
     val openRouterIds = imageModels.modelsByService[ImageService.OPENROUTER].orEmpty()
@@ -2181,7 +2189,14 @@ private fun imageGenerationFor(
     }
     val cards = imageModels.addedServices.map { service ->
         val rasterRows = rowsByService[service].orEmpty().filter { row -> !row.isVector }
-        ImageServiceCardUi(service.key, service.displayName, slotFor(service.secret), rasterRows)
+        val slot = slotFor(service.secret)
+        if (service == ImageService.CODEX) {
+            // The saved value is a credential, not a key, so its first characters mean nothing to the user.
+            val signedInSlot = slot.copy(maskedKey = application.getString(R.string.chatgpt_signed_in_short))
+            ImageServiceCardUi(service.key, service.displayName, signedInSlot, rasterRows, codexSignIn)
+        } else {
+            ImageServiceCardUi(service.key, service.displayName, slot, rasterRows)
+        }
     }
     val vectorCards = imageModels.vectorServices.map { service ->
         val vectorRows = rowsByService[service].orEmpty().filter { row -> row.isVector }
@@ -2247,9 +2262,15 @@ private fun imageModelChoices(imageModels: ImageModels, labels: OpenRouterImageL
         }
     }
 
+private fun signInUiOf(status: ChatGptSignInStatus) = SignInUi(
+    waitingForBrowser = status == ChatGptSignInStatus.WaitingForBrowser,
+    error = (status as? ChatGptSignInStatus.Failed)?.message,
+)
+
 private fun imageServiceHint(service: ImageService): String = when (service) {
     ImageService.OPENROUTER -> "openrouter.ai"
     ImageService.GEMINI -> "Google"
+    ImageService.CODEX -> "Codex sign-in, not offered by OpenAI to other apps"
 }
 
 /**

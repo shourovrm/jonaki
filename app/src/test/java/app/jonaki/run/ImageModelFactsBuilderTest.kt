@@ -8,6 +8,14 @@ import org.junit.Test
 
 class ImageModelFactsBuilderTest {
     @Test
+    fun codexModelsTakeReferencePicturesButNoQuality() {
+        val facts = ImageModelFactsBuilder.forCodex(listOf("codex:gpt-image-2-codex")).getValue("codex:gpt-image-2-codex")
+
+        assertNull(facts.qualityValues)
+        assertEquals(5, facts.maxReferences)
+    }
+
+    @Test
     fun theListedParametersBecomeFactsByServiceAndModelKey() {
         val facts = ImageModelFactsBuilder.byKey(
             listOf(

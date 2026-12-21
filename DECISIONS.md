@@ -3361,3 +3361,20 @@ or use an API key instead."
 Rejected: the address Codex itself uses, which does make pictures, for the
 reason in D-201 (posing as another client puts the user's account at risk).
 Look again when OpenAI's list of supported tools changes ("currently").
+
+## D-214 · 2026-12-21 · Pictures on the ChatGPT plan through the Codex sign-in — proposed
+The user chose this after D-213, knowing the risk: the image service
+"ChatGPT plan (unofficial)" signs in with the client id of OpenAI's Codex and
+calls chatgpt.com/backend-api/codex/responses. OpenAI neither documents this
+for other apps nor was found to forbid it; no banned account was found
+either. It may stop working. This replaces, for pictures only, the rejection
+of Codex's client id in D-201; chats keep the official sign-in.
+Jonaki names itself "jonaki" as originator, as pi names itself. The sign-in
+is a second one, saved on its own (SecretName.CODEX), so signing out of one
+leaves the other, and the two may be different accounts.
+Seen from the computer with a Go plan on 2026-12-21: about 20 s a picture;
+the address always uses gpt-image-2-codex and ignores the model, size and
+quality asked for, so one model is offered and no quality is sent. It follows
+an aspect ratio written in the prompt, and edits a picture it is given.
+Outcome: unit tests, and the card seen on the A059; the sign-in and a picture
+on the phone wait for the user.

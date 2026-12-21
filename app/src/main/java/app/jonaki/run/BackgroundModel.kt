@@ -21,6 +21,7 @@ import app.jonaki.settings.AnthropicTokens
 import app.jonaki.settings.AppSettings
 import app.jonaki.settings.ChatGptTokens
 import app.jonaki.settings.ChatService
+import app.jonaki.settings.SecretName
 import app.jonaki.settings.SecretStore
 import java.util.UUID
 import kotlinx.coroutines.withTimeoutOrNull
@@ -116,7 +117,7 @@ class BackgroundModel(
             onRoutingFallback = {},
             localRuntime,
             deviceId = deviceId(),
-            chatGptTokens = ChatGptTokens(secrets, ChatGptSignIn(httpClient)),
+            chatGptTokens = ChatGptTokens(secrets, SecretName.CHATGPT, ChatGptSignIn(httpClient)),
             claudeTokens = AnthropicTokens(secrets, AnthropicSignIn(httpClient)),
         )
         val request = ChatRequest(

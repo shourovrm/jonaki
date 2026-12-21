@@ -7,6 +7,7 @@ import app.jonaki.providers.chatgptplan.ChatGptLogin
 import app.jonaki.providers.chatgptplan.ChatGptSignIn
 import app.jonaki.providers.chatgptplan.ChatGptSignInException
 import app.jonaki.providers.chatgptplan.LoopbackCallback
+import app.jonaki.providers.chatgptplan.PlanSignIn
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,7 +15,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import okhttp3.OkHttpClient
 
 /** Where a ChatGPT sign-in stands, for the service card. */
 sealed interface ChatGptSignInStatus {
@@ -30,15 +30,16 @@ sealed interface ChatGptSignInStatus {
  * browser, then waits for the redirect on the loopback port, or for the
  * address the user pastes when the redirect did not reach the app, and saves
  * the tokens. It lives in the application, so a sign-in outlives the
- * Settings screen while the browser is in front.
+ * Settings screen while the browser is in front. The official sign-in and
+ * the Codex one (D-214) each have a flow, told apart by [signIn] and [secret].
  */
 class ChatGptSignInFlow(
     private val context: Context,
     private val secrets: SecretStore,
-    httpClient: OkHttpClient,
+    private val secret: SecretName,
+    private val signIn: PlanSignIn,
     private val scope: CoroutineScope,
 ) {
-    private val signIn = ChatGptSignIn(httpClient)
     private val mutableStatus = MutableStateFlow<ChatGptSignInStatus>(ChatGptSignInStatus.Idle)
     val status: StateFlow<ChatGptSignInStatus> = mutableStatus.asStateFlow()
 
@@ -48,7 +49,7 @@ class ChatGptSignInFlow(
 
     fun start() {
         cancel()
-        val login = ChatGptSignIn.newLogin(DeviceId.get(context))
+        val login = signIn.newLogin(DeviceId.get(context))
         val callback = try {
             LoopbackCallback.open()
         } catch (portTaken: IOException) {
@@ -92,7 +93,7 @@ class ChatGptSignInFlow(
 
     private fun finish(login: ChatGptLogin, callbackUrl: String) {
         val authorization = try {
-            ChatGptSignIn.authorizationFrom(callbackUrl, login.state)
+            signIn.authorizationFrom(callbackUrl, login.state)
         } catch (wrongAddress: ChatGptSignInException) {
             // A wrong paste leaves the sign-in open, so the user can paste the right address.
             mutableStatus.value = ChatGptSignInStatus.Failed(wrongAddress.message.orEmpty())
@@ -103,7 +104,7 @@ class ChatGptSignInFlow(
         }
         try {
             val credential = signIn.exchange(login, authorization, System.currentTimeMillis())
-            secrets.save(SecretName.CHATGPT, credential.toJson())
+            secrets.save(secret, credential.toJson())
             mutableStatus.value = ChatGptSignInStatus.Idle
         } catch (refused: ChatGptSignInException) {
             mutableStatus.value = ChatGptSignInStatus.Failed(refused.message.orEmpty())

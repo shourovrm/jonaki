@@ -112,7 +112,7 @@ class ChatGptPlanProvider(
         }
 
         /** OpenAI answers either {"error":{"message":…}} or {"detail":…}. */
-        private fun errorMessageFrom(bodyText: String): String {
+        internal fun errorMessageFrom(bodyText: String): String {
             val root = runCatching { Json.parseToJsonElement(bodyText) as? JsonObject }.getOrNull()
             root?.objectOrNull("error")?.stringOrNull("message")?.let { return it }
             root?.stringOrNull("detail")?.let { return it }

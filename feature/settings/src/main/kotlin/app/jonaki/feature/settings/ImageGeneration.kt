@@ -75,6 +75,8 @@ data class ImageServiceCardUi(
     val displayName: String,
     val apiKey: KeySlot,
     val models: List<ImageModelRowUi> = emptyList(),
+    /** Set for the ChatGPT plan, which is signed in to instead of given a key (D-214). */
+    val codexSignIn: SignInUi? = null,
 )
 
 @Immutable
@@ -159,7 +161,19 @@ internal fun ImageServiceCard(
 ) {
     val summary = collapsedSummary(card.apiKey, card.models.size)
     ServiceCardFrame(stateKey, startsOpen = !card.apiKey.isSet, card.displayName, summary, account = null) {
-        KeyField(stringResource(R.string.settings_api_key), card.apiKey, actions)
+        if (card.codexSignIn != null) {
+            ChatGptSignInField(
+                card.apiKey,
+                card.codexSignIn,
+                explanation = stringResource(R.string.settings_codex_explain),
+                onSignIn = actions.onCodexSignIn,
+                onCallbackPaste = actions.onCodexCallbackPaste,
+                onCancel = actions.onCodexSignInCancel,
+                onSignOut = { actions.onKeyClear(card.apiKey.id) },
+            )
+        } else {
+            KeyField(stringResource(R.string.settings_api_key), card.apiKey, actions)
+        }
         if (card.models.isNotEmpty()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(top = 12.dp))
         }

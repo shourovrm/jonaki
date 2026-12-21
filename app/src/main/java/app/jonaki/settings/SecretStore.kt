@@ -36,6 +36,9 @@ enum class SecretName {
     /** Not a key: the JSON of a Sign in with ChatGPT credential, replaced on every token refresh (D-201). */
     CHATGPT,
 
+    /** The same kind of JSON for the Codex sign-in, which only makes pictures (D-214). */
+    CODEX,
+
     /** Not a key: the JSON of a Claude sign-in credential, replaced on every token refresh (D-202). */
     CLAUDE,
 }

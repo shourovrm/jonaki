@@ -45,6 +45,8 @@ import app.jonaki.core.skills.BuiltInSkill
 import app.jonaki.core.skills.SkillLibrary
 import app.jonaki.core.skills.SkillDownloader
 import app.jonaki.core.skills.SkillProposals
+import app.jonaki.providers.chatgptplan.ChatGptSignIn
+import app.jonaki.providers.chatgptplan.CodexSignIn
 import app.jonaki.skills.AssetSkills
 import app.jonaki.skills.SkillImporter
 import app.jonaki.skills.SkillProposalReview
@@ -58,6 +60,7 @@ import app.jonaki.settings.FreeTierUsage
 import app.jonaki.settings.ChatService
 import app.jonaki.settings.LocalModelTools
 import app.jonaki.settings.McpServerStore
+import app.jonaki.settings.SecretName
 import app.jonaki.settings.SecretStore
 import app.jonaki.settings.UsdRates
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
@@ -158,6 +161,10 @@ class JonakiApplication : Application() {
     lateinit var chatGptSignIn: ChatGptSignInFlow
         private set
 
+    /** The Codex sign-in, for pictures only (D-214). */
+    lateinit var codexSignIn: ChatGptSignInFlow
+        private set
+
     /** The Claude sign-in in progress, kept here for the same reason (D-202). */
     lateinit var claudeSignIn: ClaudeSignInFlow
         private set
@@ -236,7 +243,8 @@ class JonakiApplication : Application() {
             .readTimeout(120, TimeUnit.SECONDS)
             .build()
         mcpServers = McpServerStore(this, secrets, File(filesDir, "mcp-tools"))
-        chatGptSignIn = ChatGptSignInFlow(this, secrets, httpClient, applicationScope)
+        chatGptSignIn = ChatGptSignInFlow(this, secrets, SecretName.CHATGPT, ChatGptSignIn(httpClient), applicationScope)
+        codexSignIn = ChatGptSignInFlow(this, secrets, SecretName.CODEX, CodexSignIn(httpClient), applicationScope)
         claudeSignIn = ClaudeSignInFlow(this, secrets, httpClient, applicationScope)
         linkedFolder = LinkedFolder(this)
         // In files/, not the cache, because Android may clear the cache while chips wait (D-112).

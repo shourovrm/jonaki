@@ -293,6 +293,10 @@ class SettingsActions(
     /** The address the browser shows when its redirect did not reach the app. */
     val onChatGptCallbackPaste: (address: String) -> Unit = {},
     val onChatGptSignInCancel: () -> Unit = {},
+    /** The same three for the Codex sign-in, which makes pictures (D-214). */
+    val onCodexSignIn: () -> Unit = {},
+    val onCodexCallbackPaste: (address: String) -> Unit = {},
+    val onCodexSignInCancel: () -> Unit = {},
     /** Opens Claude's sign-in page in the browser (D-202). Signing out is [onKeyClear]. */
     val onClaudeSignIn: () -> Unit = {},
     /** The code Claude shows after sign-in: "code#state", an address, or a bare code. */

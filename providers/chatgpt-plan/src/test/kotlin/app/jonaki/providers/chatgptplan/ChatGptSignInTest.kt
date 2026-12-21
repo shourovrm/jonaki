@@ -23,7 +23,7 @@ class ChatGptSignInTest {
 
     @Test
     fun loginUrlCarriesTheS256ChallengeOfItsVerifier() {
-        val login = ChatGptSignIn.newLogin("0B6E4C1A-1111-4222-8333-944455556666")
+        val login = ChatGptSignIn(OkHttpClient()).newLogin("0B6E4C1A-1111-4222-8333-944455556666")
         val url = login.authorizationUrl.toHttpUrl()
         val expectedChallenge = Base64.getUrlEncoder().withoutPadding()
             .encodeToString(MessageDigest.getInstance("SHA-256").digest(login.codeVerifier.toByteArray()))
@@ -36,7 +36,7 @@ class ChatGptSignInTest {
 
     @Test
     fun callbackGivesCodeAndIssuedClient() {
-        val authorization = ChatGptSignIn.authorizationFrom(
+        val authorization = ChatGptSignIn(OkHttpClient()).authorizationFrom(
             "http://127.0.0.1:1455/auth/callback?code=abc&state=s1&client_id=oaiapp_x",
             expectedState = "s1",
         )
@@ -46,13 +46,13 @@ class ChatGptSignInTest {
     @Test
     fun callbackFromAnotherSignInOrAnotherAddressIsRefused() {
         assertThrows(ChatGptSignInException::class.java) {
-            ChatGptSignIn.authorizationFrom("http://127.0.0.1:1455/auth/callback?code=abc&state=old&client_id=c", "s1")
+            ChatGptSignIn(OkHttpClient()).authorizationFrom("http://127.0.0.1:1455/auth/callback?code=abc&state=old&client_id=c", "s1")
         }
         assertThrows(ChatGptSignInException::class.java) {
-            ChatGptSignIn.authorizationFrom("https://example.com/auth/callback?code=abc&state=s1&client_id=c", "s1")
+            ChatGptSignIn(OkHttpClient()).authorizationFrom("https://example.com/auth/callback?code=abc&state=s1&client_id=c", "s1")
         }
         val refused = assertThrows(ChatGptSignInException::class.java) {
-            ChatGptSignIn.authorizationFrom("http://127.0.0.1:1455/auth/callback?error=access_denied&state=s1", "s1")
+            ChatGptSignIn(OkHttpClient()).authorizationFrom("http://127.0.0.1:1455/auth/callback?error=access_denied&state=s1", "s1")
         }
         assertTrue(refused.message!!.contains("access_denied"))
     }

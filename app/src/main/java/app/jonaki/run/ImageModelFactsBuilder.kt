@@ -12,6 +12,10 @@ object ImageModelFactsBuilder {
     fun byKey(models: List<ImageModelInfo>): Map<String, ImageModelFacts> =
         models.associate { model -> ModelKey.of(OPENROUTER, model.id) to factsOf(model) }
 
+    /** Codex has no list and no quality setting. It edits pictures (seen with one, 2026-12-21); five is a cautious limit. */
+    fun forCodex(modelKeys: List<String>): Map<String, ImageModelFacts> =
+        modelKeys.associateWith { modelKey -> ImageModelFacts(modelKey, maxReferences = 5) }
+
     fun factsOf(model: ImageModelInfo) = ImageModelFacts(
         modelKey = ModelKey.of(OPENROUTER, model.id),
         qualityValues = model.qualityValues,

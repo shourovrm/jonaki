@@ -12,6 +12,7 @@
     <string name="settings_providers_keeps_prompts">Keeps prompts</string>
     <string name="settings_providers_may_train">Trains on prompts</string>
     <string name="settings_chatgpt_explain">Uses your ChatGPT plan. Replies count against the plan\'s limits instead of a paid key.</string>
+    <string name="settings_codex_explain">Makes pictures on your ChatGPT plan through the sign-in of OpenAI\'s Codex. OpenAI does not offer this to other apps: it may stop working, and your account carries the risk.</string>
     <string name="settings_chatgpt_continue">Continue with ChatGPT</string>
     <string name="settings_chatgpt_signed_in">Signed in with ChatGPT</string>
     <string name="settings_chatgpt_sign_out">Sign out</string>

@@ -39,6 +39,15 @@ enum class ImageService(
             SuggestedImageModel("gemini-nano-banana-2.1", "Gemini Nano Banana 2.1"),
         ),
     ),
+
+    // Pictures on the ChatGPT plan, through the sign-in of OpenAI's Codex (D-214).
+    // Codex picks the image model itself, and this is the one it named on 2026-12-21.
+    CODEX(
+        "codex",
+        "ChatGPT plan (unofficial)",
+        SecretName.CODEX,
+        suggestedModels = listOf(SuggestedImageModel("gpt-image-2-codex", "GPT Image 2 (Codex)")),
+    ),
     ;
 
     companion object {

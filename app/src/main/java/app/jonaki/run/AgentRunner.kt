@@ -79,6 +79,8 @@ import app.jonaki.core.toolapi.Tool
 import app.jonaki.core.toolapi.ToolContext
 import app.jonaki.providers.anthropic.AnthropicSignIn
 import app.jonaki.providers.chatgptplan.ChatGptSignIn
+import app.jonaki.providers.chatgptplan.CodexImageGenerator
+import app.jonaki.providers.chatgptplan.CodexSignIn
 import app.jonaki.providers.gemini.GeminiImageGenerator
 import app.jonaki.providers.gemini.GeminiProvider
 import app.jonaki.providers.gemini.VideoSummaryOutcome
@@ -1083,9 +1085,11 @@ class AgentRunner(
      * quality setting and refuses reference pictures it cannot check.
      */
     private fun imageModelFacts(): Map<String, ImageModelFacts> {
-        val list = imageModelList ?: return emptyMap()
+        val codexKeys = settings.snapshot.value.imageModels.usableModelKeys { service -> service == ImageService.CODEX }
+        val codexFacts = ImageModelFactsBuilder.forCodex(codexKeys)
+        val list = imageModelList ?: return codexFacts
         scope.launch { list.load() }
-        return ImageModelFactsBuilder.byKey(list.cachedModels())
+        return ImageModelFactsBuilder.byKey(list.cachedModels()) + codexFacts
     }
 
     private fun hasImageKey(service: ImageService): Boolean = secrets.read(service.secret) != null
@@ -1096,9 +1100,11 @@ class AgentRunner(
      * saved key (see imageModelKeys above).
      */
     private fun imageGeneratorFor(threadId: String): ImageGenerator {
+        val codexTokens = ChatGptTokens(secrets, ImageService.CODEX.secret, CodexSignIn(httpClient))
         val byService = mapOf(
             ImageService.OPENROUTER.key to OpenRouterImageGenerator({ secrets.read(ImageService.OPENROUTER.secret) }, httpClient),
             ImageService.GEMINI.key to GeminiImageGenerator({ secrets.read(ImageService.GEMINI.secret) }, httpClient),
+            ImageService.CODEX.key to CodexImageGenerator(codexTokens::accessToken, httpClient),
         )
         return RecordingImageGenerator(ServiceImageGenerator(byService), threadId, backgroundModel::saveUsage)
     }
@@ -1399,7 +1405,7 @@ class AgentRunner(
             onRoutingFallback,
             localRuntime,
             deviceId = DeviceId.get(context),
-            chatGptTokens = ChatGptTokens(secrets, ChatGptSignIn(httpClient)),
+            chatGptTokens = ChatGptTokens(secrets, SecretName.CHATGPT, ChatGptSignIn(httpClient)),
             claudeTokens = AnthropicTokens(secrets, AnthropicSignIn(httpClient)),
         )
         if (service != ChatService.JONAKI_FREE) {
