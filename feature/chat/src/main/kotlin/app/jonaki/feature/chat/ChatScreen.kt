@@ -621,12 +621,19 @@ private fun MessageList(
     }
     // A list the app kept while a file viewer was in front is already placed; only a new one jumps to the end.
     var openedAtBottom by remember { mutableStateOf(listState.firstVisibleItemIndex > 0) }
+    var lastPrompt by remember { mutableStateOf<String?>(null) }
     // The working line is always last and never grows, so the newest few items are measured.
     val contentSignature = items.size to items.takeLast(ITEMS_THAT_GROW).sumOf(::contentLength)
     LaunchedEffect(contentSignature) {
         if (items.isEmpty()) {
             return@LaunchedEffect
         }
+        // Sending a message goes to the end, wherever the user was reading.
+        val newestPrompt = items.lastOrNull { item -> item is ChatItem.UserMessage }?.id
+        if (lastPrompt != null && newestPrompt != lastPrompt) {
+            followsEnd = true
+        }
+        lastPrompt = newestPrompt
         val focusIndex = items.indexOfFirst { item -> item.id == focusMessageId }
         if (!openedAtBottom && focusIndex >= 0) {
             // Opened from a memory fact: show its source message, then follow the stream as usual.
