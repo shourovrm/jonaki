@@ -57,7 +57,8 @@ private const val CARET_ID = "caret"
  * Renders an assistant answer. [showCaret] draws the live caret after the
  * last block while the answer is still streaming. [image] draws a picture
  * block; this module cannot read thread files, so the chat passes its own,
- * and elsewhere the picture's description is shown as text.
+ * and elsewhere the picture's description is shown as text. [codeBlock] draws
+ * a fenced block; the chat turns a quiz into a card there.
  */
 @Composable
 fun MarkdownText(
@@ -65,6 +66,7 @@ fun MarkdownText(
     modifier: Modifier = Modifier,
     showCaret: Boolean = false,
     image: @Composable (MarkdownBlock.Image) -> Unit = { block -> ImageDescription(block) },
+    codeBlock: @Composable (MarkdownBlock.CodeBlock) -> Unit = { block -> CodeBlockView(block.code, block.language) },
 ) {
     val blocks = remember(markdown) { MarkdownParser.parse(markdown) }
     val inlineColors = InlineColors(
@@ -84,7 +86,7 @@ fun MarkdownText(
             }
             blocks.forEachIndexed { index, block ->
                 val caretHere = showCaret && index == blocks.lastIndex
-                MarkdownBlockView(block, inlineColors, caretHere, caretContent, image)
+                MarkdownBlockView(block, inlineColors, caretHere, caretContent, image, codeBlock)
             }
         }
     }
@@ -105,6 +107,7 @@ private fun MarkdownBlockView(
     showCaret: Boolean,
     caretContent: Map<String, InlineTextContent>,
     image: @Composable (MarkdownBlock.Image) -> Unit,
+    codeBlock: @Composable (MarkdownBlock.CodeBlock) -> Unit,
 ) {
     val bodyStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 24.sp)
     when (block) {
@@ -117,7 +120,7 @@ private fun MarkdownBlockView(
             }
             InlineText(block.inlines, style.copy(fontWeight = FontWeight.SemiBold), colors, showCaret, caretContent)
         }
-        is MarkdownBlock.CodeBlock -> CodeBlockView(block.code, block.language)
+        is MarkdownBlock.CodeBlock -> codeBlock(block)
         is MarkdownBlock.BulletList -> ListView(
             markers = block.items.map { "•" },
             items = block.items,
@@ -192,7 +195,7 @@ private fun ListView(
 
 /** A code block with its language, if given, and a copy button above the code. */
 @Composable
-private fun CodeBlockView(code: String, language: String?) {
+fun CodeBlockView(code: String, language: String?) {
     val clipboard = LocalClipboardManager.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,

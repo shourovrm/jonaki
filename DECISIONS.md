@@ -3254,3 +3254,14 @@ content, an address that stands in no user message or tool result asks first.
 It writes to the thread folder, so the Ask mode shows a card as for write_file.
 Outcome: unit tests only; Serper's picture answer follows its documentation
 and was not checked against the live service. Not yet seen on a phone.
+
+## D-206 · 2026-12-21 · Quiz cards in answers — proposed
+User approved the build. A ```quiz block in an answer (Q:, options with a
+star on the right one, Why:) is drawn as a card. A tap marks the pick at once
+on the phone with the reason; the first pick counts. After the last question
+the card shows the score, and "Send my answers" sends it as the user's message.
+A block with a mistake in it stays a code block, and while the answer streams
+nothing is drawn, so that the key is not shown.
+Limits: copying the message copies the key; picks are kept while the thread is
+open and are lost when it is closed.
+Outcome: unit tests for the block and the message. Not yet seen on a phone.

@@ -1268,6 +1268,7 @@ private fun ChatRoute(
         onOpenSkills = onOpenSkills,
         onOpenArtifact = onOpenArtifact,
         onMemoryLine = onOpenMemory,
+        onSendQuiz = { message -> runner.send(threadId, message) },
         onUseModel = { key ->
             if (isNew) {
                 modelForNewThread = key

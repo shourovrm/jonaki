@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_quiz_correct">Correct.</string>
+    <string name="chat_quiz_wrong">Not quite, the answer is %1$s.</string>
+    <string name="chat_quiz_score">Score: %1$d/%2$d</string>
+    <string name="chat_quiz_send">Send my answers</string>
+    <string name="chat_quiz_sent">Answers sent</string>
+</resources>

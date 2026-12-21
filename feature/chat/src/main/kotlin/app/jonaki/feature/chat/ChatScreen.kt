@@ -168,6 +168,8 @@ fun ChatScreen(
     onMemoryLine: () -> Unit = {},
     /** Use <model> on an error card: the app switches this thread to that model. */
     onUseModel: (modelKey: String) -> Unit = {},
+    /** Send my answers on a quiz card: the app sends [message] to this thread as the user's. */
+    onSendQuiz: (message: String) -> Unit = {},
     /** Set up in the "No model yet" block: the app opens the setup of services and keys. */
     onSetUp: () -> Unit = {},
     /** The ring pill: the app works out [ChatUiState.context] for the sheet; null leaves the pill without a tap. */
@@ -308,6 +310,7 @@ fun ChatScreen(
                         onMemoryLine = onMemoryLine,
                         onOpenSkills = onOpenSkills,
                         onUseModel = onUseModel,
+                        onSendQuiz = onSendQuiz,
                     )
                 }
             }
@@ -596,6 +599,7 @@ private fun MessageList(
     onMemoryLine: () -> Unit,
     onOpenSkills: () -> Unit,
     onUseModel: (String) -> Unit,
+    onSendQuiz: (String) -> Unit,
 ) {
     // Follow the stream only while the user is at the bottom; scrolling up to
     // read earlier steps must not be undone by the next chunk.
@@ -641,7 +645,12 @@ private fun MessageList(
                     MessageActions(item.text, alignEnd = true, onEdit = onEditMessage?.let { edit -> { edit(item.id, item.text) } })
                 }
                 is ChatItem.AssistantMessage -> Column(Modifier.reportDraw(item.awaitsFirstDraw) { onAnswerDrawn(item.id) }) {
-                    MarkdownText(item.markdown, showCaret = item.isStreaming, image = { block -> AnswerImage(block) })
+                    MarkdownText(
+                        item.markdown,
+                        showCaret = item.isStreaming,
+                        image = { block -> AnswerImage(block) },
+                        codeBlock = { block -> AnswerCodeBlock(block, item.isStreaming, onSendQuiz) },
+                    )
                     if (!item.isStreaming && item.sources.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
                         SourceChips(item.sources)
