@@ -3306,3 +3306,14 @@ ChatGPT does not tell apps its limits: with our sign-in (D-201) the address
 Codex uses answers 401, and neither the headers nor the events of an answer
 carry the numbers. Its strip always says "Plan", with the same kind of link.
 Outcome: Claude's numbers seen on the A059; ChatGPT's refusal seen there too.
+
+## D-210 · 2026-12-21 · Auto is the default approval mode — proposed
+User ruling: too many cards even for a simple lesson, so make Auto the
+default. This replaces "Ask for new installs" in D-058; the modes themselves
+do not change. In Auto a picture, a lesson file or a PDF in the thread folder
+is saved without a card; changes that leave the app still ask, and so do the
+calls D-143 checks after outside content. "Never ask" was not chosen, because
+a web page could then steer the model into sending data unseen.
+A stored choice wins over the default, and Settings stores every value at the
+first change, so an app already in use is switched in Settings.
+A stored mode that cannot be read still falls back to Ask.

@@ -4,7 +4,7 @@ Phase:        D-186 to D-199 and D-203 built. D-201 (ChatGPT sign-in) built 2026
               aside D-201's Claude-as-API-key half. Both sign-in services are added from
               Settings > Models > Add service; both are signed in on the phone.
 Active plan:  docs/plans/2026-10-02-v1-plan.md; its resume line points at this file.
-Decisions:    D-177 to D-191 and D-194 to D-209 proposed; D-192 and D-194 accepted. Only the
+Decisions:    D-177 to D-191 and D-194 to D-210 proposed; D-192 and D-194 accepted. Only the
               user changes a status.
 Build:        `gradle testReleaseUnitTest assembleRelease --offline` passes (2026-12-21, cached
               Gradle 9.8.2). Version 0.9.1, code 24 (not tagged); Room v14.
@@ -15,6 +15,6 @@ Phone (A059): 0.9.1 installed 2026-12-21. Claude is signed in and answers on the
 Claude:       Extended thinking is off until thinking signatures can be replayed (D-202).
 Lessons:      D-204 to D-207 (pictures in answers, save_web_image, quiz cards, search_images on
               Wikimedia Commons) seen on the A059 on 2026-12-21; the teach skill there is current.
-Next action:  The user decides on D-201 to D-209 and adds a NanoGPT key (D-208 has unit tests only).
+Next action:  The user decides on D-201 to D-210 and adds a NanoGPT key (D-208 has unit tests only).
 Open:         On device still unseen: D-199 notification, D-194 preview, D-196 video model,
               D-197 pasted config, the error card, the No-model composer, D-198 past runs.

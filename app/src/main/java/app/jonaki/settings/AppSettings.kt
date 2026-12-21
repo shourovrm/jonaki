@@ -50,7 +50,7 @@ data class SettingsSnapshot(
     /** Answer style of every thread that has not picked its own (D-108). */
     val answerStyle: AnswerStyle = AnswerStyle.NORMAL,
     /** When tools ask before a change, in every thread without its own mode (D-058). */
-    val defaultApprovalMode: ApprovalMode = ApprovalMode.ASK,
+    val defaultApprovalMode: ApprovalMode = ApprovalMode.AUTO,
     /** Model key per subagent type; a type without an entry uses its default (D-065). */
     val subagentModels: Map<String, String> = emptyMap(),
     /** The model background jobs use (D-195); null is Automatic, the cheapest priced model (D-036). */
@@ -153,7 +153,7 @@ class AppSettings(
             thinkingLevels = ThinkingLevels.fromText(preferences.getString(THINKING_LEVELS, "").orEmpty()),
             customInstructions = preferences.getString(CUSTOM_INSTRUCTIONS, "").orEmpty(),
             answerStyle = AnswerStyles.fromName(preferences.getString(ANSWER_STYLE, null)) ?: AnswerStyle.NORMAL,
-            defaultApprovalMode = ApprovalModes.fromName(preferences.getString(APPROVAL_MODE, null)),
+            defaultApprovalMode = ApprovalModes.fromName(preferences.getString(APPROVAL_MODE, ApprovalMode.AUTO.name)),
             subagentModels = SubagentModelChoice.fromText(preferences.getString(SUBAGENT_MODELS, "").orEmpty()),
             backgroundModelKey = preferences.getString(BACKGROUND_MODEL_KEY, null),
             disabledToolGroups = ToolGroups.disabledFromText(preferences.getString(DISABLED_TOOL_GROUPS, "").orEmpty()),
