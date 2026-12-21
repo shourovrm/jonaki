@@ -357,6 +357,15 @@ class PhoneToolTest {
     }
 
     @Test
+    fun aTimeSentWithZeroMinutesIsKept() {
+        run("action" to "alarm", "at" to "23:30", "in_minutes" to 0)
+        val reminder = run("action" to "reminder", "text" to "Take the pills", "at" to "23:30", "in_minutes" to 0)
+
+        assertEquals(LocalTime.of(23, 30), phone.alarms.single().first)
+        assertTrue(reminder.text, reminder.text.contains("23:30"))
+    }
+
+    @Test
     fun anAlarmMoreThanADayAheadOrInThePastIsRefused() {
         assertTrue(run("action" to "alarm", "at" to "2026-10-05T07:00").isError)
         assertTrue(run("action" to "alarm", "at" to "2026-10-03T09:00").isError)

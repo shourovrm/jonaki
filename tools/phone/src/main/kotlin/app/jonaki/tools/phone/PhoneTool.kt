@@ -303,12 +303,7 @@ class PhoneTool(
             return ToolOutput.error("argument text is missing", "Give the text the reminder shows.")
         }
         val now = clock()
-        val inMinutes = arguments.intArgument("in_minutes")
-        val atArgument = arguments.stringArgument("at")?.trim().orEmpty()
-        val at = when {
-            inMinutes != null -> now.plusMinutes(inMinutes.toLong())
-            else -> TimeArguments.parse(atArgument, now) ?: return unreadableTime("at", atArgument)
-        }
+        val at = requestedTime(arguments, now) ?: return unreadableTime("at", arguments.stringArgument("at").orEmpty())
         if (!at.isAfter(now)) {
             return ToolOutput.error("the reminder time ${at.format(DAY_AND_TIME)} has already passed", "Give a time in the future.")
         }
@@ -326,14 +321,18 @@ class PhoneTool(
         return ToolOutput.success("Reminder set for $reminderTime: \"$text\". It rings again until the user taps Done.$timingNote")
     }
 
+    /** at wins over in_minutes, because some models send in_minutes 0 along with it. Null when neither can be read. */
+    private fun requestedTime(arguments: JsonObject, now: ZonedDateTime): ZonedDateTime? {
+        val at = arguments.stringArgument("at")?.trim().orEmpty()
+        if (at.isNotEmpty()) {
+            return TimeArguments.parse(at, now)
+        }
+        return arguments.intArgument("in_minutes")?.let { minutes -> now.plusMinutes(minutes.toLong()) }
+    }
+
     private suspend fun alarm(arguments: JsonObject): ToolOutput {
         val now = clock()
-        val inMinutes = arguments.intArgument("in_minutes")
-        val atArgument = arguments.stringArgument("at")?.trim().orEmpty()
-        val at = when {
-            inMinutes != null -> now.plusMinutes(inMinutes.toLong())
-            else -> TimeArguments.parse(atArgument, now) ?: return unreadableTime("at", atArgument)
-        }
+        val at = requestedTime(arguments, now) ?: return unreadableTime("at", arguments.stringArgument("at").orEmpty())
         // Clock apps take a time of day, not a date, and ring at its next occurrence.
         val ringsAt = at.truncatedTo(ChronoUnit.MINUTES)
         if (!ringsAt.isAfter(now) || ringsAt.isAfter(now.plusDays(1))) {
