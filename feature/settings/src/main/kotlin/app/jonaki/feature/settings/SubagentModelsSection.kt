@@ -42,7 +42,11 @@ data class SubagentModelRowUi(
 data class ModelOptionUi(
     val key: String,
     val name: String,
-)
+    /** The service that answers, for example "OpenRouter": two services may offer the same model. */
+    val serviceName: String,
+) {
+    val nameWithService: String get() = "$name · $serviceName"
+}
 
 /**
  * A title over the chosen model's name; a tap lists [defaultLabel] first,
@@ -59,7 +63,7 @@ internal fun ModelChoiceRow(
     supportingText: String? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val selectedName = options.firstOrNull { option -> option.key == selectedKey }?.name ?: defaultLabel
+    val selectedName = options.firstOrNull { option -> option.key == selectedKey }?.nameWithService ?: defaultLabel
     Box {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -82,7 +86,7 @@ internal fun ModelChoiceRow(
                     selectedName,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -98,7 +102,18 @@ internal fun ModelChoiceRow(
             )
             for (option in options) {
                 DropdownMenuItem(
-                    text = { Text(option.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    text = {
+                        Column {
+                            Text(option.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                option.serviceName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    },
                     onClick = {
                         menuOpen = false
                         onSelect(option.key)

@@ -7,6 +7,7 @@ import app.jonaki.core.modelcatalog.ModelKey
 import app.jonaki.feature.settings.CustomSubagentEditorScreen
 import app.jonaki.feature.settings.CustomSubagentEditorUi
 import app.jonaki.feature.settings.ModelOptionUi
+import app.jonaki.settings.ChatService
 import app.jonaki.settings.CustomSubagent
 import app.jonaki.settings.CustomSubagents
 import app.jonaki.settings.SettingsSnapshot
@@ -49,7 +50,11 @@ fun CustomSubagentEditorRoute(application: JonakiApplication, subagentName: Stri
 /** The user's models, offered to every subagent type. */
 internal fun subagentModelOptionsOf(snapshot: SettingsSnapshot, application: JonakiApplication): List<ModelOptionUi> =
     snapshot.chatModels.allModelKeys.map { key ->
-        ModelOptionUi(key, application.catalog.find(key)?.displayName ?: ModelKey.modelOf(key))
+        ModelOptionUi(
+            key = key,
+            name = application.catalog.find(key)?.displayName ?: ModelKey.modelOf(key),
+            serviceName = ChatService.byKey(ModelKey.serviceOf(key))?.displayName ?: ModelKey.serviceOf(key),
+        )
     }
 
 /** A model the user has since removed shows, and saves, as the thread's model, which is what a run would use. */

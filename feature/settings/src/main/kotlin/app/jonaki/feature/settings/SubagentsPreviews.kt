@@ -44,8 +44,8 @@ private fun EditorSample(themeMode: ThemeMode) {
             takenNames = setOf("researcher", "scout", "writer", "worker", sampleSubagent.name),
             toolOptions = sampleTools,
             modelOptions = listOf(
-                ModelOptionUi("openrouter:z-ai/glm-5.3-flash", "GLM 5.3 Flash"),
-                ModelOptionUi("openrouter:qwen/qwen-4-coder-480b-a35b-instruct-turbo", "Qwen 4 Coder 480B A35B Instruct Turbo"),
+                ModelOptionUi("openrouter:z-ai/glm-5.3-flash", "GLM 5.3 Flash", "OpenRouter"),
+                ModelOptionUi("openrouter:qwen/qwen-4-coder-480b-a35b-instruct-turbo", "Qwen 4 Coder 480B A35B Instruct Turbo", "OpenRouter"),
             ),
             onSave = {},
             onBack = {},
