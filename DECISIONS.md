@@ -3409,6 +3409,8 @@ gemini-3.8-flash gave no answer in 175 s for a 19-minute video and 503 for an
 first, a hanging call used up the tool's 180 s before Lite had a turn. So the
 two swap places: Lite with the retries of D-190, then Flash once.
 gemini-3.1-flash-lite answered 503 both times.
+Outcome 2026-12-22: a 19-minute talk was summarised in the app in about a
+minute.
 
 ## D-218 · 2026-12-22 · Phone tool: directions, a message and an email filled in — proposed
 User ask: "yes, add the direct actions first", instead of letting Jonaki tap
@@ -3419,6 +3421,9 @@ D-020's "Never: SMS" (reading or sending) still holds. All three ask first
 and count as sending data out, because another app gets the text. They use
 links (a web address, smsto:, mailto:), so no new permission. Alarms wait:
 Android wants the permission SET_ALARM for them.
+Outcome 2026-12-22: on the phone, Maps opened the route, Gmail the filled-in
+email and the SMS app the text; WhatsApp was seen only up to Android's
+chooser between its two copies.
 
 ## D-219 · 2026-12-22 · The YouTube model is a setting, with a time limit on it — proposed
 User ask: "is there any way to choose models for youtube? if yes, then add
@@ -3427,6 +3432,7 @@ those options". Settings > Web search and YouTube lists five Gemini models;
 (preview) answered for a short video while 3.5 to 3.8 Flash said "high
 demand". All tries on the chosen model share 100 s, then a Lite model is
 asked once, so a model that hangs no longer uses up the tool's 180 s.
+Outcome 2026-12-22: the menu showed and kept a choice on the phone.
 
 ## D-220 · 2026-12-22 · Phone tool: alarms in the clock app — proposed
 User ask: "yes, add the alarm permission and build it". alarm asks the
@@ -3435,3 +3441,6 @@ grants the permission SET_ALARM without a prompt. The clock app takes no
 date, so a time more than 24 hours ahead is refused in favour of reminder.
 It asks first, and nothing leaves the phone. Left out until asked for:
 repeating alarms, timers, and removing an alarm.
+Outcome 2026-12-22: the clock app showed the alarm with its time and label.
+The model sent in_minutes 0 along with the time, which was read as now; at
+now wins, for reminders too.
