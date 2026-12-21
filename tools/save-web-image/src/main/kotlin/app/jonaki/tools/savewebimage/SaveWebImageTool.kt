@@ -34,11 +34,13 @@ class SaveWebImageTool : Tool {
     override val name: String = "save_web_image"
 
     override val promptLine: String =
-        "save_web_image: save a picture found by web_search into artifacts/, to show it in an answer"
+        "save_web_image: save a picture found by search_images or web_search into artifacts/, to show it in an answer"
 
     override val guidelines: List<String> = listOf(
-        "Pass an image address exactly as web_search returned it; never build or change one.",
-        "Show the saved file with ![caption](path) alone on its own line, and name the source site in the caption.",
+        "Pass an image address exactly as the search returned it; never build or change one.",
+        "Look at the saved file with view_image, when you have it, before showing it; if its labels are in another language, " +
+            "are only numbers, or it shows something else, save another picture.",
+        "Show the saved file with ![caption](path) alone on its own line, and name the source site in the caption, with author and licence when given.",
     )
 
     override val parameterSchema: JsonObject = buildJsonObject {
@@ -46,7 +48,7 @@ class SaveWebImageTool : Tool {
         putJsonObject("properties") {
             putJsonObject("url") {
                 put("type", "string")
-                put("description", "The picture's address, from the Pictures list of web_search")
+                put("description", "The picture's address, from the results of search_images or web_search")
             }
             putJsonObject("file_name") {
                 put("type", "string")
@@ -70,7 +72,7 @@ class SaveWebImageTool : Tool {
     override suspend fun run(arguments: JsonObject, context: ToolContext): ToolOutput {
         val urlText = arguments.text("url").orEmpty()
         val url = urlText.toHttpUrlOrNull()
-            ?: return ToolOutput.error("\"$urlText\" is not an http or https address", "Pass an image address from web_search.")
+            ?: return ToolOutput.error("\"$urlText\" is not an http or https address", "Pass an image address from search_images or web_search.")
         val baseName = safeName(arguments.text("file_name").orEmpty())
         if (baseName.isEmpty()) {
             return ToolOutput.error("argument file_name is missing", "Call save_web_image again with a short name such as dns-lookup.")

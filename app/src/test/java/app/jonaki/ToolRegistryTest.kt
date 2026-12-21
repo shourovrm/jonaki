@@ -165,7 +165,7 @@ class ToolRegistryTest {
         assertEquals(
             setOf(
                 "read_file", "write_file", "edit_file", "find_files", "search_files",
-                "web_search", "web_fetch", "save_web_image", "youtube_summarize", "memory", "search_chats", "artifact", "share_file",
+                "web_search", "web_fetch", "search_images", "save_web_image", "youtube_summarize", "memory", "search_chats", "artifact", "share_file",
                 "read_document", "view_image", "phone", "schedule", "run_code", "export_pdf",
             ),
             namesFor(everything).toSet(),
@@ -191,6 +191,7 @@ class ToolRegistryTest {
         val names = namesFor(everything.copy(webAccessEnabled = false)).toSet()
         assertEquals(false, "web_search" in names)
         assertEquals(false, "web_fetch" in names)
+        assertEquals(false, "search_images" in names)
         assertEquals(true, "youtube_summarize" in names)
     }
 

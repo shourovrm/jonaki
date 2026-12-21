@@ -40,7 +40,7 @@ class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
             "from the conversation; the search service stores every query.",
         "To find YouTube videos, set site to youtube.com.",
         "Snippets are short; call web_fetch on a result's link to read the page.",
-        "To show a real picture or diagram, set include_images, then call save_web_image with an image address from the results.",
+        "Set include_images only when search_images has no fitting picture; then call save_web_image with an address from the results.",
     )
 
     override val parameterSchema: JsonObject = buildJsonObject {

@@ -3252,8 +3252,9 @@ Why: the chat never loads a web address itself (D-204). The tool reports its
 address through contactedAddressOf, so the existing rule holds: after outside
 content, an address that stands in no user message or tool result asks first.
 It writes to the thread folder, so the Ask mode shows a card as for write_file.
-Outcome: unit tests only; Serper's picture answer follows its documentation
-and was not checked against the live service. Not yet seen on a phone.
+Outcome: saving seen on the A059 with GPT-6 Luna, with pictures from D-207.
+The picture results of web_search have unit tests only; Serper's follow its
+documentation and were not checked against the live service.
 
 ## D-206 · 2026-12-21 · Quiz cards in answers — proposed
 User approved the build. A ```quiz block in an answer (Q:, options with a
@@ -3264,4 +3265,23 @@ A block with a mistake in it stays a code block, and while the answer streams
 nothing is drawn, so that the key is not shown.
 Limits: copying the message copies the key; picks are kept while the thread is
 open and are lost when it is closed.
-Outcome: unit tests for the block and the message. Not yet seen on a phone.
+Outcome: seen on the A059 with GPT-6 Luna and the teach skill: three
+questions tapped, one wrong, "Send my answers" sent the score and Luna
+explained the missed point again.
+
+## D-207 · 2026-12-21 · Free pictures from Wikimedia Commons, in any chat — proposed
+User ruling: add Wikimedia Commons, for normal chats as well as lessons, and
+keep saved pictures (no expiry). The new tool search_images asks the Commons
+API, which needs no key: eight photos or drawings with address, page,
+description, author and licence. It is a tool of its own and not a source
+inside web_search, because include_images there always pays for a text search
+first. Its guidelines tell the model to look for a picture when the user asks
+what something is, looks like or how it works, and web_search with
+include_images stays the second step. A picture in an answer is at most
+220 dp high (user: they looked too big); a tap opens it full size.
+Limits: Commons is weak on software and products; long queries often find
+nothing, so the tool asks for one to three words.
+Outcome: A059, GPT-6 Luna, plain chats: heart, reverse proxy and red panda
+each got a fitting picture with its credit. Before the model was told to look
+at the file and at the label language, one diagram had numbers without a key
+and one had Assamese labels. The full-size view was not opened in this test.

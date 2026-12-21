@@ -56,6 +56,7 @@ data class StepDetail(
         fun of(toolName: String, argumentsJson: String, words: Words): StepDetail {
             val arguments = parse(argumentsJson) ?: return StepDetail(query = null, target = null)
             return when (toolName) {
+                "search_images" -> StepDetail(query = arguments.text("query"), target = null)
                 "web_search" -> StepDetail(query = arguments.text("query"), target = arguments.text("site"))
                 "web_fetch", "save_web_image", "youtube_summarize" -> StepDetail(query = null, target = arguments.text("url")?.let(::withoutScheme))
                 "find_files", "search_files" -> StepDetail(query = null, target = arguments.text("pattern") ?: arguments.text("path"))

@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":tools:search-files"))
     implementation(project(":tools:web-search"))
     implementation(project(":tools:save-web-image"))
+    implementation(project(":tools:search-images"))
     implementation(project(":tools:web-fetch"))
     implementation(project(":tools:youtube-summarize"))
     implementation(project(":tools:memory"))

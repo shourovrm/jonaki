@@ -36,6 +36,7 @@ import app.jonaki.tools.schedule.TaskScheduler
 import app.jonaki.tools.searchchats.ChatSearchStore
 import app.jonaki.tools.searchchats.SearchChatsTool
 import app.jonaki.tools.searchfiles.SearchFilesTool
+import app.jonaki.tools.searchimages.SearchImagesTool
 import app.jonaki.tools.sharefile.FileDestinations
 import app.jonaki.tools.sharefile.ShareFileTool
 import app.jonaki.tools.viewimage.ViewImageTool
@@ -54,7 +55,7 @@ data class ToolServices(
     val searchBackends: List<SearchBackend>,
     /** Null when there is no Gemini key. */
     val videoSummarizer: VideoSummarizer?,
-    /** The per-thread switch from the D-011 amendment; off removes web_search and web_fetch. */
+    /** The per-thread switch from the D-011 amendment; off removes web_search, web_fetch and the picture tools. */
     val webAccessEnabled: Boolean,
     /** The thread's view of the fact store (D-009); null leaves the memory tool out. */
     val memoryStore: MemoryStore?,
@@ -128,6 +129,7 @@ object ToolRegistry {
         }
         if (services.webAccessEnabled) {
             tools += WebFetchTool(services.pageRenderer, services.pdfSupport)
+            tools += SearchImagesTool()
             tools += SaveWebImageTool()
         }
         if (services.videoSummarizer != null) {

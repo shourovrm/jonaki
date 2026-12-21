@@ -20,7 +20,7 @@ enum class ToolGroup(
         toolNames = setOf("read_file", "write_file", "edit_file", "find_files", "search_files", "read_document", "view_image"),
         canSwitchOff = false,
     ),
-    WEB(setOf("web_search", "web_fetch", "save_web_image")),
+    WEB(setOf("web_search", "web_fetch", "search_images", "save_web_image")),
     YOUTUBE(setOf("youtube_summarize")),
     MEMORY(setOf("memory", "search_chats")),
     SUBAGENTS(setOf("delegate")),
