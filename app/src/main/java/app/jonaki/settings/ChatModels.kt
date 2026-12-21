@@ -22,6 +22,7 @@ enum class ChatService(
     OPENAI("openai", "OpenAI", SecretName.OPENAI),
     MINIMAX("minimax", "MiniMax", SecretName.MINIMAX),
     QWEN("qwen", "Qwen", SecretName.QWEN),
+    NANOGPT("nanogpt", "NanoGPT", SecretName.NANOGPT),
 
     // Billed to the user's ChatGPT plan through Sign in with ChatGPT, not a key (D-201).
     CHATGPT("chatgpt", "ChatGPT plan", SecretName.CHATGPT),

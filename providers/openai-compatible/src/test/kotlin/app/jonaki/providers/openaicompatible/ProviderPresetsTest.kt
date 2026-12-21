@@ -51,7 +51,7 @@ class ProviderPresetsTest {
 
     @Test
     fun miniMaxAndQwenStreamThroughTheOpenAiFormat() = runBlocking {
-        for (preset in listOf(ProviderPresets.miniMax, ProviderPresets.qwen)) {
+        for (preset in listOf(ProviderPresets.miniMax, ProviderPresets.qwen, ProviderPresets.nanoGpt)) {
             server.enqueue(
                 MockResponse().setHeader("Content-Type", "text/event-stream").setBody(
                     "data: {\"choices\":[{\"delta\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}]}\n\n" +

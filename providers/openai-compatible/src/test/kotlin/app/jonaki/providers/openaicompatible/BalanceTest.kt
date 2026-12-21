@@ -34,6 +34,19 @@ class BalanceTest {
     private fun deepSeek() = DeepSeekBalance("k", OkHttpClient(), server.url("/").toString())
 
     @Test
+    fun nanoGptBalanceArrivesAsText() = runBlocking {
+        // The documented answer; not recorded from a real account.
+        server.enqueue(MockResponse().setBody("""{"usd_balance":"12.50","nano_balance":"3.1"}"""))
+
+        val balance = NanoGptBalance("k", OkHttpClient(), server.url("/api").toString()).fetch()
+
+        assertEquals(Balance.Money(12.5, "USD"), balance)
+        val request = server.takeRequest()
+        assertEquals("POST /api/check-balance", "${request.method} ${request.path}")
+        assertEquals("k", request.getHeader("x-api-key"))
+    }
+
+    @Test
     fun openRouterRemainingIsCreditsMinusUsageWithTheKeysMonth() = runBlocking {
         server.enqueue(MockResponse().setBody(recorded("openrouter-credits.json")))
         server.enqueue(MockResponse().setBody(recorded("openrouter-key.json")))

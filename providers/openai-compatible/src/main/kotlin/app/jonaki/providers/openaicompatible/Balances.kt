@@ -13,6 +13,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
  * OpenRouter credits left in USD (D-031): purchased credits minus usage from
@@ -130,15 +131,41 @@ class MiniMaxBalance(
     }
 }
 
+/**
+ * NanoGPT's prepaid balance (POST /api/check-balance, D-208), outside the /v1
+ * address its chat uses. A subscription's weekly tokens are not part of it.
+ */
+class NanoGptBalance(
+    private val apiKey: String,
+    private val httpClient: OkHttpClient,
+    private val baseUrl: String = "https://api.nano-gpt.com/api",
+) : BalanceSource {
+    override suspend fun fetch(): Balance {
+        val request = Request.Builder()
+            .url(baseUrl.trimEnd('/') + "/check-balance")
+            .header("x-api-key", apiKey)
+            .post(ByteArray(0).toRequestBody())
+            .build()
+        val answer = readJson(httpClient, request)
+        val root = answer.json ?: return Balance.Failed("NanoGPT answered ${answer.problem}")
+        val amount = root.number("usd_balance") ?: return Balance.Unavailable
+        return Balance.Money(amount, "USD")
+    }
+}
+
 /** A JSON body, or what went wrong ("HTTP 401", "no connection: …"). */
 private class JsonAnswer(val json: JsonObject?, val problem: String?)
 
-private suspend fun getJson(httpClient: OkHttpClient, apiKey: String, baseUrl: String, path: String): JsonAnswer =
+private suspend fun getJson(httpClient: OkHttpClient, apiKey: String, baseUrl: String, path: String): JsonAnswer {
+    val request = Request.Builder()
+        .url(baseUrl.trimEnd('/') + path)
+        .header("Authorization", "Bearer $apiKey")
+        .build()
+    return readJson(httpClient, request)
+}
+
+private suspend fun readJson(httpClient: OkHttpClient, request: Request): JsonAnswer =
     withContext(Dispatchers.IO) {
-        val request = Request.Builder()
-            .url(baseUrl.trimEnd('/') + path)
-            .header("Authorization", "Bearer $apiKey")
-            .build()
         try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {

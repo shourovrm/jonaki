@@ -3285,3 +3285,13 @@ Outcome: A059, GPT-6 Luna, plain chats: heart, reverse proxy and red panda
 each got a fitting picture with its credit. Before the model was told to look
 at the file and at the label language, one diagram had numbers without a key
 and one had Assamese labels. The full-size view was not opened in this test.
+
+## D-208 · 2026-12-21 · NanoGPT as a chat service — proposed
+User approved the build. NanoGPT is a preset of providers/openai-compatible
+(api.nano-gpt.com/api/v1, one key). Its model list also gives each model's
+context window, abilities and price, so ServiceModelList now reads full model
+rows; a service that lists ids only works as before.
+Limits: the $12 subscription covers only the models NanoGPT includes; the app
+does not mark them and prices every model as if paid by balance.
+Outcome: unit tests only. No NanoGPT account existed yet, so no chat and no
+balance was checked against the live service.

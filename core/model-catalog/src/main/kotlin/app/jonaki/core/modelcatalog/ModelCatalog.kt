@@ -23,8 +23,8 @@ class ModelCatalog(
     @Volatile
     private var openRouterModels: List<ModelInfo> = readCache()
 
-    /** Ids from each service's own list, read from its cache file on first use. */
-    private val listedIds = ConcurrentHashMap<String, List<String>>()
+    /** Models from each service's own list, read from its cache file on first use. */
+    private val listedModels = ConcurrentHashMap<String, List<ModelInfo>>()
 
     /** Downloads OpenRouter's list when the cache is missing or older than a day; failures keep the old list. */
     suspend fun refreshIfStale() {
@@ -50,14 +50,14 @@ class ModelCatalog(
      * [apiKey] as a bearer token when there is one. Listing is free on every
      * service that offers it. A failure keeps the last list.
      */
-    suspend fun refreshServiceModels(serviceKey: String, baseUrl: String, apiKey: String?) {
-        val requestBuilder = Request.Builder().url(baseUrl.trimEnd('/') + "/models")
+    suspend fun refreshServiceModels(serviceKey: String, baseUrl: String, apiKey: String?, listQuery: String = "") {
+        val requestBuilder = Request.Builder().url(baseUrl.trimEnd('/') + "/models" + listQuery)
         if (apiKey != null) {
             requestBuilder.header("Authorization", "Bearer $apiKey")
         }
         val body = download(requestBuilder.build()) ?: return
-        val ids = ServiceModelList.parseIds(body)
-        if (ids.isEmpty()) {
+        val models = ServiceModelList.parse(serviceKey, body)
+        if (models.isEmpty()) {
             return
         }
         withContext(Dispatchers.IO) {
@@ -65,7 +65,7 @@ class ModelCatalog(
             file.parentFile?.mkdirs()
             file.writeText(body)
         }
-        listedIds[serviceKey] = ids
+        listedModels[serviceKey] = models
     }
 
     fun models(serviceKey: String): List<ModelInfo> {
@@ -74,11 +74,7 @@ class ModelCatalog(
         }
         val builtIn = BuiltInModels.all.filter { model -> model.serviceKey == serviceKey }
         val builtInIds = builtIn.map { model -> model.modelId }.toSet()
-        // A listed model the app has no row for is offered without a price, like an id typed by hand.
-        val listedOnly = listedIdsOf(serviceKey)
-            .filter { id -> id !in builtInIds }
-            .map { id -> ModelInfo(serviceKey, id, id, contextWindowTokens = null, inputUsdPerMillion = null, outputUsdPerMillion = null) }
-        return builtIn + listedOnly
+        return builtIn + listedModelsOf(serviceKey).filter { model -> model.modelId !in builtInIds }
     }
 
     fun find(serviceKey: String, modelId: String): ModelInfo? =
@@ -108,10 +104,10 @@ class ModelCatalog(
         }
     }
 
-    private fun listedIdsOf(serviceKey: String): List<String> =
-        listedIds.getOrPut(serviceKey) {
+    private fun listedModelsOf(serviceKey: String): List<ModelInfo> =
+        listedModels.getOrPut(serviceKey) {
             val file = serviceListFile(serviceKey)
-            if (file.exists()) ServiceModelList.parseIds(runCatching { file.readText() }.getOrDefault("")) else emptyList()
+            if (file.exists()) ServiceModelList.parse(serviceKey, runCatching { file.readText() }.getOrDefault("")) else emptyList()
         }
 
     private fun serviceListFile(serviceKey: String): File = File(cacheFile.parentFile, "models-$serviceKey.json")

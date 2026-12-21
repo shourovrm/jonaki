@@ -2216,7 +2216,7 @@ private suspend fun refreshServiceModels(application: JonakiApplication, service
     if (apiKey == null && !mayListWithoutKey) {
         return
     }
-    application.catalog.refreshServiceModels(service.key, preset.baseUrl, apiKey)
+    application.catalog.refreshServiceModels(service.key, preset.baseUrl, apiKey, preset.modelListQuery)
 }
 
 /** "Ollama on this network" is a phrase rather than a brand, so it follows the app's language. */
@@ -2239,6 +2239,7 @@ internal fun hintFor(service: ChatService): String = when (service) {
     ChatService.OPENAI -> "openai.com"
     ChatService.MINIMAX -> "minimax.io"
     ChatService.QWEN -> "modelstudio.console.alibabacloud.com"
+    ChatService.NANOGPT -> "nano-gpt.com"
     ChatService.CHATGPT -> "Sign in with your ChatGPT plan"
     ChatService.CLAUDE -> "Sign in with your Claude plan"
     ChatService.JONAKI_FREE -> "Jonaki"

@@ -29,6 +29,7 @@ enum class SecretName {
     MINIMAX,
     QWEN,
     SERPER,
+    NANOGPT,
 
     /** Not a key: the JSON of a Sign in with ChatGPT credential, replaced on every token refresh (D-201). */
     CHATGPT,

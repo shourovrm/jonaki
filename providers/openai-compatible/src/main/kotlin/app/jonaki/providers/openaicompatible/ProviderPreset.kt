@@ -16,6 +16,8 @@ data class ProviderPreset(
     val thinkingField: ThinkingField = ThinkingField.NONE,
     /** The service answers GET <baseUrl>/models in the OpenAI format, so the model picker can list its ids (D-105). */
     val listsModels: Boolean = false,
+    /** Added to the list's address where the service then also tells each model's price and context window. */
+    val modelListQuery: String = "",
 )
 
 enum class ThinkingField {
@@ -106,6 +108,17 @@ object ProviderPresets {
         listsModels = true,
     )
 
+    /** Resells many services' models, by balance or by its own subscription (D-208). */
+    val nanoGpt = ProviderPreset(
+        key = "nanogpt",
+        displayName = "NanoGPT",
+        baseUrl = "https://api.nano-gpt.com/api/v1",
+        defaultModel = "z-ai/glm-5.3-flash",
+        thinkingField = ThinkingField.OPENAI,
+        listsModels = true,
+        modelListQuery = "?detailed=true",
+    )
+
     /**
      * Jonaki's own free service (D-186): a Cloudflare Worker in server/jonaki-free
      * that answers through Workers AI with a daily call limit per phone. The
@@ -129,6 +142,7 @@ object ProviderPresets {
         openAi,
         miniMax,
         qwen,
+        nanoGpt,
         jonakiFree,
     )
 }

@@ -50,13 +50,31 @@ class ServiceModelListTest {
 
     @Test
     fun parserKeepsChatModelsAndDropsEmbeddingsSpeechImagesAndModeration() {
-        assertEquals(listOf("gpt-6-luna", "gpt-brand-new"), ServiceModelList.parseIds(openAiList))
+        assertEquals(listOf("gpt-6-luna", "gpt-brand-new"), ServiceModelList.parse("openai", openAiList).map { model -> model.modelId })
+    }
+
+    @Test
+    fun aListWithDetailsGivesTheContextWindowAbilitiesAndPrices() {
+        // Shortened from NanoGPT's answer of 2026-12-21.
+        val nanoGptList = """{"data":[{"id":"z-ai/glm-5.3-flash","name":"GLM 5.3 Flash","context_length":1048576,"max_output_tokens":131072,
+            "capabilities":{"vision":true,"reasoning":true},
+            "pricing":{"prompt":0.1,"completion":0.3,"cacheReadInputPer1kTokens":2.5e-05,"unit":"per_million_tokens"}}]}"""
+
+        val model = ServiceModelList.parse("nanogpt", nanoGptList).single()
+
+        assertEquals("GLM 5.3 Flash", model.displayName)
+        assertEquals(1_048_576, model.contextWindowTokens)
+        assertEquals(131_072, model.maxOutputTokens)
+        assertTrue(model.acceptsImages && model.supportsThinkingLevel)
+        assertEquals(0.1, model.inputUsdPerMillion!!, 1e-9)
+        assertEquals(0.3, model.outputUsdPerMillion!!, 1e-9)
+        assertEquals(0.025, model.cachedInputUsdPerMillion!!, 1e-9)
     }
 
     @Test
     fun parserReturnsNothingForABodyThatIsNotAList() {
-        assertEquals(emptyList<String>(), ServiceModelList.parseIds("""{"error":"no"}"""))
-        assertEquals(emptyList<String>(), ServiceModelList.parseIds("not json"))
+        assertEquals(emptyList<ModelInfo>(), ServiceModelList.parse("openai", """{"error":"no"}"""))
+        assertEquals(emptyList<ModelInfo>(), ServiceModelList.parse("openai", "not json"))
     }
 
     @Test
