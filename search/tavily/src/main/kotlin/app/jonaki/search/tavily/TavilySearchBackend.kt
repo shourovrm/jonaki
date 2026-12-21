@@ -1,6 +1,7 @@
 package app.jonaki.search.tavily
 
 import app.jonaki.core.searchapi.Freshness
+import app.jonaki.core.searchapi.ImageResult
 import app.jonaki.core.searchapi.SearchBackend
 import app.jonaki.core.searchapi.SearchOutcome
 import app.jonaki.core.searchapi.SearchQuery
@@ -10,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
@@ -45,7 +47,7 @@ class TavilySearchBackend(
             call.execute().use { response ->
                 val bodyText = response.body?.string().orEmpty()
                 when {
-                    response.isSuccessful -> SearchOutcome.Success(resultsFrom(bodyText, query.includeContent))
+                    response.isSuccessful -> SearchOutcome.Success(resultsFrom(bodyText, query.includeContent), imagesFrom(bodyText, query.count))
                     response.code in QUOTA_STATUS_CODES ->
                         SearchOutcome.QuotaExceeded("Tavily HTTP ${response.code}: ${errorMessage(bodyText)}")
                     else -> SearchOutcome.Failed("Tavily HTTP ${response.code}: ${errorMessage(bodyText)}")
@@ -65,6 +67,10 @@ class TavilySearchBackend(
         if (query.site != null) putJsonArray("include_domains") { add(query.site) }
         query.freshness?.let { put("time_range", timeRange(it)) }
         if (query.includeContent) put("include_raw_content", "markdown")
+        if (query.includeImages) {
+            put("include_images", true)
+            put("include_image_descriptions", true)
+        }
     }
 
     private fun timeRange(freshness: Freshness): String = when (freshness) {
@@ -72,6 +78,15 @@ class TavilySearchBackend(
         Freshness.WEEK -> "week"
         Freshness.MONTH -> "month"
         Freshness.YEAR -> "year"
+    }
+
+    /** Tavily describes its pictures but does not say which page each one is from. */
+    private fun imagesFrom(bodyText: String, count: Int): List<ImageResult> {
+        val images = (Json.parseToJsonElement(bodyText).jsonObject["images"] as? JsonArray).orEmpty()
+        return images.filterIsInstance<JsonObject>().take(count).mapNotNull { image ->
+            val imageUrl = image.text("url") ?: return@mapNotNull null
+            ImageResult(title = image.text("description").orEmpty(), imageUrl = imageUrl, pageUrl = null)
+        }
     }
 
     private fun resultsFrom(bodyText: String, includeContent: Boolean): List<SearchResult> {

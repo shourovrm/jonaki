@@ -1,6 +1,7 @@
 package app.jonaki.tools.websearch
 
 import app.jonaki.core.searchapi.Freshness
+import app.jonaki.core.searchapi.ImageResult
 import app.jonaki.core.searchapi.SearchBackend
 import app.jonaki.core.searchapi.SearchOutcome
 import app.jonaki.core.searchapi.SearchQuery
@@ -51,6 +52,18 @@ class WebSearchToolTest {
         assertTrue(output.text, output.text.startsWith("2 results from Tavily for \"Dhaka MRT line 1\""))
         assertTrue(output.text.contains("1. MRT Line 1\n   https://example.com/mrt\n   Construction started in 2023."))
         assertTrue(output.text.contains("Published 2026-09-30"))
+    }
+
+    @Test
+    fun listsPicturesUnderTheResultsOnlyWhenAskedFor() = runBlocking {
+        val image = ImageResult("DNS flow", "https://img.example/dns.png", "https://example.com/dns")
+        val tool = WebSearchTool(listOf(FakeBackend("Tavily", twoResults.copy(images = listOf(image)))))
+
+        val asked = tool.run(arguments("""{"query":"dns","include_images":true}"""), context).text
+        val notAsked = tool.run(arguments("""{"query":"dns"}"""), context).text
+
+        assertTrue(asked, asked.endsWith("Pictures:\n- DNS flow\n  Image: https://img.example/dns.png\n  Page: https://example.com/dns\n"))
+        assertFalse(notAsked.contains("Pictures:"))
     }
 
     @Test

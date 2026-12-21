@@ -38,6 +38,7 @@
     <string name="chat_approval_title_run_code">Run this code?</string>
     <string name="chat_approval_title_web_fetch">Open this page?</string>
     <string name="chat_approval_title_web_search">Search the web?</string>
+    <string name="chat_approval_title_save_web_image">Save this picture?</string>
     <string name="chat_approval_title_youtube_summarize">Read this video?</string>
     <string name="chat_approval_title_delegate">Start subagents?</string>
     <string name="chat_approval_title_phone">Do this on the phone?</string>

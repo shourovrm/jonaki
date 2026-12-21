@@ -20,6 +20,8 @@ data class SearchQuery(
     val count: Int = 5,
     /** Ask the backend for page content as well as snippets, where it supports it. */
     val includeContent: Boolean = false,
+    /** Ask for pictures too, where the backend has them; Serper bills this as a second search. */
+    val includeImages: Boolean = false,
 )
 
 enum class Freshness {
@@ -37,8 +39,19 @@ data class SearchResult(
     val publishedDate: String? = null,
 )
 
+/** A picture found by a search. [pageUrl] is the page it stands on, null when the service does not say. */
+data class ImageResult(
+    val title: String,
+    val imageUrl: String,
+    val pageUrl: String?,
+)
+
 sealed interface SearchOutcome {
-    data class Success(val results: List<SearchResult>) : SearchOutcome
+    data class Success(
+        val results: List<SearchResult>,
+        /** Empty unless the query asked for pictures and the backend has them. */
+        val images: List<ImageResult> = emptyList(),
+    ) : SearchOutcome
 
     /** Out of credits or rate-limited; the caller tries the next backend. */
     data class QuotaExceeded(val message: String) : SearchOutcome

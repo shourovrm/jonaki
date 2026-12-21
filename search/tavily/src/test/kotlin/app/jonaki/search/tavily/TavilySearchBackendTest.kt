@@ -1,6 +1,7 @@
 package app.jonaki.search.tavily
 
 import app.jonaki.core.searchapi.Freshness
+import app.jonaki.core.searchapi.ImageResult
 import app.jonaki.core.searchapi.SearchOutcome
 import app.jonaki.core.searchapi.SearchQuery
 import java.io.File
@@ -36,6 +37,19 @@ class TavilySearchBackendTest {
     @After
     fun stopServer() {
         server.shutdown()
+    }
+
+    @Test
+    fun asksForPicturesAndReadsThem() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody("""{"results":[],"images":[{"url":"https://img.example/dns.png","description":"DNS flow"}]}"""),
+        )
+
+        val outcome = backend.search(SearchQuery("dns", includeImages = true)) as SearchOutcome.Success
+
+        assertEquals(ImageResult("DNS flow", "https://img.example/dns.png", null), outcome.images.single())
+        val body = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+        assertEquals("true", body["include_images"]!!.jsonPrimitive.content)
     }
 
     @Test

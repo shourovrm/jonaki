@@ -3240,3 +3240,17 @@ them into the thread, which D-143 already covers.
 Outcome: 0.9.1 on the A059, GPT-6 Luna with the teach skill, "Teach me what
 a load balancer is": the model wrote artifacts/lesson-1-*.svg and the lesson
 showed it inline with its caption, between the steps and the next section.
+
+## D-205 · 2026-12-21 · Pictures from the web, through search and save_web_image — proposed
+User approved the build. web_search takes include_images and lists pictures
+under its results: Serper asks its picture search (a second request, billed
+as one), Tavily returns them with the same search, Exa gives the main picture
+of a page when it has one, Ollama has none. The new tool save_web_image puts
+one picture into artifacts/ (PNG, JPEG, GIF or WebP by its first bytes, 5 MB
+at most, never over an existing file), and the answer shows it with D-204.
+Why: the chat never loads a web address itself (D-204). The tool reports its
+address through contactedAddressOf, so the existing rule holds: after outside
+content, an address that stands in no user message or tool result asks first.
+It writes to the thread folder, so the Ask mode shows a card as for write_file.
+Outcome: unit tests only; Serper's picture answer follows its documentation
+and was not checked against the live service. Not yet seen on a phone.

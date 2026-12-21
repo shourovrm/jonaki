@@ -165,7 +165,7 @@ class ToolRegistryTest {
         assertEquals(
             setOf(
                 "read_file", "write_file", "edit_file", "find_files", "search_files",
-                "web_search", "web_fetch", "youtube_summarize", "memory", "search_chats", "artifact", "share_file",
+                "web_search", "web_fetch", "save_web_image", "youtube_summarize", "memory", "search_chats", "artifact", "share_file",
                 "read_document", "view_image", "phone", "schedule", "run_code", "export_pdf",
             ),
             namesFor(everything).toSet(),

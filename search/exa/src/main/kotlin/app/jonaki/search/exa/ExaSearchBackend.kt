@@ -1,6 +1,7 @@
 package app.jonaki.search.exa
 
 import app.jonaki.core.searchapi.Freshness
+import app.jonaki.core.searchapi.ImageResult
 import app.jonaki.core.searchapi.SearchBackend
 import app.jonaki.core.searchapi.SearchOutcome
 import app.jonaki.core.searchapi.SearchQuery
@@ -55,7 +56,10 @@ class ExaSearchBackend(
             call.execute().use { response ->
                 val bodyText = response.body?.string().orEmpty()
                 when {
-                    response.isSuccessful -> SearchOutcome.Success(resultsFrom(bodyText, query.includeContent))
+                    response.isSuccessful -> SearchOutcome.Success(
+                        results = resultsFrom(bodyText, query.includeContent),
+                        images = if (query.includeImages) imagesFrom(bodyText) else emptyList(),
+                    )
                     response.code in QUOTA_STATUS_CODES ->
                         SearchOutcome.QuotaExceeded("Exa HTTP ${response.code}: ${errorMessage(bodyText)}")
                     else -> SearchOutcome.Failed("Exa HTTP ${response.code}: ${errorMessage(bodyText)}")
@@ -103,6 +107,16 @@ class ExaSearchBackend(
                 content = if (includeContent) result.text("text") else null,
                 publishedDate = result.text("publishedDate"),
             )
+        }
+    }
+
+    /** Exa has no picture search; many results name the main picture of their page. */
+    private fun imagesFrom(bodyText: String): List<ImageResult> {
+        val results = Json.parseToJsonElement(bodyText).jsonObject["results"]?.jsonArray.orEmpty()
+        return results.mapNotNull { element ->
+            val result = element.jsonObject
+            val imageUrl = result.text("image") ?: return@mapNotNull null
+            ImageResult(title = result.text("title").orEmpty(), imageUrl = imageUrl, pageUrl = result.text("url"))
         }
     }
 

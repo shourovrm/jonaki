@@ -1,6 +1,7 @@
 package app.jonaki.search.serper
 
 import app.jonaki.core.searchapi.Freshness
+import app.jonaki.core.searchapi.ImageResult
 import app.jonaki.core.searchapi.SearchBackend
 import app.jonaki.core.searchapi.SearchOutcome
 import app.jonaki.core.searchapi.SearchQuery
@@ -36,12 +37,26 @@ class SerperSearchBackend(
 ) : SearchBackend {
     override val name: String = "Serper"
 
-    override suspend fun search(query: SearchQuery): SearchOutcome = withContext(Dispatchers.IO) {
+    /** Google keeps pictures in a search of its own, so asking for them sends a second request. */
+    override suspend fun search(query: SearchQuery): SearchOutcome {
+        val body = requestBody(query)
+        val pages = request("/search", body) { bodyText -> SearchOutcome.Success(resultsFrom(bodyText)) }
+        if (!query.includeImages || pages !is SearchOutcome.Success) {
+            return pages
+        }
+        return request("/images", body) { bodyText -> pages.copy(images = imagesFrom(bodyText, query.count)) }
+    }
+
+    private suspend fun request(
+        path: String,
+        body: JsonObject,
+        readAnswer: (bodyText: String) -> SearchOutcome,
+    ): SearchOutcome = withContext(Dispatchers.IO) {
         val call = httpClient.newCall(
             Request.Builder()
-                .url(baseUrl.trimEnd('/') + "/search")
+                .url(baseUrl.trimEnd('/') + path)
                 .header("X-API-KEY", apiKey)
-                .post(requestBody(query).toString().toRequestBody("application/json".toMediaType()))
+                .post(body.toString().toRequestBody("application/json".toMediaType()))
                 .build(),
         )
         val cancelHandle = coroutineContext[Job]?.invokeOnCompletion { call.cancel() }
@@ -50,7 +65,7 @@ class SerperSearchBackend(
                 val bodyText = response.body?.string().orEmpty()
                 val message = "Serper HTTP ${response.code}: ${errorMessage(bodyText)}"
                 when {
-                    response.isSuccessful -> SearchOutcome.Success(resultsFrom(bodyText))
+                    response.isSuccessful -> readAnswer(bodyText)
                     isQuotaError(response.code, bodyText) -> SearchOutcome.QuotaExceeded(message)
                     else -> SearchOutcome.Failed(message)
                 }
@@ -87,6 +102,15 @@ class SerperSearchBackend(
                 snippet = result.text("snippet").orEmpty(),
                 publishedDate = result.text("date"),
             )
+        }
+    }
+
+    private fun imagesFrom(bodyText: String, count: Int): List<ImageResult> {
+        val images = Json.parseToJsonElement(bodyText).jsonObject["images"]?.jsonArray.orEmpty()
+        return images.take(count).mapNotNull { element ->
+            val image = element.jsonObject
+            val imageUrl = image.text("imageUrl") ?: return@mapNotNull null
+            ImageResult(title = image.text("title").orEmpty(), imageUrl = imageUrl, pageUrl = image.text("link"))
         }
     }
 

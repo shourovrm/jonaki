@@ -1,6 +1,7 @@
 package app.jonaki.search.exa
 
 import app.jonaki.core.searchapi.Freshness
+import app.jonaki.core.searchapi.ImageResult
 import app.jonaki.core.searchapi.SearchOutcome
 import app.jonaki.core.searchapi.SearchQuery
 import java.time.Clock
@@ -63,6 +64,16 @@ class ExaSearchBackendTest {
         assertEquals("ted.com", body["includeDomains"]!!.jsonArray[0].jsonPrimitive.content)
         assertEquals("2026-09-25T00:00:00Z", body["startPublishedDate"]!!.jsonPrimitive.content)
         assertTrue(body["contents"]!!.jsonObject.containsKey("text"))
+    }
+
+    @Test
+    fun aResultsMainPictureIsReturnedWhenAskedFor() = runBlocking {
+        val body = """{"results":[{"title":"DNS","url":"https://example.com/dns","image":"https://img.example/dns.png"},{"title":"No picture","url":"https://example.com/b"}]}"""
+        server.enqueue(MockResponse().setBody(body))
+
+        val outcome = backend.search(SearchQuery("dns", includeImages = true)) as SearchOutcome.Success
+
+        assertEquals(ImageResult("DNS", "https://img.example/dns.png", "https://example.com/dns"), outcome.images.single())
     }
 
     @Test

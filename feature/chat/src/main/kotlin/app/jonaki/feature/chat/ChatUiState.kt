@@ -493,6 +493,7 @@ fun approvalTitleResource(toolName: String): Int? = when (toolName) {
     "run_code" -> R.string.chat_approval_title_run_code
     "web_fetch" -> R.string.chat_approval_title_web_fetch
     "web_search" -> R.string.chat_approval_title_web_search
+    "save_web_image" -> R.string.chat_approval_title_save_web_image
     "youtube_summarize" -> R.string.chat_approval_title_youtube_summarize
     "delegate" -> R.string.chat_approval_title_delegate
     "phone" -> R.string.chat_approval_title_phone

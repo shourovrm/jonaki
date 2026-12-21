@@ -57,7 +57,7 @@ data class StepDetail(
             val arguments = parse(argumentsJson) ?: return StepDetail(query = null, target = null)
             return when (toolName) {
                 "web_search" -> StepDetail(query = arguments.text("query"), target = arguments.text("site"))
-                "web_fetch", "youtube_summarize" -> StepDetail(query = null, target = arguments.text("url")?.let(::withoutScheme))
+                "web_fetch", "save_web_image", "youtube_summarize" -> StepDetail(query = null, target = arguments.text("url")?.let(::withoutScheme))
                 "find_files", "search_files" -> StepDetail(query = null, target = arguments.text("pattern") ?: arguments.text("path"))
                 "share_file" -> StepDetail(query = null, target = shareFileTarget(arguments.text("action"), arguments.text("path"), words))
                 "export_pdf" -> StepDetail(query = null, target = exportPdfTarget(arguments.text("path"), arguments.text("output")))

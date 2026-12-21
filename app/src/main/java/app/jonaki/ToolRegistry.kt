@@ -30,6 +30,7 @@ import app.jonaki.tools.proposeskill.SkillProposalSink
 import app.jonaki.tools.readdocument.ReadDocumentTool
 import app.jonaki.tools.readfile.ReadFileTool
 import app.jonaki.tools.runcode.RunCodeTool
+import app.jonaki.tools.savewebimage.SaveWebImageTool
 import app.jonaki.tools.schedule.ScheduleTool
 import app.jonaki.tools.schedule.TaskScheduler
 import app.jonaki.tools.searchchats.ChatSearchStore
@@ -127,6 +128,7 @@ object ToolRegistry {
         }
         if (services.webAccessEnabled) {
             tools += WebFetchTool(services.pageRenderer, services.pdfSupport)
+            tools += SaveWebImageTool()
         }
         if (services.videoSummarizer != null) {
             tools += YouTubeSummarizeTool(services.videoSummarizer)

@@ -1,6 +1,7 @@
 package app.jonaki.search.serper
 
 import app.jonaki.core.searchapi.Freshness
+import app.jonaki.core.searchapi.ImageResult
 import app.jonaki.core.searchapi.SearchOutcome
 import app.jonaki.core.searchapi.SearchQuery
 import kotlinx.coroutines.runBlocking
@@ -44,6 +45,23 @@ class SerperSearchBackendTest {
     @After
     fun stopServer() {
         server.shutdown()
+    }
+
+    @Test
+    fun picturesComeFromASecondRequest() = runBlocking {
+        server.enqueue(MockResponse().setBody(documentedResponse))
+        server.enqueue(
+            MockResponse().setBody(
+                """{"images":[{"title":"DNS flow","imageUrl":"https://img.example/dns.png","link":"https://example.com/dns"}]}""",
+            ),
+        )
+
+        val outcome = backend.search(SearchQuery("dns", includeImages = true)) as SearchOutcome.Success
+
+        assertEquals(2, outcome.results.size)
+        assertEquals(ImageResult("DNS flow", "https://img.example/dns.png", "https://example.com/dns"), outcome.images.single())
+        assertEquals("/search", server.takeRequest().path)
+        assertEquals("/images", server.takeRequest().path)
     }
 
     @Test

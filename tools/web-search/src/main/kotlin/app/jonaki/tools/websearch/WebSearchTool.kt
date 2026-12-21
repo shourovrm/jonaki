@@ -1,6 +1,7 @@
 package app.jonaki.tools.websearch
 
 import app.jonaki.core.searchapi.Freshness
+import app.jonaki.core.searchapi.ImageResult
 import app.jonaki.core.searchapi.SearchBackend
 import app.jonaki.core.searchapi.SearchOutcome
 import app.jonaki.core.searchapi.SearchQuery
@@ -39,6 +40,7 @@ class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
             "from the conversation; the search service stores every query.",
         "To find YouTube videos, set site to youtube.com.",
         "Snippets are short; call web_fetch on a result's link to read the page.",
+        "To show a real picture or diagram, set include_images, then call save_web_image with an image address from the results.",
     )
 
     override val parameterSchema: JsonObject = buildJsonObject {
@@ -72,6 +74,10 @@ class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
                 put("type", "boolean")
                 put("description", "Also return page text, at most $MAX_PAGE_CHARACTERS characters per result")
             }
+            putJsonObject("include_images") {
+                put("type", "boolean")
+                put("description", "Also return addresses of pictures; only when a picture is needed, it can cost a second search")
+            }
         }
         putJsonArray("required") { add("query") }
     }
@@ -103,6 +109,7 @@ class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
             freshness = freshness,
             count = ((arguments["count"] as? JsonPrimitive)?.intOrNull ?: DEFAULT_COUNT).coerceIn(1, MAX_COUNT),
             includeContent = (arguments["include_content"] as? JsonPrimitive)?.booleanOrNull ?: false,
+            includeImages = (arguments["include_images"] as? JsonPrimitive)?.booleanOrNull ?: false,
         )
         return searchInOrder(query, context)
     }
@@ -112,7 +119,8 @@ class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
         for (backend in backends) {
             when (val outcome = backend.search(query)) {
                 is SearchOutcome.Success -> {
-                    val text = formatResults(backend.name, query, outcome.results, skippedBackends)
+                    val text = formatResults(backend.name, query, outcome.results, skippedBackends) +
+                        formatImages(backend.name, query, outcome.images)
                     return ToolOutput.success(context.outputLimiter.limit(text, MAX_OUTPUT_CHARACTERS, name))
                 }
                 is SearchOutcome.QuotaExceeded -> skippedBackends += SkippedBackend(backend.name, outcome.message)
@@ -148,6 +156,18 @@ class WebSearchTool(private val backends: List<SearchBackend>) : Tool {
             if (result.publishedDate != null) builder.append("   Published ${result.publishedDate}\n")
             if (result.snippet.isNotBlank()) builder.append("   ${result.snippet.trim()}\n")
             result.content?.let { content -> builder.append(pageText(content)) }
+        }
+        return builder.toString()
+    }
+
+    /** Every address stands on a line of its own, where the known-address check finds it for save_web_image. */
+    private fun formatImages(backendName: String, query: SearchQuery, images: List<ImageResult>): String {
+        if (!query.includeImages) return ""
+        if (images.isEmpty()) return "\nNo pictures from $backendName for this search.\n"
+        val builder = StringBuilder("\nPictures:\n")
+        for (image in images) {
+            builder.append("- ${image.title.ifBlank { "Untitled" }}\n  Image: ${image.imageUrl}\n")
+            if (image.pageUrl != null) builder.append("  Page: ${image.pageUrl}\n")
         }
         return builder.toString()
     }
