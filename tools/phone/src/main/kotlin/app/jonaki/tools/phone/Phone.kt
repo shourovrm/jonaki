@@ -30,6 +30,9 @@ interface Phone {
     suspend fun launchableApps(): PhoneAnswer<List<LaunchableApp>>
 
     suspend fun openApp(packageName: String): PhoneAnswer<Unit>
+
+    /** Opens [link] in the app that handles it: a web address, or a mailto: or smsto: link. */
+    suspend fun openLink(link: String): PhoneAnswer<Unit>
 }
 
 sealed interface PhoneAnswer<out T> {

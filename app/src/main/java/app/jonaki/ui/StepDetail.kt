@@ -32,6 +32,9 @@ data class StepDetail(
         val readClipboard: String,
         val copyToClipboard: String,
         val openApp: String,
+        val directions: String,
+        val message: String,
+        val email: String,
         val schedule: String,
         val cancelTask: String,
         val listTasks: String,
@@ -62,7 +65,7 @@ data class StepDetail(
                 "find_files", "search_files" -> StepDetail(query = null, target = arguments.text("pattern") ?: arguments.text("path"))
                 "share_file" -> StepDetail(query = null, target = shareFileTarget(arguments.text("action"), arguments.text("path"), words))
                 "export_pdf" -> StepDetail(query = null, target = exportPdfTarget(arguments.text("path"), arguments.text("output")))
-                "phone" -> StepDetail(query = null, target = phoneTarget(arguments, words))
+                "phone" -> StepDetail(query = null, target = phoneTarget(arguments, words), fullTarget = phoneDraft(arguments, words))
                 "schedule" -> StepDetail(query = null, target = scheduleTarget(arguments, words))
                 "mcp" -> mcpDetail(arguments)
                 "github" -> gitHubDetail(arguments)
@@ -94,7 +97,21 @@ data class StepDetail(
             "clipboard_read" -> words.readClipboard
             "clipboard_write" -> words.copyToClipboard
             "open_app" -> labelled(words.openApp, arguments.text("app"))
+            "directions" -> labelled(words.directions, arguments.text("to"))
+            "message" -> labelled(words.message, arguments.text("to") ?: arguments.text("text"))
+            "email" -> labelled(words.email, arguments.text("to") ?: arguments.text("title"))
             else -> null
+        }
+
+        /** The approval card shows the whole message or email that another app will be given. */
+        private fun phoneDraft(arguments: JsonObject, words: Words): String? {
+            val label = when (arguments.text("action")) {
+                "message" -> words.message
+                "email" -> words.email
+                else -> return null
+            }
+            val heading = labelled(label, arguments.text("to"))
+            return listOfNotNull(heading, arguments.text("title"), arguments.text("text")).joinToString("\n\n")
         }
 
         private fun scheduleTarget(arguments: JsonObject, words: Words): String? = when (arguments.text("action")) {
@@ -219,6 +236,9 @@ fun stepDetailWords(
         readClipboard = resources.getString(R.string.step_read_clipboard),
         copyToClipboard = resources.getString(R.string.step_copy_to_clipboard),
         openApp = resources.getString(R.string.step_open_app),
+        directions = resources.getString(R.string.step_directions),
+        message = resources.getString(R.string.step_message),
+        email = resources.getString(R.string.step_email),
         schedule = resources.getString(R.string.step_schedule),
         cancelTask = resources.getString(R.string.step_cancel_task),
         listTasks = resources.getString(R.string.step_list_tasks),

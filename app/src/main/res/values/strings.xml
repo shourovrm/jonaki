@@ -66,6 +66,9 @@
     <string name="step_read_clipboard">Read clipboard</string>
     <string name="step_copy_to_clipboard">Copy to clipboard</string>
     <string name="step_open_app">Open app</string>
+    <string name="step_directions">Directions</string>
+    <string name="step_message">Message</string>
+    <string name="step_email">Email</string>
     <string name="step_schedule">Schedule</string>
     <string name="step_cancel_task">Cancel task</string>
     <string name="step_list_tasks">List tasks</string>

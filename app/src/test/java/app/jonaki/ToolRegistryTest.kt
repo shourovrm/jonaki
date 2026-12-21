@@ -101,6 +101,8 @@ class ToolRegistryTest {
         override suspend fun launchableApps(): PhoneAnswer<List<LaunchableApp>> = unused
 
         override suspend fun openApp(packageName: String): PhoneAnswer<Unit> = unused
+
+        override suspend fun openLink(link: String): PhoneAnswer<Unit> = unused
     }
 
     private val taskScheduler = object : TaskScheduler {

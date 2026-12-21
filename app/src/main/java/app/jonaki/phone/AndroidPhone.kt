@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import app.jonaki.files.VisibleActivity
 import app.jonaki.tools.phone.CalendarEvent
 import app.jonaki.tools.phone.LaunchableApp
@@ -105,6 +106,16 @@ class AndroidPhone(
             is VisibleActivity.Answer.Result -> PhoneAnswer.Done(Unit)
             VisibleActivity.Answer.NotOnScreen -> PhoneAnswer.AppNotOnScreen
             VisibleActivity.Answer.NoAppToHandle -> PhoneAnswer.Failed("$packageName could not be opened")
+        }
+    }
+
+    /** SENDTO reaches only mail and message apps, so a draft cannot open in some other app that takes any link. */
+    override suspend fun openLink(link: String): PhoneAnswer<Unit> {
+        val action = if (link.startsWith("https://")) Intent.ACTION_VIEW else Intent.ACTION_SENDTO
+        return when (visibleActivity.start(Intent(action, Uri.parse(link)))) {
+            is VisibleActivity.Answer.Result -> PhoneAnswer.Done(Unit)
+            VisibleActivity.Answer.NotOnScreen -> PhoneAnswer.AppNotOnScreen
+            VisibleActivity.Answer.NoAppToHandle -> PhoneAnswer.Failed("no app on the phone can open this")
         }
     }
 

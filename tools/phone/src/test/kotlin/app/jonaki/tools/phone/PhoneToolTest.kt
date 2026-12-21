@@ -30,6 +30,7 @@ class PhoneToolTest {
         var clipboard = ""
         var apps = emptyList<LaunchableApp>()
         val openedPackages = mutableListOf<String>()
+        val openedLinks = mutableListOf<String>()
 
         private fun <T> answer(value: T): PhoneAnswer<T> = denial ?: PhoneAnswer.Done(value)
 
@@ -71,6 +72,12 @@ class PhoneToolTest {
             openedPackages += packageName
             return PhoneAnswer.Done(Unit)
         }
+
+        override suspend fun openLink(link: String): PhoneAnswer<Unit> {
+            denial?.let { return it }
+            openedLinks += link
+            return PhoneAnswer.Done(Unit)
+        }
     }
 
     private val dhaka = ZoneId.of("Asia/Dhaka")
@@ -102,7 +109,7 @@ class PhoneToolTest {
 
         assertEquals(SideEffect.READ_ONLY, costOf("calendar_list"))
         assertEquals(SideEffect.READ_ONLY, costOf("clipboard_read"))
-        for (action in listOf("calendar_add", "notify", "clipboard_write", "open_app")) {
+        for (action in listOf("calendar_add", "notify", "clipboard_write", "open_app", "directions", "message", "email")) {
             assertEquals(action, SideEffect.CHANGES, costOf(action))
         }
     }
@@ -273,26 +280,62 @@ class PhoneToolTest {
     @Test
     fun onlyTheReminderIsReversible() {
         assertEquals(SideEffect.CHANGES_REVERSIBLE, tool.sideEffectOf(callOf("reminder")))
-        for (action in listOf("calendar_add", "notify", "clipboard_write", "open_app")) {
+        for (action in listOf("calendar_add", "notify", "clipboard_write", "open_app", "directions", "message", "email")) {
             assertEquals(action, SideEffect.CHANGES, tool.sideEffectOf(callOf(action)))
         }
     }
 
     @Test
-    fun theCalendarEventAndTheClipboardSendDataOutAndTheRestDoNot() {
-        val sendingOut = listOf("calendar_list", "calendar_add", "reminder", "notify", "clipboard_read", "clipboard_write", "open_app")
+    fun whatAnotherAppIsGivenSendsDataOutAndTheRestDoesNot() {
+        val sendingOut = listOf("calendar_list", "calendar_add", "reminder", "notify", "clipboard_read", "clipboard_write", "open_app", "directions", "message", "email")
             .filter { action -> tool.sendsOutOf(callOf(action)) }
 
-        assertEquals(listOf("calendar_add", "clipboard_write"), sendingOut)
+        assertEquals(listOf("calendar_add", "clipboard_write", "directions", "message", "email"), sendingOut)
     }
 
     @Test
     fun noActionIsVeryRiskyYet() {
-        assertTrue(listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app").none { action -> tool.isVeryRiskyOf(callOf(action)) })
+        assertTrue(listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email").none { action -> tool.isVeryRiskyOf(callOf(action)) })
     }
 
     @Test
     fun theChangingActionsCanBeNamedByARule() {
-        assertEquals(listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app"), tool.ruleActions)
+        assertEquals(listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email"), tool.ruleActions)
+    }
+
+    @Test
+    fun directionsOpenTheRouteToThePlace() {
+        val output = run("action" to "directions", "to" to "Dhaka Airport & Metro")
+
+        assertFalse(output.text, output.isError)
+        assertEquals("https://www.google.com/maps/dir/?api=1&destination=Dhaka%20Airport%20%26%20Metro", phone.openedLinks.single())
+    }
+
+    @Test
+    fun aMessageIsFilledInForSmsOrWhatsAppAndSaidToBeUnsent() {
+        val output = run("action" to "message", "to" to "+880 1711-000000", "text" to "On my way")
+        run("action" to "message", "to" to "+8801711000000", "text" to "On my way", "app" to "WhatsApp")
+        run("action" to "message", "text" to "Hi")
+
+        assertTrue(output.text, output.text.contains("not sent"))
+        assertEquals(
+            listOf("smsto:+8801711000000?body=On%20my%20way", "https://wa.me/8801711000000?text=On%20my%20way", "smsto:?body=Hi"),
+            phone.openedLinks,
+        )
+    }
+
+    @Test
+    fun aMessageToANameToAnUnknownAppOrWithoutCountryCodeIsRefused() {
+        assertTrue(run("action" to "message", "to" to "Mum", "text" to "Hi").isError)
+        assertTrue(run("action" to "message", "text" to "Hi", "app" to "Signal").isError)
+        assertTrue(run("action" to "message", "to" to "01711000000", "text" to "Hi", "app" to "WhatsApp").isError)
+        assertTrue(phone.openedLinks.isEmpty())
+    }
+
+    @Test
+    fun anEmailAddressCannotAddAnotherRecipient() {
+        run("action" to "email", "to" to "a@b.org?bcc=x@y.org", "title" to "Hello", "text" to "Line 1\nLine 2")
+
+        assertEquals("mailto:a%40b.org%3Fbcc%3Dx%40y.org?subject=Hello&body=Line%201%0ALine%202", phone.openedLinks.single())
     }
 }

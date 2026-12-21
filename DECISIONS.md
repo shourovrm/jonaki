@@ -3409,3 +3409,13 @@ gemini-3.8-flash gave no answer in 175 s for a 19-minute video and 503 for an
 first, a hanging call used up the tool's 180 s before Lite had a turn. So the
 two swap places: Lite with the retries of D-190, then Flash once.
 gemini-3.1-flash-lite answered 503 both times.
+
+## D-218 · 2026-12-22 · Phone tool: directions, a message and an email filled in — proposed
+User ask: "yes, add the direct actions first", instead of letting Jonaki tap
+in other apps, which D-020 rules out. directions opens the route in Google
+Maps; message opens SMS or WhatsApp with the text filled in; email opens the
+mail app the same way. Jonaki never sends: the user checks and taps Send, so
+D-020's "Never: SMS" (reading or sending) still holds. All three ask first
+and count as sending data out, because another app gets the text. They use
+links (a web address, smsto:, mailto:), so no new permission. Alarms wait:
+Android wants the permission SET_ALARM for them.

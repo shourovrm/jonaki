@@ -97,7 +97,7 @@ class StepDetailTest {
         assertEquals("A boat", StepDetail.of("generate_video", """{"prompt":"A boat"}""", englishStepWords).target)
 
         val words = StepDetail.Words(
-            readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "",
+            readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "", directions = "", message = "", email = "",
             schedule = "", cancelTask = "", listTasks = "", toDownloads = "", saveAs = "", share = "", toLinkedFolder = "",
             listLinkedFolder = "", fromLinkedFolder = "", lineCount = { "" },
             video = VideoStepText(
@@ -121,7 +121,7 @@ class StepDetailTest {
 
         // With no model in the call, the first vector model is named, not the raster default.
         val words = StepDetail.Words(
-            readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "",
+            readCalendar = "", addToCalendar = "", reminder = "", notify = "", readClipboard = "", copyToClipboard = "", openApp = "", directions = "", message = "", email = "",
             schedule = "", cancelTask = "", listTasks = "", toDownloads = "", saveAs = "", share = "", toLinkedFolder = "",
             listLinkedFolder = "", fromLinkedFolder = "", lineCount = { lines -> "$lines lines" },
             defaultImageModel = "openrouter:flux",

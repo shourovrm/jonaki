@@ -26,7 +26,8 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 /**
- * Calendar, reminders, notifications, the clipboard and opening apps (D-020).
+ * Calendar, reminders, notifications, the clipboard and opening apps (D-020),
+ * also with a route, a message or an email filled in (D-218).
  * Reading the calendar and the clipboard runs at once; every other action
  * changes something outside the app and asks the user first (D-096).
  */
@@ -37,11 +38,13 @@ class PhoneTool(
     override val name: String = "phone"
 
     override val promptLine: String =
-        "phone: read or add calendar events, set reminders, post a notification, read or set the clipboard, open an app"
+        "phone: read or add calendar events, set reminders, post a notification, read or set the clipboard, open an app, " +
+            "show directions, fill in a message or email for the user to send"
 
     override val guidelines: List<String> = listOf(
         "phone times are the user's local time, for example 2026-10-04T08:00; a reminder may use in_minutes instead.",
         "A phone reminder is a notification at a time; to have the agent do work at a time, use schedule.",
+        "phone message and email only fill in a draft: say that the user still has to send it, never that it was sent.",
     )
 
     override val parameterSchema: JsonObject = buildJsonObject {
@@ -66,12 +69,12 @@ class PhoneTool(
             putJsonObject("all_day") { put("type", "boolean") }
             putJsonObject("title") {
                 put("type", "string")
-                put("description", "calendar_add, notify")
+                put("description", "calendar_add, notify; email: the subject")
             }
             putJsonObject("location") { put("type", "string") }
             putJsonObject("text") {
                 put("type", "string")
-                put("description", "reminder, notify, clipboard_write; calendar_add: the event's notes")
+                put("description", "reminder, notify, clipboard_write, message, email; calendar_add: the event's notes")
             }
             putJsonObject("at") {
                 put("type", "string")
@@ -83,7 +86,15 @@ class PhoneTool(
             }
             putJsonObject("app") {
                 put("type", "string")
-                put("description", "open_app: the app's name as shown on the phone, or its package name")
+                put("description", "open_app: the app's name as shown on the phone, or its package name; message: WhatsApp (default is SMS)")
+            }
+            putJsonObject("to") {
+                put("type", "string")
+                put(
+                    "description",
+                    "directions: the place or address; message: phone number, with country code for WhatsApp; email: address. " +
+                        "Leave it out of a message or email to let the user pick the contact",
+                )
             }
         }
         putJsonArray("required") { add("action") }
@@ -105,17 +116,21 @@ class PhoneTool(
 
     /**
      * A calendar event may sync to an account and the clipboard is readable
-     * by every app; a notification and opening an app send no data anywhere.
+     * by every app; directions, a message and an email hand their text to
+     * another app. A notification and opening an app send no data anywhere.
      */
     override fun sendsOutOf(arguments: JsonObject): Boolean {
         val action = Action.fromArgument(arguments.stringArgument("action"))
-        return action == Action.CALENDAR_ADD || action == Action.CLIPBOARD_WRITE
+        return when (action) {
+            Action.CALENDAR_ADD, Action.CLIPBOARD_WRITE, Action.DIRECTIONS, Action.MESSAGE, Action.EMAIL -> true
+            else -> false
+        }
     }
 
     override fun actionOf(arguments: JsonObject): String? = arguments.stringArgument("action")
 
     override val ruleActions: List<String> =
-        listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app")
+        listOf("calendar_add", "reminder", "notify", "clipboard_write", "open_app", "directions", "message", "email")
 
     override val requiredCapabilities: Set<Capability> = emptySet()
 
@@ -130,6 +145,9 @@ class PhoneTool(
         CLIPBOARD_READ("clipboard_read"),
         CLIPBOARD_WRITE("clipboard_write"),
         OPEN_APP("open_app"),
+        DIRECTIONS("directions"),
+        MESSAGE("message"),
+        EMAIL("email"),
         ;
 
         companion object {
@@ -147,6 +165,9 @@ class PhoneTool(
             Action.CLIPBOARD_READ -> clipboardRead(context)
             Action.CLIPBOARD_WRITE -> clipboardWrite(arguments)
             Action.OPEN_APP -> openApp(arguments.stringArgument("app")?.trim().orEmpty())
+            Action.DIRECTIONS -> directions(arguments)
+            Action.MESSAGE -> message(arguments)
+            Action.EMAIL -> email(arguments)
             null -> {
                 val whatFailed = if (actionArgument == null) "argument action is missing" else "action $actionArgument is unknown"
                 ToolOutput.error(whatFailed, "Use one of: ${Action.entries.joinToString(", ") { it.argument }}.")
@@ -357,6 +378,59 @@ class PhoneTool(
             is PhoneAnswer.Done -> ToolOutput.success("Opened ${app.label}.")
             else -> errorFor(answer, "apps")
         }
+    }
+
+    private suspend fun directions(arguments: JsonObject): ToolOutput {
+        val place = arguments.stringArgument("to")?.trim().orEmpty()
+        if (place.isEmpty()) {
+            return ToolOutput.error("argument to is missing", "Give the place or address to go to.")
+        }
+        return when (val answer = phone.openLink(PhoneLinks.directions(place))) {
+            is PhoneAnswer.Done -> ToolOutput.success("Opened directions to $place. The user starts the navigation there.")
+            else -> errorFor(answer, "maps")
+        }
+    }
+
+    private suspend fun message(arguments: JsonObject): ToolOutput {
+        val text = arguments.stringArgument("text")?.trim().orEmpty()
+        if (text.isEmpty()) {
+            return ToolOutput.error("argument text is missing", "Give the text of the message.")
+        }
+        val recipient = arguments.stringArgument("to")?.trim()?.takeIf { it.isNotEmpty() }
+        val number = recipient?.let(PhoneLinks::phoneNumber)
+        if (recipient != null && number == null) {
+            return ToolOutput.error("$recipient is not a phone number", "Give a number, or leave to out so that the user picks the contact.")
+        }
+        val app = arguments.stringArgument("app")?.trim().orEmpty().lowercase()
+        val link = when (app) {
+            "", "sms" -> PhoneLinks.sms(number, text)
+            "whatsapp" -> {
+                if (number != null && number.startsWith("0")) {
+                    return ToolOutput.error("$number has no country code", "Give the number with its country code, for example +8801711000000.")
+                }
+                PhoneLinks.whatsApp(number, text)
+            }
+            else -> return ToolOutput.error("message cannot fill in a message in $app", "Use WhatsApp, or leave app out for SMS.")
+        }
+        return draftOutput(phone.openLink(link), "message")
+    }
+
+    private suspend fun email(arguments: JsonObject): ToolOutput {
+        val text = arguments.stringArgument("text")?.trim().orEmpty()
+        if (text.isEmpty()) {
+            return ToolOutput.error("argument text is missing", "Give the text of the email.")
+        }
+        val address = arguments.stringArgument("to")?.trim()?.takeIf { it.isNotEmpty() }
+        if (address != null && !address.contains('@')) {
+            return ToolOutput.error("$address is not an email address", "Give an address, or leave to out so that the user picks it.")
+        }
+        val subject = arguments.stringArgument("title")?.trim().orEmpty()
+        return draftOutput(phone.openLink(PhoneLinks.email(address, subject, text)), "email")
+    }
+
+    private fun draftOutput(answer: PhoneAnswer<Unit>, kind: String): ToolOutput = when (answer) {
+        is PhoneAnswer.Done -> ToolOutput.success("Opened the $kind, filled in. It is not sent: the user checks it and taps Send.")
+        else -> errorFor(answer, "other apps")
     }
 
     private fun unreadableTime(argumentName: String, value: String): ToolOutput {
