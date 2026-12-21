@@ -60,7 +60,7 @@ class StepDetailTest {
     fun aDraftShowsItsWholeTextAndAnAlarmItsTime() {
         val email = StepDetail.of("phone", """{"action":"email","to":"a@b.org","title":"Hi","text":"See you"}""", englishStepWords)
         assertEquals("Email: a@b.org\n\nHi\n\nSee you", email.approvalText)
-        assertEquals("Alarm: 07:00 · Wake up", StepDetail.of("phone", """{"action":"alarm","at":"07:00","in_minutes":0,"text":"Wake up"}""", englishStepWords).target)
+        assertEquals("Alarm: 2026-10-04 07:00 · Wake up", StepDetail.of("phone", """{"action":"alarm","at":"2026-10-04T07:00","in_minutes":0,"text":"Wake up"}""", englishStepWords).target)
         assertEquals("Alarm: 20 min", StepDetail.of("phone", """{"action":"alarm","in_minutes":20}""", englishStepWords).target)
     }
 

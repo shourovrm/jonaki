@@ -105,9 +105,9 @@ data class StepDetail(
             else -> null
         }
 
-        /** "07:00 · Wake up", or "20 min" for an alarm that many minutes ahead. */
+        /** "2026-10-04 07:00 · Wake up", or "20 min" for an alarm that many minutes ahead. */
         private fun alarmSubject(arguments: JsonObject): String? {
-            val time = arguments.text("at") ?: arguments.text("in_minutes")?.let { minutes -> "$minutes min" }
+            val time = arguments.text("at")?.replace('T', ' ') ?: arguments.text("in_minutes")?.let { minutes -> "$minutes min" }
             return listOfNotNull(time, arguments.text("text")).joinToString(" · ").ifEmpty { null }
         }
 
