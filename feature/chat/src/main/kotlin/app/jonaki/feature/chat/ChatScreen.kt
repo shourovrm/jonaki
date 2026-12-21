@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
@@ -64,7 +65,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +72,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -605,15 +606,17 @@ private fun MessageList(
     onUseModel: (String) -> Unit,
     onSendQuiz: (String) -> Unit,
 ) {
-    // Follow the stream only while the user is at the bottom; scrolling up to
-    // read earlier steps must not be undone by the next chunk.
-    // This is read after the new items are laid out, so "at the bottom" allows
-    // for the few rows one update adds (a run block replacing the caret plus an
-    // approval card).
-    val nearBottom by remember {
-        derivedStateOf {
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            lastVisible >= listState.layoutInfo.totalItemsCount - ROWS_ONE_UPDATE_CAN_ADD
+    // Follow the stream until the user drags the list, and again once they are back at its end.
+    // Which row is visible does not tell: while a long answer grows, its row stays the last one.
+    var followsEnd by remember { mutableStateOf(false) }
+    val isDragged by listState.interactionSource.collectIsDraggedAsState()
+    LaunchedEffect(listState) {
+        snapshotFlow { isDragged to isAtEnd(listState) }.collect { (dragged, atEnd) ->
+            if (dragged) {
+                followsEnd = false
+            } else if (atEnd) {
+                followsEnd = true
+            }
         }
     }
     // A list the app kept while a file viewer was in front is already placed; only a new one jumps to the end.
@@ -631,9 +634,10 @@ private fun MessageList(
             openedAtBottom = true
             return@LaunchedEffect
         }
-        if (!openedAtBottom || nearBottom) {
-            listState.scrollToItem(items.lastIndex, scrollOffset = Int.MAX_VALUE)
+        if (!openedAtBottom || followsEnd) {
             openedAtBottom = true
+            followsEnd = true
+            listState.scrollToItem(items.lastIndex, scrollOffset = Int.MAX_VALUE)
         }
     }
     LazyColumn(
@@ -684,7 +688,9 @@ private fun MessageList(
     }
 }
 
-private const val ROWS_ONE_UPDATE_CAN_ADD = 4
+/** A list that is not laid out yet cannot scroll either, but it is not at its end. */
+private fun isAtEnd(listState: LazyListState): Boolean =
+    listState.layoutInfo.totalItemsCount > 0 && !listState.canScrollForward
 
 /**
  * Calls [onDrawn] each time the content is drawn while [enabled]. The draw pass
