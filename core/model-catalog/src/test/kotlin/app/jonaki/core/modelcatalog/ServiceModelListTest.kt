@@ -82,7 +82,7 @@ class ServiceModelListTest {
         server.enqueue(MockResponse().setBody(openAiList))
         val catalog = catalog()
 
-        catalog.refreshServiceModels("openai", server.url("/v1").toString(), apiKey = "sk-test")
+        catalog.refreshServiceModels("openai", server.url("/v1/models").toString(), apiKey = "sk-test")
 
         val request = server.takeRequest()
         assertEquals("/v1/models", request.path)
@@ -100,7 +100,7 @@ class ServiceModelListTest {
         server.enqueue(MockResponse().setBody("""{"data":[{"id":"llama3.2:latest"}]}"""))
         val catalog = catalog()
 
-        catalog.refreshServiceModels("ollama-local", server.url("/v1").toString(), apiKey = null)
+        catalog.refreshServiceModels("ollama-local", server.url("/v1/models").toString(), apiKey = null)
 
         assertNull(server.takeRequest().getHeader("Authorization"))
         assertTrue(catalog.models("ollama-local").any { model -> model.modelId == "llama3.2:latest" })
@@ -109,7 +109,7 @@ class ServiceModelListTest {
     @Test
     fun theListSurvivesARestartThroughItsCacheFile() = runBlocking {
         server.enqueue(MockResponse().setBody(openAiList))
-        catalog().refreshServiceModels("openai", server.url("/v1").toString(), apiKey = "sk-test")
+        catalog().refreshServiceModels("openai", server.url("/v1/models").toString(), apiKey = "sk-test")
 
         val restarted = catalog()
 
@@ -121,9 +121,9 @@ class ServiceModelListTest {
         server.enqueue(MockResponse().setBody(openAiList))
         server.enqueue(MockResponse().setResponseCode(401))
         val catalog = catalog()
-        catalog.refreshServiceModels("openai", server.url("/v1").toString(), apiKey = "sk-test")
+        catalog.refreshServiceModels("openai", server.url("/v1/models").toString(), apiKey = "sk-test")
 
-        catalog.refreshServiceModels("openai", server.url("/v1").toString(), apiKey = "sk-wrong")
+        catalog.refreshServiceModels("openai", server.url("/v1/models").toString(), apiKey = "sk-wrong")
 
         assertTrue(catalog.models("openai").any { model -> model.modelId == "gpt-brand-new" })
     }

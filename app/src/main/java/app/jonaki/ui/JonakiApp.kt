@@ -2242,12 +2242,17 @@ private fun imageServiceHint(service: ImageService): String = when (service) {
 }
 
 /**
- * Asks the service's GET /models when it has one. A service that needs a
- * key is asked only once one is saved; Ollama Cloud lists its models to anyone.
+ * Asks the service for its model list when it has one. A service that needs a
+ * key is asked only once one is saved; a public list and Ollama Cloud's answer anyone.
  */
 private suspend fun refreshServiceModels(application: JonakiApplication, service: ChatService) {
     val preset = ChatProviders.presetOrNull(service) ?: return
     if (!preset.listsModels) {
+        return
+    }
+    val publicListUrl = preset.publicModelListUrl
+    if (publicListUrl != null) {
+        application.catalog.refreshServiceModels(service.key, publicListUrl, apiKey = null)
         return
     }
     val apiKey = service.secret?.let { secret -> withContext(Dispatchers.IO) { application.secrets.read(secret) } }
@@ -2255,7 +2260,7 @@ private suspend fun refreshServiceModels(application: JonakiApplication, service
     if (apiKey == null && !mayListWithoutKey) {
         return
     }
-    application.catalog.refreshServiceModels(service.key, preset.baseUrl, apiKey, preset.modelListQuery)
+    application.catalog.refreshServiceModels(service.key, preset.baseUrl.trimEnd('/') + "/models", apiKey)
 }
 
 /** "Ollama on this network" is a phrase rather than a brand, so it follows the app's language. */
@@ -2279,6 +2284,7 @@ internal fun hintFor(service: ChatService): String = when (service) {
     ChatService.MINIMAX -> "minimax.io"
     ChatService.QWEN -> "modelstudio.console.alibabacloud.com"
     ChatService.NANOGPT -> "nano-gpt.com"
+    ChatService.ANONROUTER -> "anonrouter.ai"
     ChatService.CHATGPT -> "Sign in with your ChatGPT plan"
     ChatService.CLAUDE -> "Sign in with your Claude plan"
     ChatService.JONAKI_FREE -> "Jonaki"

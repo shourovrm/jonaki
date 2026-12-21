@@ -16,8 +16,8 @@ data class ProviderPreset(
     val thinkingField: ThinkingField = ThinkingField.NONE,
     /** The service answers GET <baseUrl>/models in the OpenAI format, so the model picker can list its ids (D-105). */
     val listsModels: Boolean = false,
-    /** Added to the list's address where the service then also tells each model's price and context window. */
-    val modelListQuery: String = "",
+    /** A public list that also tells each model's price and context window; asked without the key, instead of <baseUrl>/models. */
+    val publicModelListUrl: String? = null,
 )
 
 enum class ThinkingField {
@@ -116,7 +116,18 @@ object ProviderPresets {
         defaultModel = "z-ai/glm-5.3-flash",
         thinkingField = ThinkingField.OPENAI,
         listsModels = true,
-        modelListQuery = "?detailed=true",
+        publicModelListUrl = "https://api.nano-gpt.com/api/v1/models?detailed=true",
+    )
+
+    /** Resells many services' models without asking who the user is (D-211). */
+    val anonRouter = ProviderPreset(
+        key = "anonrouter",
+        displayName = "AnonRouter",
+        baseUrl = "https://api.anonrouter.ai/v1",
+        defaultModel = "z-ai/glm-5.3-flash",
+        thinkingField = ThinkingField.OPENAI,
+        listsModels = true,
+        publicModelListUrl = "https://control.anonrouter.ai/v1/catalog/models",
     )
 
     /**
@@ -143,6 +154,7 @@ object ProviderPresets {
         miniMax,
         qwen,
         nanoGpt,
+        anonRouter,
         jonakiFree,
     )
 }

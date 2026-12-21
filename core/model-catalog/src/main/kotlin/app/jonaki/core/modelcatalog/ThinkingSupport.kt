@@ -7,7 +7,7 @@ object ThinkingSupport {
     fun isSupported(modelKey: String, info: ModelInfo?): Boolean {
         val modelId = ModelKey.modelOf(modelKey)
         return when (ModelKey.serviceOf(modelKey)) {
-            "openrouter", "nanogpt" -> info?.supportsThinkingLevel == true
+            "openrouter", "nanogpt", "anonrouter" -> info?.supportsThinkingLevel == true
             "gemini" -> modelId.startsWith("gemini-3") || modelId.startsWith("gemini-2.5")
             "openai" -> openAiReasoningModels.any { prefix -> modelId.startsWith(prefix) }
             // Every model a ChatGPT plan serves takes an effort from none to high (checked 2026-12-18).

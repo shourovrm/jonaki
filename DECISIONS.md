@@ -3317,3 +3317,15 @@ a web page could then steer the model into sending data unseen.
 A stored choice wins over the default, and Settings stores every value at the
 first change, so an app already in use is switched in Settings.
 A stored mode that cannot be read still falls back to Ask.
+
+## D-211 · 2026-12-21 · AnonRouter as a chat service — proposed
+User ask. AnonRouter is a preset of providers/openai-compatible
+(api.anonrouter.ai/v1, one key). Models and prices come from its public
+catalog, a format of its own that AnonRouterModels reads; the key is not sent
+there. NanoGPT's list is public too, so both now load before a key is saved.
+Limits: no balance in Settings, since it needs a separate management key. A
+route marked "anonymous" hides who asks, but its provider still reads the
+prompt; the app does not show that mark. The catalog called itself stale on
+2026-12-21, so a price can be behind. AnonRouter's privacy claims are its own;
+no independent check of them was found, and the service is about four months old.
+Outcome: unit tests only; no key existed yet, so no chat was run.

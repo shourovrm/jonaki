@@ -46,17 +46,17 @@ class ModelCatalog(
     }
 
     /**
-     * Downloads [serviceKey]'s model list from `<baseUrl>/models`, sending
+     * Downloads [serviceKey]'s model list from [listUrl], sending
      * [apiKey] as a bearer token when there is one. Listing is free on every
      * service that offers it. A failure keeps the last list.
      */
-    suspend fun refreshServiceModels(serviceKey: String, baseUrl: String, apiKey: String?, listQuery: String = "") {
-        val requestBuilder = Request.Builder().url(baseUrl.trimEnd('/') + "/models" + listQuery)
+    suspend fun refreshServiceModels(serviceKey: String, listUrl: String, apiKey: String?) {
+        val requestBuilder = Request.Builder().url(listUrl)
         if (apiKey != null) {
             requestBuilder.header("Authorization", "Bearer $apiKey")
         }
         val body = download(requestBuilder.build()) ?: return
-        val models = ServiceModelList.parse(serviceKey, body)
+        val models = parseList(serviceKey, body)
         if (models.isEmpty()) {
             return
         }
@@ -107,8 +107,11 @@ class ModelCatalog(
     private fun listedModelsOf(serviceKey: String): List<ModelInfo> =
         listedModels.getOrPut(serviceKey) {
             val file = serviceListFile(serviceKey)
-            if (file.exists()) ServiceModelList.parse(serviceKey, runCatching { file.readText() }.getOrDefault("")) else emptyList()
+            if (file.exists()) parseList(serviceKey, runCatching { file.readText() }.getOrDefault("")) else emptyList()
         }
+
+    private fun parseList(serviceKey: String, json: String): List<ModelInfo> =
+        if (serviceKey == AnonRouterModels.SERVICE_KEY) AnonRouterModels.parse(json) else ServiceModelList.parse(serviceKey, json)
 
     private fun serviceListFile(serviceKey: String): File = File(cacheFile.parentFile, "models-$serviceKey.json")
 
