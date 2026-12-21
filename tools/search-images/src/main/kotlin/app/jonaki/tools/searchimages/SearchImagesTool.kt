@@ -44,6 +44,8 @@ class SearchImagesTool(private val apiUrl: String = "https://commons.wikimedia.o
             "of its labels (en, bn, fr), and numbered labels are useless without their key.",
         "Save the best match with save_web_image. If nothing fits, web_search with include_images covers software, " +
             "products and news; a loosely related picture is worse than none.",
+        "When a saved picture turns out unfit, try the next result. Never replace it with generate_image, which costs " +
+            "money, unless the user asked for a new picture.",
     )
 
     override val parameterSchema: JsonObject = buildJsonObject {

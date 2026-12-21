@@ -3317,6 +3317,10 @@ a web page could then steer the model into sending data unseen.
 A stored choice wins over the default, and Settings stores every value at the
 first change, so an app already in use is switched in Settings.
 A stored mode that cannot be read still falls back to Ask.
+Outcome: A059, GPT-6 Luna, a lesson with picture, quiz and PDF in Auto: saving
+the picture and the PDF showed no card. One card came, for generate_image,
+which costs money: Luna found the free diagram unfit. search_images now tells
+it to try another free picture instead.
 
 ## D-211 · 2026-12-21 · AnonRouter as a chat service — proposed
 User ask. AnonRouter is a preset of providers/openai-compatible
