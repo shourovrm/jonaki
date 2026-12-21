@@ -17,7 +17,7 @@ import kotlinx.serialization.json.intOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** One model of OpenRouter's image model list. The list carries no prices. */
+/** One model of an image service's list, OpenRouter's or AnonRouter's. */
 data class ImageModelInfo(
     /** For example "black-forest-labs/flux.2-klein-4b". */
     val id: String,
@@ -32,6 +32,8 @@ data class ImageModelInfo(
     val resolutionValues: List<String>? = null,
     /** The range of the model's `input_references` parameter (reference pictures); null when it does not declare one. */
     val referenceRange: IntRange? = null,
+    /** AnonRouter names the price in its list (D-216); null for OpenRouter, whose prices are asked for one by one. */
+    val usdPerImage: Double? = null,
 )
 
 /** What one model charges, from its endpoints answer. */
@@ -176,7 +178,7 @@ object OpenRouterImageModels {
     private fun rootOf(json: String): JsonObject? =
         runCatching { Json.parseToJsonElement(json) as? JsonObject }.getOrNull()
 
-    private sealed interface Answer {
+    internal sealed interface Answer {
         data class Body(val text: String) : Answer
 
         data class Problem(val reason: String) : Answer
@@ -188,7 +190,7 @@ object OpenRouterImageModels {
      * because OkHttp's dispatcher allows only five calls at once to one
      * host, and the caller sets its own limit.
      */
-    private suspend fun get(httpClient: OkHttpClient, url: String): Answer = withContext(Dispatchers.IO) {
+    internal suspend fun get(httpClient: OkHttpClient, url: String): Answer = withContext(Dispatchers.IO) {
         val call = httpClient.newCall(Request.Builder().url(url).build())
         // The handler runs on the thread that cancels, while this thread is blocked in execute().
         suspendCancellableCoroutine { continuation ->

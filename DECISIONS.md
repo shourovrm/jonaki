@@ -3378,3 +3378,12 @@ quality asked for, so one model is offered and no quality is sent. It follows
 an aspect ratio written in the prompt, and edits a picture it is given.
 Outcome: unit tests, and the card seen on the A059; the sign-in and a picture
 on the phone wait for the user.
+
+## D-216 · 2026-12-21 · Pictures through AnonRouter; no video — proposed
+User ask: AnonRouter for images and video. AnonRouter becomes an image
+service with the chat key. The picker shows the image models its public
+catalog marks as callable, with the price per picture. Its address takes a
+size, so an aspect ratio becomes one with a long side of 1280, the limit in
+the catalog; it takes no reference pictures and no quality.
+Video is left out: AnonRouter's documentation says "Video generation is not
+part of the API", and none of its 198 video models is callable.

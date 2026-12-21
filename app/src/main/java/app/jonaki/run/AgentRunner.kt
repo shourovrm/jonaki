@@ -85,6 +85,7 @@ import app.jonaki.providers.gemini.GeminiImageGenerator
 import app.jonaki.providers.gemini.GeminiProvider
 import app.jonaki.providers.gemini.VideoSummaryOutcome
 import app.jonaki.providers.gemini.VideoSummaryRequest
+import app.jonaki.providers.openaicompatible.AnonRouterImageGenerator
 import app.jonaki.providers.openaicompatible.OpenRouterImageGenerator
 import app.jonaki.providers.openaicompatible.OpenRouterRoute
 import app.jonaki.search.exa.ExaSearchBackend
@@ -1085,11 +1086,13 @@ class AgentRunner(
      * quality setting and refuses reference pictures it cannot check.
      */
     private fun imageModelFacts(): Map<String, ImageModelFacts> {
-        val codexKeys = settings.snapshot.value.imageModels.usableModelKeys { service -> service == ImageService.CODEX }
-        val codexFacts = ImageModelFactsBuilder.forCodex(codexKeys)
-        val list = imageModelList ?: return codexFacts
+        val imageModels = settings.snapshot.value.imageModels
+        val codexKeys = imageModels.usableModelKeys { service -> service == ImageService.CODEX }
+        val anonRouterKeys = imageModels.usableModelKeys { service -> service == ImageService.ANONROUTER }
+        val fixedFacts = ImageModelFactsBuilder.forCodex(codexKeys) + ImageModelFactsBuilder.forAnonRouter(anonRouterKeys)
+        val list = imageModelList ?: return fixedFacts
         scope.launch { list.load() }
-        return ImageModelFactsBuilder.byKey(list.cachedModels()) + codexFacts
+        return ImageModelFactsBuilder.byKey(list.cachedModels()) + fixedFacts
     }
 
     private fun hasImageKey(service: ImageService): Boolean = secrets.read(service.secret) != null
@@ -1104,6 +1107,7 @@ class AgentRunner(
         val byService = mapOf(
             ImageService.OPENROUTER.key to OpenRouterImageGenerator({ secrets.read(ImageService.OPENROUTER.secret) }, httpClient),
             ImageService.GEMINI.key to GeminiImageGenerator({ secrets.read(ImageService.GEMINI.secret) }, httpClient),
+            ImageService.ANONROUTER.key to AnonRouterImageGenerator({ secrets.read(ImageService.ANONROUTER.secret) }, httpClient),
             ImageService.CODEX.key to CodexImageGenerator(codexTokens::accessToken, httpClient),
         )
         return RecordingImageGenerator(ServiceImageGenerator(byService), threadId, backgroundModel::saveUsage)

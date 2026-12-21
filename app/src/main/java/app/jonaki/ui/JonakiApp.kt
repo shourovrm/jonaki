@@ -111,7 +111,10 @@ import app.jonaki.feature.settings.AddModelsScreen
 import app.jonaki.feature.settings.ImageGenerationUi
 import app.jonaki.feature.settings.ImageModelRowUi
 import app.jonaki.feature.settings.ImagePickerState
+import app.jonaki.core.modelcatalog.AnonRouterImageModels
+import app.jonaki.core.modelcatalog.ImageModelInfo
 import app.jonaki.core.modelcatalog.ImageModelListResult
+import app.jonaki.core.modelcatalog.ImageModelPrice
 import app.jonaki.core.modelcatalog.OpenRouterImageModels
 import app.jonaki.settings.ImageModels
 import app.jonaki.settings.ImageService
@@ -2077,8 +2080,8 @@ private fun AddImageModelsRoute(application: JonakiApplication, serviceKey: Stri
         }
         onFinished()
     }
-    if (service == ImageService.OPENROUTER) {
-        AddOpenRouterImageModelsScreen(application, alreadyAdded, vectorOnly, onFinished, onDone)
+    if (service == ImageService.OPENROUTER || service == ImageService.ANONROUTER) {
+        AddListedImageModelsScreen(application, service, alreadyAdded, vectorOnly, onFinished, onDone)
         return
     }
     // Gemini and Codex have no list that marks image models, so the picker offers documented ids and any id typed by hand.
@@ -2094,10 +2097,14 @@ private fun AddImageModelsRoute(application: JonakiApplication, serviceKey: Stri
     )
 }
 
-/** OpenRouter's list loads when the screen opens; each model's price follows in the background and stops when the screen closes. */
+/**
+ * The service's list loads when the screen opens. AnonRouter's holds the prices; for OpenRouter each
+ * model's price follows in the background and stops when the screen closes.
+ */
 @Composable
-private fun AddOpenRouterImageModelsScreen(
+private fun AddListedImageModelsScreen(
     application: JonakiApplication,
+    service: ImageService,
     alreadyAdded: Set<String>,
     /** The picker of Vector image generation lists the SVG models, the one of an image service's card the others. */
     vectorOnly: Boolean,
@@ -2108,13 +2115,17 @@ private fun AddOpenRouterImageModelsScreen(
     var attempt by remember { mutableIntStateOf(0) }
     val listResult by produceState<ImageModelListResult?>(null, attempt) {
         value = null
-        value = OpenRouterImageModels.fetchList(application.httpClient)
+        value = if (service == ImageService.ANONROUTER) {
+            AnonRouterImageModels.fetchList(application.httpClient)
+        } else {
+            OpenRouterImageModels.fetchList(application.httpClient)
+        }
     }
     val prices = remember { mutableStateMapOf<String, ImagePriceResult>() }
     val loadedModels = (listResult as? ImageModelListResult.Loaded)?.models?.filter { model -> model.isVector == vectorOnly }
     // Leaving the screen cancels this effect, which cancels the requests still in flight.
     LaunchedEffect(loadedModels) {
-        if (loadedModels != null) {
+        if (loadedModels != null && service == ImageService.OPENROUTER) {
             withContext(Dispatchers.IO) {
                 application.imagePrices.load(loadedModels.map { model -> model.id }) { modelId, result -> prices[modelId] = result }
             }
@@ -2129,14 +2140,14 @@ private fun AddOpenRouterImageModelsScreen(
                     id = model.id,
                     name = model.name,
                     isAdded = model.id in alreadyAdded,
-                    imagePrice = imagePriceUiOf(prices[model.id]),
+                    imagePrice = imagePriceUiOf(listedPriceOf(model) ?: prices[model.id]),
                     isVector = model.isVector,
                 )
             },
         )
     }
     AddImageModelsScreen(
-        serviceName = ImageService.OPENROUTER.displayName,
+        serviceName = service.displayName,
         state = pickerState,
         onClose = onFinished,
         onRetry = { attempt += 1 },
@@ -2146,6 +2157,9 @@ private fun AddOpenRouterImageModelsScreen(
         },
     )
 }
+
+private fun listedPriceOf(model: ImageModelInfo): ImagePriceResult? =
+    model.usdPerImage?.let { usd -> ImagePriceResult.Priced(ImageModelPrice("output_image", "image", usd)) }
 
 private fun imagePriceUiOf(result: ImagePriceResult?): ImagePriceUi = when (result) {
     null -> ImagePriceUi.Loading
@@ -2270,6 +2284,7 @@ private fun signInUiOf(status: ChatGptSignInStatus) = SignInUi(
 private fun imageServiceHint(service: ImageService): String = when (service) {
     ImageService.OPENROUTER -> "openrouter.ai"
     ImageService.GEMINI -> "Google"
+    ImageService.ANONROUTER -> "anonrouter.ai"
     ImageService.CODEX -> "Codex sign-in, not offered by OpenAI to other apps"
 }
 

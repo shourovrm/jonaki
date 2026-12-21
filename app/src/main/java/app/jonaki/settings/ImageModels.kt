@@ -40,6 +40,9 @@ enum class ImageService(
         ),
     ),
 
+    // Its picker loads the public catalog, like OpenRouter's (D-216).
+    ANONROUTER("anonrouter", "AnonRouter", SecretName.ANONROUTER),
+
     // Pictures on the ChatGPT plan, through the sign-in of OpenAI's Codex (D-214).
     // Codex picks the image model itself, and this is the one it named on 2026-12-21.
     CODEX(

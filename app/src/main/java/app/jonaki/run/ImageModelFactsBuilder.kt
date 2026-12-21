@@ -16,6 +16,10 @@ object ImageModelFactsBuilder {
     fun forCodex(modelKeys: List<String>): Map<String, ImageModelFacts> =
         modelKeys.associateWith { modelKey -> ImageModelFacts(modelKey, maxReferences = 5) }
 
+    /** AnonRouter's picture address has no field for a quality or for reference pictures (D-216). */
+    fun forAnonRouter(modelKeys: List<String>): Map<String, ImageModelFacts> =
+        modelKeys.associateWith { modelKey -> ImageModelFacts(modelKey, maxReferences = 0) }
+
     fun factsOf(model: ImageModelInfo) = ImageModelFacts(
         modelKey = ModelKey.of(OPENROUTER, model.id),
         qualityValues = model.qualityValues,
