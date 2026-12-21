@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** D-190: a busy Gemini is asked again after 2, 4 and 8 seconds, then once on Flash Lite. */
+/** D-190: a busy Gemini is asked again after 2, 4 and 8 seconds, then once on the other model. */
 class RetryingVideoSummarizerTest {
     private val request = VideoRequest("https://www.youtube.com/watch?v=abc", "Summarise", null, null, false)
     private val waits = mutableListOf<Long>()
@@ -19,7 +19,7 @@ class RetryingVideoSummarizerTest {
     }
 
     private fun retrying(primary: VideoSummarizer, fallback: VideoSummarizer? = null) =
-        RetryingVideoSummarizer(primary, fallback, fallbackNote = "Summarised with Gemini 3.5 Flash Lite; Flash was busy.", wait = { millis -> waits += millis }, jitter = { it })
+        RetryingVideoSummarizer(primary, fallback, fallbackNote = "Used Gemini 3.8 Flash; Gemini 3.5 Flash Lite was busy.", wait = { millis -> waits += millis }, jitter = { it })
 
     @Test
     fun `busy twice then success waits 2 and 4 seconds`() = runBlocking {
@@ -31,14 +31,14 @@ class RetryingVideoSummarizerTest {
     }
 
     @Test
-    fun `four busy answers on Flash make one call on Flash Lite`() = runBlocking {
+    fun `four busy answers on the first model make one call on the fallback`() = runBlocking {
         val (primary, primaryCalls) = scripted(listOf(busy))
         val (fallback, fallbackCalls) = scripted(listOf(VideoAnswer.Success("lite summary", 5)))
         val answer = retrying(primary, fallback).summarize(request) as VideoAnswer.Success
         assertEquals(4, primaryCalls())
         assertEquals(1, fallbackCalls())
         assertEquals(listOf(2_000L, 4_000L, 8_000L), waits)
-        assertTrue(answer.text.startsWith("Summarised with Gemini 3.5 Flash Lite; Flash was busy.\n\n"))
+        assertTrue(answer.text.startsWith("Used Gemini 3.8 Flash; Gemini 3.5 Flash Lite was busy.\n\n"))
         assertTrue(answer.text.endsWith("lite summary"))
     }
 
@@ -53,10 +53,10 @@ class RetryingVideoSummarizerTest {
     }
 
     @Test
-    fun `when Flash Lite is busy too the last failure comes back`() = runBlocking {
+    fun `when the fallback is busy too the last failure comes back`() = runBlocking {
         val (primary, _) = scripted(listOf(busy))
-        val liteBusy = VideoAnswer.Failed("Gemini answered HTTP 429: RESOURCE_EXHAUSTED", retryable = true)
-        val (fallback, _) = scripted(listOf(liteBusy))
-        assertEquals(liteBusy, retrying(primary, fallback).summarize(request))
+        val fallbackBusy = VideoAnswer.Failed("Gemini answered HTTP 429: RESOURCE_EXHAUSTED", retryable = true)
+        val (fallback, _) = scripted(listOf(fallbackBusy))
+        assertEquals(fallbackBusy, retrying(primary, fallback).summarize(request))
     }
 }

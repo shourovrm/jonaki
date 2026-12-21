@@ -5,10 +5,10 @@ import kotlin.random.Random
 
 /**
  * Asks [primary] again when it says the service is busy, waiting 2, 4 and
- * 8 seconds between tries, and then once on [fallback], a smaller model with
+ * 8 seconds between tries, and then once on [fallback], another model with
  * its own quota (D-190). A failure that is not retryable, such as a private
- * video, comes back at once. The waits add up to 14 s, under the tool's
- * 180 s limit even with four slow calls.
+ * video, comes back at once. The waits add up to 14 s of the tool's 180 s, so
+ * [primary] should be the model that answers fast.
  */
 class RetryingVideoSummarizer(
     private val primary: VideoSummarizer,
@@ -32,9 +32,9 @@ class RetryingVideoSummarizer(
         if (!isBusy(answer) || fallback == null) {
             return answer
         }
-        return when (val liteAnswer = fallback.summarize(request)) {
-            is VideoAnswer.Success -> liteAnswer.copy(text = "$fallbackNote\n\n${liteAnswer.text}")
-            is VideoAnswer.Failed -> liteAnswer
+        return when (val fallbackAnswer = fallback.summarize(request)) {
+            is VideoAnswer.Success -> fallbackAnswer.copy(text = "$fallbackNote\n\n${fallbackAnswer.text}")
+            is VideoAnswer.Failed -> fallbackAnswer
         }
     }
 

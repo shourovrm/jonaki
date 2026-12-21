@@ -1439,14 +1439,14 @@ class AgentRunner(
             }
         }
 
-    /** Gemini Flash with three retries, then Flash Lite once, which has its own free-plan quota (D-190). */
+    /** Flash Lite with three retries, then Flash once: Flash is often busy, or hangs until the tool's time is up (D-217). */
     private fun videoSummarizer(): VideoSummarizer? {
         val key = secrets.read(SecretName.GEMINI) ?: return null
         val gemini = GeminiProvider(key, httpClient)
         return RetryingVideoSummarizer(
-            primary = geminiVideoSummarizer(gemini, GeminiProvider.DEFAULT_MODEL),
-            fallback = geminiVideoSummarizer(gemini, VIDEO_FALLBACK_MODEL),
-            fallbackNote = context.getString(R.string.youtube_fallback_note, geminiModelName(VIDEO_FALLBACK_MODEL), geminiModelName(GeminiProvider.DEFAULT_MODEL)),
+            primary = geminiVideoSummarizer(gemini, VIDEO_MODEL),
+            fallback = geminiVideoSummarizer(gemini, GeminiProvider.DEFAULT_MODEL),
+            fallbackNote = context.getString(R.string.youtube_fallback_note, geminiModelName(GeminiProvider.DEFAULT_MODEL), geminiModelName(VIDEO_MODEL)),
         )
     }
 
@@ -1474,8 +1474,8 @@ class AgentRunner(
     private companion object {
         const val RETRY_DELAY_MILLIS = 2_000L
 
-        /** The smaller Gemini model YouTube summaries fall back to when Flash is busy (D-190). */
-        const val VIDEO_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+        /** The Gemini model that watches YouTube videos (D-217). */
+        const val VIDEO_MODEL = "gemini-3.5-flash-lite"
 
         /** Stands in for the assistant's answer when the naming model reads a thread whose first turn made a picture. */
         const val PICTURE_MADE_NOTE = "(A picture was made from this message.)"

@@ -3400,3 +3400,12 @@ size, so an aspect ratio becomes one with a long side of 1280, the limit in
 the catalog; it takes no reference pictures and no quality.
 Video is left out: AnonRouter's documentation says "Video generation is not
 part of the API", and none of its 198 video models is callable.
+
+## D-217 · 2026-12-21 · YouTube summaries use Gemini Flash Lite first — proposed
+User report: summaries do not work, probably because the chosen Gemini model
+is crowded; try a lite one. Measured from the computer with the app's request:
+gemini-3.8-flash gave no answer in 175 s for a 19-minute video and 503 for an
+18-second one; gemini-3.5-flash-lite answered in 16 s and 2 s. With Flash
+first, a hanging call used up the tool's 180 s before Lite had a turn. So the
+two swap places: Lite with the retries of D-190, then Flash once.
+gemini-3.1-flash-lite answered 503 both times.
