@@ -4,6 +4,7 @@ import app.jonaki.core.balanceapi.Balance
 import app.jonaki.core.balanceapi.BalanceSource
 import app.jonaki.providers.anthropic.AnthropicSignIn
 import app.jonaki.providers.anthropic.ClaudePlanLimits
+import app.jonaki.providers.openaicompatible.AnonRouterBalance
 import app.jonaki.providers.openaicompatible.DeepSeekBalance
 import app.jonaki.providers.openaicompatible.MiniMaxBalance
 import app.jonaki.providers.openaicompatible.NanoGptBalance
@@ -79,6 +80,7 @@ class AccountBalances(
         secrets.read(SecretName.MINIMAX)?.let { key -> sources[SecretName.MINIMAX] = MiniMaxBalance(key, httpClient) }
         secrets.read(SecretName.TAVILY)?.let { key -> sources[SecretName.TAVILY] = TavilyBalance(key, httpClient) }
         secrets.read(SecretName.NANOGPT)?.let { key -> sources[SecretName.NANOGPT] = NanoGptBalance(key, httpClient) }
+        secrets.read(SecretName.ANONROUTER_MANAGEMENT)?.let { key -> sources[SecretName.ANONROUTER] = AnonRouterBalance(key, httpClient) }
         if (SecretName.CLAUDE in secrets.names.value) {
             val tokens = AnthropicTokens(secrets, AnthropicSignIn(httpClient))
             sources[SecretName.CLAUDE] = ClaudePlanLimits(tokens::accessToken, httpClient)

@@ -30,11 +30,11 @@ object ChatCompletionRequestBody {
     fun build(
         request: ChatRequest,
         askForCost: Boolean = false,
-        route: OpenRouterRoute = OpenRouterRoute.Automatic,
+        providerBlock: JsonObject? = null,
         thinkingField: ThinkingField = ThinkingField.NONE,
         marksPromptCache: Boolean = false,
     ): JsonObject = buildJsonObject {
-        route.providerBlock()?.let { block -> put("provider", block) }
+        providerBlock?.let { block -> put("provider", block) }
         put("model", request.model)
         if (marksPromptCache) {
             // OpenRouter's automatic mode: one field, and the service moves the cache point forward as the thread grows.

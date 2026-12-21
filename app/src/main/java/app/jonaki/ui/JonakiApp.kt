@@ -60,7 +60,6 @@ import app.jonaki.core.model.Role
 import app.jonaki.core.modelcatalog.BatchModels
 import app.jonaki.core.modelcatalog.ModelCatalog
 import app.jonaki.core.modelcatalog.ModelKey
-import app.jonaki.core.modelcatalog.OpenRouterEndpointCache
 import app.jonaki.core.modelcatalog.OpenRouterEndpoints
 import app.jonaki.core.modelcatalog.OpenRouterProviderPolicies
 import app.jonaki.core.modelcatalog.ProviderDataPolicy
@@ -1376,7 +1375,7 @@ private fun rememberLocalModelKeys(application: JonakiApplication): List<String>
 /**
  * For each model with chosen providers, the provider whose price a request pays (the first chosen
  * one still listed), from the day cache of provider lists. A model whose list cannot be loaded is
- * left out, and its row then shows OpenRouter's general price as before.
+ * left out, and its row then shows the service's general price as before.
  */
 @Composable
 private fun rememberChosenProviderPrices(
@@ -1387,7 +1386,7 @@ private fun rememberChosenProviderPrices(
         val found = mutableMapOf<String, ProviderEndpoint>()
         for ((modelKey, providers) in pinned) {
             val endpoints = try {
-                application.providerEndpoints.load(ModelKey.modelOf(modelKey))
+                providersOf(application, modelKey)
             } catch (failure: IOException) {
                 continue
             }
@@ -1831,7 +1830,13 @@ private fun SettingsRoute(
                 current.copy(routing = current.routing.withPinned(modelKey, null).withOverride(modelKey, null))
             }
         },
-        onModelProvidersLoad = { modelKey -> loadModelProviders(application.httpClient, application.providerEndpoints, modelKey) },
+        onModelProvidersLoad = { modelKey ->
+            if (ModelKey.serviceOf(modelKey) == ChatService.ANONROUTER.key) {
+                loadAnonRouterProviders(application, modelKey)
+            } else {
+                loadOpenRouterProviders(application, modelKey)
+            }
+        },
         onModelProvidersChange = { modelKey, tags, allowFallbacks ->
             settings.update { current ->
                 current.copy(routing = current.routing.withPinned(modelKey, PinnedProviders(tags, allowFallbacks)))
@@ -1950,6 +1955,7 @@ private fun serviceCards(
     val chatModels = snapshot.chatModels
     return chatModels.addedServices.map { service ->
         val isOpenRouter = service == ChatService.OPENROUTER
+        val choosesProviders = isOpenRouter || service == ChatService.ANONROUTER
         val signIn = when (service) {
             ChatService.CHATGPT -> CardSignIn.CHATGPT
             ChatService.CLAUDE -> CardSignIn.CLAUDE
@@ -1962,12 +1968,14 @@ private fun serviceCards(
             // The saved value is a credential, not a key, so its first characters mean nothing to the user.
             apiKey = if (signIn != null) slot?.copy(maskedKey = application.getString(R.string.chatgpt_signed_in_short)) else slot,
             signIn = signIn,
+            managementKey = if (service == ChatService.ANONROUTER) slotFor(SecretName.ANONROUTER_MANAGEMENT) else null,
             routing = if (isOpenRouter) routingUiOf(snapshot.routing.openRouter) else null,
+            choosesProviders = choosesProviders,
             account = accountFor(service),
             models = chatModels.modelsByService[service].orEmpty().map { modelId ->
                 val key = ModelKey.of(service.key, modelId)
                 val info = catalog.find(key)
-                // A model with chosen providers pays the first one's price, not OpenRouter's general one.
+                // A model with chosen providers pays the first one's price, not the service's general one.
                 val chosenProvider = chosenProviderPrices[key]
                 ServiceModelUi(
                     key = key,
@@ -1980,7 +1988,7 @@ private fun serviceCards(
                     isDefault = key == chatModels.defaultModelKey,
                     freePlan = info?.freePlan,
                     routingOverride = if (isOpenRouter) snapshot.routing.overrides[key]?.let(::routingUiOf) else null,
-                    pinnedProviders = if (isOpenRouter) snapshot.routing.pinned[key]?.tags.orEmpty() else emptyList(),
+                    pinnedProviders = if (choosesProviders) snapshot.routing.pinned[key]?.tags.orEmpty() else emptyList(),
                     allowFallbacks = snapshot.routing.pinned[key]?.allowFallbacks ?: true,
                     thinking = if (ThinkingSupport.isSupported(key, info)) thinkingChoiceOf(snapshot.thinkingLevels[key]) else null,
                 )
@@ -1995,6 +2003,9 @@ private fun removeKeyIfUnshared(service: ChatService, application: JonakiApplica
     val sharedWithOtherFeatures = secret == SecretName.GEMINI || secret == SecretName.OLLAMA
     if (!sharedWithOtherFeatures) {
         application.secrets.remove(secret)
+    }
+    if (service == ChatService.ANONROUTER) {
+        application.secrets.remove(SecretName.ANONROUTER_MANAGEMENT)
     }
 }
 
@@ -2298,17 +2309,27 @@ internal fun displayNameOf(service: SearchService): String = when (service) {
     SearchService.EXA -> "Exa"
 }
 
+/** The providers of an AnonRouter model from its catalog, or of an OpenRouter model from its own list. */
+private suspend fun providersOf(application: JonakiApplication, modelKey: String): List<ProviderEndpoint> =
+    if (ModelKey.serviceOf(modelKey) == ChatService.ANONROUTER.key) {
+        application.catalog.find(modelKey)?.providers.orEmpty()
+    } else {
+        application.providerEndpoints.load(ModelKey.modelOf(modelKey))
+    }
+
+/** An AnonRouter model's providers for the Providers sheet, with today's prices when the catalog can be reached. */
+private suspend fun loadAnonRouterProviders(application: JonakiApplication, modelKey: String): Result<List<ProviderOptionUi>> {
+    refreshServiceModels(application, ChatService.ANONROUTER)
+    return Result.success(providerOptionsOf(providersOf(application, modelKey), policies = emptyMap()))
+}
+
 /** The providers of an OpenRouter model for the Providers sheet, cheapest first. */
-private suspend fun loadModelProviders(
-    httpClient: OkHttpClient,
-    providerEndpoints: OpenRouterEndpointCache,
-    modelKey: String,
-): Result<List<ProviderOptionUi>> =
+private suspend fun loadOpenRouterProviders(application: JonakiApplication, modelKey: String): Result<List<ProviderOptionUi>> =
     try {
         // The policy list never throws: when it fails the rows simply get no mark.
         val (endpoints, policies) = coroutineScope {
-            val endpointsRequest = async { providerEndpoints.load(ModelKey.modelOf(modelKey)) }
-            val policiesRequest = async { providerPoliciesOf(httpClient).load() }
+            val endpointsRequest = async { providersOf(application, modelKey) }
+            val policiesRequest = async { providerPoliciesOf(application.httpClient).load() }
             endpointsRequest.await() to policiesRequest.await()
         }
         Result.success(providerOptionsOf(endpoints, policies))
@@ -2338,7 +2359,7 @@ internal fun providerOptionsOf(
         inputPricePerMillion = endpoint.inputUsdPerMillion,
         outputPricePerMillion = endpoint.outputUsdPerMillion,
         quantization = endpoint.quantization,
-        privacy = OpenRouterProviderPolicies.privacyOfTag(policies, endpoint.tag)?.let(::privacyUiOf),
+        privacy = (endpoint.privacy ?: OpenRouterProviderPolicies.privacyOfTag(policies, endpoint.tag))?.let(::privacyUiOf),
         cachedInputPricePerMillion = endpoint.cachedInputUsdPerMillion,
     )
 }

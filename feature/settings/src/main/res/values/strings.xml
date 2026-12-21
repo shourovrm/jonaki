@@ -8,6 +8,7 @@
     <string name="settings_background_model_automatic">Automatic (cheapest)</string>
 
     <string name="settings_api_key">API key</string>
+    <string name="settings_management_key">Management key, to show the balance</string>
     <string name="settings_section_youtube">YouTube summaries</string>
     <string name="settings_gemini_key">Gemini API key</string>
     <string name="settings_section_search">Web search</string>

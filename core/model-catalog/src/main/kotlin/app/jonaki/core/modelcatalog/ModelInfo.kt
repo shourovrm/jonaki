@@ -30,6 +30,8 @@ data class ModelInfo(
      * request then leaves the limit to the provider's own default.
      */
     val maxOutputTokens: Int? = null,
+    /** The providers behind a reseller's model, cheapest first (AnonRouter, D-212); OpenRouter's are loaded one model at a time. */
+    val providers: List<ProviderEndpoint> = emptyList(),
 ) {
     /** "service:modelId", the form stored in settings and on each thread. */
     val key: String
@@ -51,15 +53,18 @@ object CostCalculator {
 
     /**
      * The service's own figure when it reports one (OpenRouter does), otherwise
-     * tokens times the model's prices; null when neither is known.
+     * tokens times the prices of the provider that answered, or the model's
+     * general prices when that provider is unknown; null when none is known.
      */
     fun costUsd(usage: Usage, model: ModelInfo?): Double? {
         usage.costUsd?.let { return it }
-        val inputRate = model?.inputUsdPerMillion ?: return null
-        val outputRate = model.outputUsdPerMillion ?: return null
+        val provider = model?.providers?.firstOrNull { endpoint -> endpoint.tag == usage.servedBy }
+        val inputRate = provider?.inputUsdPerMillion ?: model?.inputUsdPerMillion ?: return null
+        val outputRate = provider?.outputUsdPerMillion ?: model?.outputUsdPerMillion ?: return null
         val cachedTokens = (usage.cachedInputTokens ?: 0).coerceIn(0, usage.inputTokens)
         val uncachedTokens = usage.inputTokens - cachedTokens
-        val cachedRate = model.cachedInputUsdPerMillion ?: inputRate
+        // A provider that names no cache price has none, so the general one must not stand in for it.
+        val cachedRate = (if (provider != null) provider.cachedInputUsdPerMillion else model?.cachedInputUsdPerMillion) ?: inputRate
         val dollars = uncachedTokens * inputRate + cachedTokens * cachedRate + usage.outputTokens * outputRate
         return dollars / TOKENS_PER_MILLION
     }

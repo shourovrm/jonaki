@@ -93,7 +93,7 @@ internal fun chosenTagsInListOrder(options: List<ProviderOptionUi>, chosenTags: 
 /** The provider part of a tag: "deepinfra" for "deepinfra/fp4". */
 internal fun providerOfTag(tag: String): String = tag.substringBefore('/')
 
-/** A sheet for one OpenRouter model: tick the providers that may serve it. Loads when composed. */
+/** A sheet for one model of OpenRouter or AnonRouter: tick the providers that may serve it. Loads when composed. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ModelProvidersSheet(model: ServiceModelUi, actions: SettingsActions, onDismiss: () -> Unit) {

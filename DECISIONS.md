@@ -3332,4 +3332,20 @@ route marked "anonymous" hides who asks, but its provider still reads the
 prompt; the app does not show that mark. The catalog called itself stale on
 2026-12-21, so a price can be behind. AnonRouter's privacy claims are its own;
 no independent check of them was found, and the service is about four months old.
-Outcome: unit tests only; no key existed yet, so no chat was run.
+Outcome: checked against the live service with the user's key: streaming,
+thinking, token counts and the output limit work.
+
+## D-212 · 2026-12-21 · AnonRouter: chosen providers, cost and balance — proposed
+User ask: as for OpenRouter. The Providers sheet now also opens for AnonRouter
+models, filled from its catalog. Without a choice nothing is sent, and the
+account's own routing setting decides. With other providers allowed the
+request carries "order"; without, also "only", because AnonRouter ignored
+allow_fallbacks = false and answered through a provider that was not chosen.
+Cost: an answer has no price in it, but a header names the provider that
+answered, so CostCalculator uses that provider's prices. They differed more
+than three times for one model. It is still an estimate from the catalog.
+Balance: AnonRouter gives it only to a management key, a second key in the
+service's card. A key's own credit limit is told by no address found.
+Outcome: seen on the A059 on 2026-12-21: the sheet listed the providers, a
+chat went to the ticked one and was priced at its rate. The balance has a
+unit test from the documentation only, as no management key existed yet.

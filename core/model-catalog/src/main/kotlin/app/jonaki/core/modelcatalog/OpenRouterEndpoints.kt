@@ -14,7 +14,7 @@ import kotlinx.serialization.json.intOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** One provider that serves an OpenRouter model, as listed by GET /api/v1/models/{author}/{slug}/endpoints. */
+/** One provider that serves a model of OpenRouter (GET /api/v1/models/{author}/{slug}/endpoints) or of AnonRouter's catalog. */
 data class ProviderEndpoint(
     /** Display name, for example "DeepInfra". */
     val providerName: String,
@@ -27,6 +27,8 @@ data class ProviderEndpoint(
     val contextLength: Int?,
     /** The price of input read from the provider's prompt cache; null when it gives none. */
     val cachedInputUsdPerMillion: Double? = null,
+    /** Set when the list itself says it; OpenRouter tells it elsewhere, see [OpenRouterProviderPolicies]. */
+    val privacy: ProviderPrivacy? = null,
 ) {
     /** Input plus output price per million tokens; null when either is unknown. */
     val combinedUsdPerMillion: Double?

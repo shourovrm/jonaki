@@ -36,6 +36,24 @@ data class OpenRouterRoute(
         }
     }
 
+    /**
+     * The same choice for AnonRouter (D-212), or null for its own automatic choice.
+     * It ignores "allow_fallbacks" when a listed provider is unavailable (seen
+     * 2026-12-21), so "only" is what keeps a request on the chosen providers.
+     */
+    fun anonRouterBlock(): JsonObject? {
+        if (!isPinned) {
+            return null
+        }
+        val providers = buildJsonArray { pinnedProviders.forEach { tag -> add(tag) } }
+        return buildJsonObject {
+            put("order", providers)
+            if (!allowFallbacks) {
+                put("only", providers)
+            }
+        }
+    }
+
     /** True when a data-policy rejection is answered with a second request on the cheapest endpoint. */
     val mayRetryAsCheapest: Boolean
         get() = !isPinned && routing == OpenRouterRouting.PRIVATE_THEN_CHEAPEST

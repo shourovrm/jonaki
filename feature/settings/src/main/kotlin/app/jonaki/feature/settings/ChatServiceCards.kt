@@ -189,6 +189,9 @@ private fun CardBody(card: ChatServiceCardUi, state: FreeCalls?, chatGptSignIn: 
             null -> KeyField(stringResource(R.string.settings_api_key), slot, actions)
         }
     }
+    if (card.managementKey != null) {
+        KeyField(stringResource(R.string.settings_management_key), card.managementKey, actions)
+    }
     if (isFree && state != null) {
         Text(
             stringResource(R.string.settings_free_calls_today, state.today, state.limit),
@@ -480,6 +483,8 @@ private fun ModelMenu(model: ServiceModelUi, card: ChatServiceCardUi, actions: S
                         },
                     )
                 }
+            }
+            if (card.choosesProviders) {
                 RoutingMenuItem(
                     text = stringResource(R.string.settings_model_providers),
                     checked = model.pinnedProviders.isNotEmpty(),

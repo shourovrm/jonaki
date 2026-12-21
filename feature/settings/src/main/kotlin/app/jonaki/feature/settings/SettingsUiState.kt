@@ -152,8 +152,12 @@ data class ChatServiceCardUi(
     val displayName: String,
     /** Null for a service that needs no key, such as Ollama on this network. */
     val apiKey: KeySlot?,
+    /** AnonRouter only: the second key its balance needs (D-212). */
+    val managementKey: KeySlot? = null,
     /** OpenRouter only: the routing every model uses unless it overrides it. */
     val routing: RoutingUi? = null,
+    /** The service resells several providers per model, and the user may choose among them. */
+    val choosesProviders: Boolean = false,
     val models: List<ServiceModelUi> = emptyList(),
     /** Money left and this month's spend for the closed card (D-032); null shows no line. */
     val account: AccountLineUi? = null,
@@ -199,7 +203,7 @@ data class ServiceModelUi(
     val routingOverride: RoutingUi? = null,
     /** Null when the model takes no thinking level (D-057). */
     val thinking: ThinkingChoice? = null,
-    /** OpenRouter tags the user chose for this model, in the order they are tried; empty means the routing applies. */
+    /** Provider tags the user chose for this model, in the order they are tried; empty means the routing applies. */
     val pinnedProviders: List<String> = emptyList(),
     /** Only read when [pinnedProviders] is not empty. */
     val allowFallbacks: Boolean = true,
@@ -394,6 +398,7 @@ object SettingsSample {
                 apiKey = KeySlot("OPENROUTER", isSet = true, maskedKey = "sk-o••••", balance = "$12.87 left"),
                 account = AccountLineUi("$12.87 left · $0.08 this month", isLow = false),
                 routing = RoutingUi.PRIVATE_THEN_CHEAPEST,
+                choosesProviders = true,
                 models = listOf(
                     ServiceModelUi("openrouter:z-ai/glm-5.3-flash", "GLM 5.3 Flash", 200_000, 0.10, 0.40, 0.03, isDefault = true),
                     ServiceModelUi(

@@ -89,6 +89,8 @@ data class Usage(
     val cachedInputTokens: Int? = null,
     /** Cost in US dollars when the service reports it (OpenRouter does); otherwise priced from tokens (D-027). */
     val costUsd: Double? = null,
+    /** The provider that answered, when the service resells several and names it (AnonRouter, D-212); its own prices then apply. */
+    val servedBy: String? = null,
 )
 
 /**

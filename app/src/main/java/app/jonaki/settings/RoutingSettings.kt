@@ -75,9 +75,9 @@ data class RoutingSettings(
     }
 }
 
-/** The providers a user chose for one model, as OpenRouter tags in the order they are tried. */
+/** The providers a user chose for one model, as the service's tags in the order they are tried. */
 data class PinnedProviders(
     val tags: List<String>,
-    /** May OpenRouter use other providers when these fail. */
+    /** May the service use other providers when these fail. */
     val allowFallbacks: Boolean = true,
 )

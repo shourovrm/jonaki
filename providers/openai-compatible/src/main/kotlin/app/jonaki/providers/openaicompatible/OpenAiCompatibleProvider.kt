@@ -27,7 +27,7 @@ class OpenAiCompatibleProvider(
     private val apiKey: String?,
     private val httpClient: OkHttpClient,
     private val baseUrl: String = preset.baseUrl,
-    /** Applies to OpenRouter only (D-030); other services ignore it. */
+    /** Applies to OpenRouter (D-030) and, for chosen providers, to AnonRouter (D-212); other services ignore it. */
     private val openRouterRoute: OpenRouterRoute = OpenRouterRoute.Automatic,
     /** Called when a private-only request found no endpoint and was sent again as cheapest. */
     private val onRoutingFallback: () -> Unit = {},
@@ -40,8 +40,7 @@ class OpenAiCompatibleProvider(
         get() = preset.key == ProviderPresets.openRouter.key
 
     override fun stream(request: ChatRequest): Flow<StreamEvent> = flow {
-        val route = if (isOpenRouter) openRouterRoute else OpenRouterRoute.Automatic
-        val rejectedByDataPolicy = streamWith(request, route, mayFallBack = route.mayRetryAsCheapest)
+        val rejectedByDataPolicy = streamWith(request, openRouterRoute, mayFallBack = isOpenRouter && openRouterRoute.mayRetryAsCheapest)
         if (rejectedByDataPolicy) {
             // No endpoint for this model promises not to keep prompts, so the user's
             // choice (D-030) is to run on the cheapest endpoint and be told.
@@ -79,7 +78,9 @@ class OpenAiCompatibleProvider(
                     emit(failureFromErrorResponse(response.code, bodyText, route, request.model))
                     return false
                 }
-                val assembler = ChatCompletionStreamAssembler()
+                // "provider/model", for example "munito/glm-5.3-flash".
+                val servedBy = response.header("x-anonrouter-selected-model")?.substringBefore('/')
+                val assembler = ChatCompletionStreamAssembler(servedBy)
                 val reader = ServerSentEventReader(response.body!!.charStream().buffered())
                 try {
                     while (true) {
@@ -102,7 +103,7 @@ class OpenAiCompatibleProvider(
         val body = ChatCompletionRequestBody.build(
             request,
             askForCost = preset.reportsCost,
-            route = route,
+            providerBlock = providerBlockFor(route),
             thinkingField = preset.thinkingField,
             marksPromptCache = ChatCompletionRequestBody.needsPromptCacheMark(isOpenRouter, request.model),
         ).toString()
@@ -120,9 +121,17 @@ class OpenAiCompatibleProvider(
         return builder.build()
     }
 
+    private fun providerBlockFor(route: OpenRouterRoute): JsonObject? = when (preset.key) {
+        ProviderPresets.openRouter.key -> route.providerBlock()
+        ProviderPresets.anonRouter.key -> route.anonRouterBlock()
+        else -> null
+    }
+
     private fun failureFromErrorResponse(statusCode: Int, bodyText: String, route: OpenRouterRoute, modelId: String): StreamEvent.Failed {
         val serviceMessage = errorMessageFrom(bodyText)
-        if (route.isPinned && !route.allowFallbacks && statusCode == 404) {
+        // OpenRouter answers 404, AnonRouter 400 with this code.
+        val hasNoProvider = statusCode == 404 || "no_provider_route" in bodyText
+        if (route.isPinned && !route.allowFallbacks && hasNoProvider) {
             // With fallbacks off, "no endpoint" means none of the user's providers can serve the
             // request. Say so, and never retry on other providers: the user ruled that out.
             val chosen = route.pinnedProviders.joinToString(", ")

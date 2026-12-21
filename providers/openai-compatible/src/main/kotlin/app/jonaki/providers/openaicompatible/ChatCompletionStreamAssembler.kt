@@ -20,7 +20,10 @@ import kotlinx.serialization.json.jsonObject
  * Tool call arguments arrive in fragments keyed by index, so a call is only
  * emitted once the model has finished its turn.
  */
-class ChatCompletionStreamAssembler {
+class ChatCompletionStreamAssembler(
+    /** Passed on in [Usage.servedBy]; the service names it in a header, not in the stream. */
+    private val servedBy: String? = null,
+) {
     private class PartialToolCall(var id: String = "", var name: String = "", val arguments: StringBuilder = StringBuilder())
 
     private val partialToolCalls = sortedMapOf<Int, PartialToolCall>()
@@ -104,6 +107,7 @@ class ChatCompletionStreamAssembler {
             outputTokens = usageObject.intOrNull("completion_tokens") ?: 0,
             cachedInputTokens = cachedTokens,
             costUsd = (usageObject["cost"] as? JsonPrimitive)?.doubleOrNull,
+            servedBy = servedBy,
         )
     }
 

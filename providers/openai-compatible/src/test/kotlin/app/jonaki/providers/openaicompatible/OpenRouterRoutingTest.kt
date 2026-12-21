@@ -188,6 +188,42 @@ class OpenRouterRoutingTest {
     }
 
     @Test
+    fun anonRouterTriesTheChosenProvidersFirstAndMayUseOthers() = runBlocking {
+        server.enqueue(MockResponse().setBody(okStream))
+
+        provider(pinned, preset = ProviderPresets.anonRouter).stream(request).toList()
+
+        assertEquals(Json.parseToJsonElement("""{"order":["deepinfra/fp4","fireworks"]}"""), bodyOf().getValue("provider"))
+    }
+
+    @Test
+    fun anonRouterIsHeldToTheChosenProvidersWhenOthersAreNotAllowed() = runBlocking {
+        // Recorded 2026-12-21.
+        val noRoute = """{"error":{"message":"No eligible provider route is available for this model","type":"invalid_request_error","param":null,"code":"no_provider_route"}}"""
+        server.enqueue(MockResponse().setResponseCode(400).setBody(noRoute))
+
+        val events = provider(pinned.copy(allowFallbacks = false), preset = ProviderPresets.anonRouter).stream(request).toList()
+
+        val chosen = """["deepinfra/fp4","fireworks"]"""
+        assertEquals(Json.parseToJsonElement("""{"order":$chosen,"only":$chosen}"""), bodyOf().getValue("provider"))
+        val failure = events.single() as StreamEvent.Failed
+        assertTrue(failure.message, failure.message.contains("None of your chosen providers (deepinfra/fp4, fireworks)"))
+    }
+
+    @Test
+    fun anonRouterWithoutChosenProvidersSendsNoRoutingAndNamesWhoAnswered() = runBlocking {
+        val withUsage = "data: {\"choices\":[{\"delta\":{\"content\":\"Hi\"},\"finish_reason\":\"stop\"}]}\n\n" +
+            "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":17,\"completion_tokens\":70}}\n\ndata: [DONE]\n\n"
+        server.enqueue(MockResponse().setHeader("x-anonrouter-selected-model", "munito/glm-5.3-flash").setBody(withUsage))
+
+        val route = OpenRouterRoute(OpenRouterRouting.PRIVATE_THEN_CHEAPEST)
+        val events = provider(route, preset = ProviderPresets.anonRouter).stream(request).toList()
+
+        assertFalse(bodyOf().containsKey("provider"))
+        assertEquals("munito", (events.last() as StreamEvent.Finished).usage!!.servedBy)
+    }
+
+    @Test
     fun otherServicesIgnoreAPinnedList() = runBlocking {
         server.enqueue(MockResponse().setBody(okStream))
 

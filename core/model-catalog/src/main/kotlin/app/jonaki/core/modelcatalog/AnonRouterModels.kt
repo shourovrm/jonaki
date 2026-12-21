@@ -39,8 +39,49 @@ object AnonRouterModels {
             supportsThinkingLevel = reasoning?.primitive("effortConfigurable")?.booleanOrNull ?: false,
             acceptsImages = "image" in row.texts("modalities"),
             maxOutputTokens = row.primitive("maxOutputTokens")?.intOrNull,
+            providers = providersOf(row),
         )
     }
+
+    /**
+     * The row itself describes one provider and additionalProviderRoutes the
+     * others. An id covers a provider's variants, so its cheapest entry stands for it.
+     */
+    private fun providersOf(row: JsonObject): List<ProviderEndpoint> {
+        val others = (row["additionalProviderRoutes"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+        return (listOf(row) + others)
+            .filter(::isUsable)
+            .mapNotNull(::providerFrom)
+            .sortedBy { provider -> provider.combinedUsdPerMillion ?: Double.MAX_VALUE }
+            .distinctBy { provider -> provider.tag }
+    }
+
+    /** Every request of a chat carries tools, and an end-to-end encrypted route takes no plain request. */
+    private fun isUsable(route: JsonObject): Boolean =
+        route.primitive("callable")?.booleanOrNull == true &&
+            route.primitive("privacyLevel")?.contentOrNull != "e2ee" &&
+            "tool-calling" in route.texts("features")
+
+    private fun providerFrom(route: JsonObject): ProviderEndpoint? {
+        val tag = route.primitive("provider")?.contentOrNull ?: return null
+        return ProviderEndpoint(
+            providerName = route.primitive("providerName")?.contentOrNull ?: tag,
+            tag = tag,
+            quantization = null,
+            inputUsdPerMillion = route.primitive("inputPriceUsdPerMillion")?.doubleOrNull,
+            outputUsdPerMillion = route.primitive("outputPriceUsdPerMillion")?.doubleOrNull,
+            contextLength = route.primitive("contextTokens")?.intOrNull,
+            cachedInputUsdPerMillion = route.primitive("cacheReadPriceUsdPerMillion")?.doubleOrNull,
+            privacy = privacyOf(route),
+        )
+    }
+
+    /** An "anonymous" provider promises nothing about keeping prompts, so it gets no mark. */
+    private fun privacyOf(route: JsonObject): ProviderPrivacy? =
+        when (route.primitive("privacyLevel")?.contentOrNull) {
+            "private", "tee" -> ProviderPrivacy.PRIVATE
+            else -> null
+        }
 
     private fun JsonObject.primitive(key: String): JsonPrimitive? = this[key] as? JsonPrimitive
 

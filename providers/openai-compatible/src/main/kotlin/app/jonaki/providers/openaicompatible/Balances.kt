@@ -153,6 +153,23 @@ class NanoGptBalance(
     }
 }
 
+/**
+ * AnonRouter's prepaid balance (GET /v1/balance, D-212). It needs the account's
+ * management key ("arm_"): the key that chats ("ar_") is refused with HTTP 403.
+ */
+class AnonRouterBalance(
+    private val managementKey: String,
+    private val httpClient: OkHttpClient,
+    private val baseUrl: String = "https://control.anonrouter.ai/v1",
+) : BalanceSource {
+    override suspend fun fetch(): Balance {
+        val answer = getJson(httpClient, managementKey, baseUrl, "/balance")
+        val root = answer.json ?: return Balance.Failed("AnonRouter answered ${answer.problem}")
+        val available = root.number("available_usd") ?: return Balance.Unavailable
+        return Balance.Money(available, "USD")
+    }
+}
+
 /** A JSON body, or what went wrong ("HTTP 401", "no connection: …"). */
 private class JsonAnswer(val json: JsonObject?, val problem: String?)
 
