@@ -4,7 +4,7 @@ import app.jonaki.core.agent.PromptBuilder
 
 /** The one plain line the thread list shows under a thread's title. */
 object PreviewText {
-    private val link = Regex("""\[([^\]]*)]\([^)]*\)""")
+    private val link = Regex("""!?\[([^\]]*)]\([^)]*\)""")
     private val emphasis = Regex("""(\*\*|__|\*|_|`)""")
     private val lineStart = Regex("""^(#{1,6}\s+|[-*+]\s+|\d+\.\s+|>\s*)""")
 

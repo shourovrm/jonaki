@@ -18,6 +18,11 @@ class PreviewTextTest {
     }
 
     @Test
+    fun aPictureShowsItsCaption() {
+        assertEquals("The heart", PreviewText.of("![The heart](artifacts/heart.png)\nText", isUserMessage = false))
+    }
+
+    @Test
     fun headingsListsAndCodeShowTheirText() {
         assertEquals("Summary", PreviewText.of("## Summary\n- one", isUserMessage = false))
         assertEquals("one", PreviewText.of("\n- one", isUserMessage = false))
