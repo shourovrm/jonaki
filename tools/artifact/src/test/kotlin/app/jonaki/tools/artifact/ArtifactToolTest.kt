@@ -83,6 +83,16 @@ class ArtifactToolTest {
     }
 
     @Test
+    fun aPictureIsPointedToTheAnswerInsteadOfAPage() {
+        writeArtifact("artifacts/grid.svg", "<svg/>")
+
+        val output = show("artifacts/grid.svg")
+
+        assertTrue(output.isError)
+        assertTrue(output.text, output.text.contains("![caption](artifacts/<name>.svg)"))
+    }
+
+    @Test
     fun webResourcesAreNamedSoTheModelCanFixThem() {
         writeArtifact(
             "artifacts/report.html",

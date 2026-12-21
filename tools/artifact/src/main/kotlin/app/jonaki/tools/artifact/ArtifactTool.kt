@@ -57,7 +57,8 @@ class ArtifactTool : Tool {
         if (!isInArtifacts || !relativePath.endsWith(".html")) {
             return@withContext ToolOutput.error(
                 "$relativePath is not an .html file in artifacts/",
-                "Write the page to artifacts/<name>.html first, then call artifact with that path.",
+                "Write a page to artifacts/<name>.html first, then call artifact with that path. " +
+                    "A picture needs no page: show it in the answer with ![caption](artifacts/<name>.svg), alone on its own line.",
             )
         }
         if (!file.isFile) {
