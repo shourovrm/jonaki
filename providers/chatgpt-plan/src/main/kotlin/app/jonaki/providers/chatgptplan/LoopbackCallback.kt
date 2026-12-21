@@ -67,7 +67,7 @@ class LoopbackCallback private constructor(private val serverSocket: ServerSocke
     companion object {
         private const val READ_TIMEOUT_MILLIS = 5_000
         private const val DONE_PAGE = "<!doctype html><meta name=viewport content=\"width=device-width\">" +
-            "<title>Jonaki</title><p style=\"font:18px sans-serif;margin:2em\">Signed in. Go back to Jonaki.</p>"
+            "<title>Jonaki</title><p style=\"font:18px sans-serif;margin:2em\">Almost done. Go back to Jonaki to finish signing in.</p>"
 
         /** Throws [java.io.IOException] when the port is taken, for example by another app's sign-in. */
         fun open(port: Int = ChatGptSignIn.CALLBACK_PORT): LoopbackCallback {

@@ -243,8 +243,8 @@ class JonakiApplication : Application() {
             .readTimeout(120, TimeUnit.SECONDS)
             .build()
         mcpServers = McpServerStore(this, secrets, File(filesDir, "mcp-tools"))
-        chatGptSignIn = ChatGptSignInFlow(this, secrets, SecretName.CHATGPT, ChatGptSignIn(httpClient), applicationScope)
-        codexSignIn = ChatGptSignInFlow(this, secrets, SecretName.CODEX, CodexSignIn(httpClient), applicationScope)
+        chatGptSignIn = ChatGptSignInFlow(this, secrets, SecretName.CHATGPT, ChatGptSignIn(httpClient), visibleActivity, applicationScope)
+        codexSignIn = ChatGptSignInFlow(this, secrets, SecretName.CODEX, CodexSignIn(httpClient), visibleActivity, applicationScope)
         claudeSignIn = ClaudeSignInFlow(this, secrets, httpClient, applicationScope)
         linkedFolder = LinkedFolder(this)
         // In files/, not the cache, because Android may clear the cache while chips wait (D-112).

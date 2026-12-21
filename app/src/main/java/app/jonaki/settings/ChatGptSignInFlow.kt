@@ -3,6 +3,7 @@ package app.jonaki.settings
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import app.jonaki.files.VisibleActivity
 import app.jonaki.providers.chatgptplan.ChatGptLogin
 import app.jonaki.providers.chatgptplan.ChatGptSignIn
 import app.jonaki.providers.chatgptplan.ChatGptSignInException
@@ -11,6 +12,7 @@ import app.jonaki.providers.chatgptplan.PlanSignIn
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +40,7 @@ class ChatGptSignInFlow(
     private val secrets: SecretStore,
     private val secret: SecretName,
     private val signIn: PlanSignIn,
+    private val visibleActivity: VisibleActivity,
     private val scope: CoroutineScope,
 ) {
     private val mutableStatus = MutableStateFlow<ChatGptSignInStatus>(ChatGptSignInStatus.Idle)
@@ -91,13 +94,17 @@ class ChatGptSignInFlow(
         mutableStatus.value = ChatGptSignInStatus.Idle
     }
 
-    private fun finish(login: ChatGptLogin, callbackUrl: String) {
+    private suspend fun finish(login: ChatGptLogin, callbackUrl: String) {
         val authorization = try {
             signIn.authorizationFrom(callbackUrl, login.state)
         } catch (wrongAddress: ChatGptSignInException) {
             // A wrong paste leaves the sign-in open, so the user can paste the right address.
             mutableStatus.value = ChatGptSignInStatus.Failed(wrongAddress.message.orEmpty())
             return
+        }
+        // Android gives an app no network while the browser is in front, so the tokens wait for the user's return.
+        while (!visibleActivity.isOnScreen()) {
+            delay(500)
         }
         if (!claim(login)) {
             return
