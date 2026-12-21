@@ -42,7 +42,8 @@ object ToolGroups {
 
     /**
      * Whether the model is offered [toolName]. A tool outside every group
-     * (none today) stays offered, so a new tool never silently disappears.
+     * stays offered, so a new tool never silently disappears. A connector's
+     * tool has no group: connecting and disconnecting is its switch.
      */
     fun isOffered(toolName: String, enabled: Set<ToolGroup>): Boolean {
         val groups = ToolGroup.entries.filter { group -> toolName in group.toolNames }

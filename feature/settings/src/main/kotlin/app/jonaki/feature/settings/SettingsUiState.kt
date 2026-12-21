@@ -32,6 +32,8 @@ data class SettingsUiState(
     val scheduledItems: List<ScheduledItemUi> = emptyList(),
     /** The latest scheduled runs, newest first, under the list (D-198). */
     val pastRuns: List<ScheduledRunUi> = emptyList(),
+    /** The user's accounts at other services (D-215). */
+    val connectors: List<ConnectorUi> = emptyList(),
     /** Remote MCP servers the mcp tool reaches (D-104). */
     val mcpServers: List<McpServerUi> = emptyList(),
     /** Whether the MCP server list is open under its row on Settings > Tools; kept while a page opened from it is in front (D-197). */

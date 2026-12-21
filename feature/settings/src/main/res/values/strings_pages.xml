@@ -3,6 +3,7 @@
     <!-- The first Settings page and its sub-pages (D-128). -->
     <string name="settings_root_models">Models</string>
     <string name="settings_root_web">Web search and YouTube</string>
+    <string name="settings_root_connectors">Connectors</string>
     <string name="settings_root_tools">Tools</string>
     <string name="settings_root_answers">Answer style and personas</string>
     <string name="settings_root_memory">Saved facts</string>

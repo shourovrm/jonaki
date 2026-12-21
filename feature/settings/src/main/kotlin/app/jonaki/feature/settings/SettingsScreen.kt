@@ -93,6 +93,7 @@ fun SettingsPageScreen(page: SettingsPage, state: SettingsUiState, actions: Sett
                 SettingsPage.LOCAL_MODELS -> Unit
                 SettingsPage.WEB -> WebPage(state, actions)
                 SettingsPage.TOOLS -> ToolsPage(state, actions)
+                SettingsPage.CONNECTORS -> ConnectorsPage(state.connectors, actions)
                 SettingsPage.SAFETY -> SafetyPage(state, actions)
                 SettingsPage.SUBAGENTS -> SubagentsPage(state, actions)
                 SettingsPage.ANSWERS -> AnswersAndPersonasSections(state, actions)

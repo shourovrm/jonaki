@@ -65,6 +65,7 @@ data class StepDetail(
                 "phone" -> StepDetail(query = null, target = phoneTarget(arguments, words))
                 "schedule" -> StepDetail(query = null, target = scheduleTarget(arguments, words))
                 "mcp" -> mcpDetail(arguments)
+                "github" -> gitHubDetail(arguments)
                 "delegate" -> StepDetail(query = null, target = delegateTarget(arguments))
                 "request_tool" -> StepDetail(query = null, target = arguments.text("name"))
                 "ask_parent" -> StepDetail(query = arguments.text("question"), target = null)
@@ -134,6 +135,16 @@ data class StepDetail(
             val tool = arguments.text("tool")
             val target = if (server == null) tool else "$server: ${tool.orEmpty()}"
             return StepDetail(query = null, target = target)
+        }
+
+        /** "owner/name #7" with the file or title; the approval card adds the whole text that will be posted. */
+        private fun gitHubDetail(arguments: JsonObject): StepDetail {
+            val number = arguments.text("number")?.let { number -> "#$number" }
+            val target = listOfNotNull(arguments.text("repo"), number, arguments.text("path"), arguments.text("title"))
+                .joinToString(" ")
+                .ifEmpty { null }
+            val posted = arguments.text("body")?.let { body -> listOfNotNull(target, body).joinToString("\n\n") }
+            return StepDetail(query = arguments.text("query"), target = target, fullTarget = posted)
         }
 
         /**

@@ -55,6 +55,7 @@ class StepDurationTest {
     @Test
     fun stepLabelKeepsAcronymsAndBrandNamesInTheirOwnCase() {
         assertEquals("MCP", stepLabel("mcp"))
+        assertEquals("GitHub", stepLabel("github"))
         assertEquals("YouTube summary", stepLabel("youtube_summarize"))
     }
 }

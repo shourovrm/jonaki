@@ -50,9 +50,10 @@ module.
   (`app/.../ToolRegistry.kt`); removing it is the reverse.
 - **The same rule applies to every swappable part:** one module per model
   provider (`providers/`), per search backend (`search/`), per code runtime
-  (`runtimes/`), per screen (`feature/`).
+  (`runtimes/`), per account at another service (`connectors/`), per screen
+  (`feature/`).
 - **Dependencies point one way:** `app` → `feature/*` → `core/*`, and
-  `tools/*`, `providers/*`, `search/*`, `runtimes/*` → `core/*`. Nothing in
+  `tools/*`, `providers/*`, `search/*`, `runtimes/*`, `connectors/*` → `core/*`. Nothing in
   `core/` depends on a tool, provider, backend, runtime or screen.
 - **Text in, text out.** A tool takes JSON arguments and returns plain text
   for the model. Large output is written to a file in the thread folder and
@@ -163,4 +164,4 @@ adjectives, and never present an estimate as a measurement.
 - `docs/planning-chat-2026-10-02.md`: the planning conversation that produced
   the design (read-only history).
 - `app/`, `core/`, `feature/`, `tools/`, `providers/`, `search/`,
-  `runtimes/`: Gradle modules, created as the plan reaches them.
+  `runtimes/`, `connectors/`: Gradle modules, created as the plan reaches them.

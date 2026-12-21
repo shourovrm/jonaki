@@ -44,6 +44,7 @@
     <string name="chat_approval_title_phone">Do this on the phone?</string>
     <string name="chat_approval_title_schedule">Change scheduled tasks?</string>
     <string name="chat_approval_title_mcp">Use this connected service?</string>
+    <string name="chat_approval_title_github">Post this on GitHub?</string>
     <string name="chat_approval_title_memory">Change memory?</string>
     <string name="chat_approval_title_generate_image">Make this picture?</string>
     <string name="chat_approval_title_generate_video">Make this video?</string>

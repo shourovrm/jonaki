@@ -1,5 +1,6 @@
 package app.jonaki
 
+import app.jonaki.connectors.github.GitHubTool
 import app.jonaki.core.runtimeapi.CodeRuntime
 import app.jonaki.core.searchapi.SearchBackend
 import app.jonaki.core.toolapi.ImageGenerator
@@ -71,6 +72,8 @@ data class ToolServices(
     val mcpServers: List<McpServer> = emptyList(),
     /** Where the mcp tool caches tool lists (D-102). */
     val mcpToolListFolder: File? = null,
+    /** The token of the GitHub connector; null, when the user connected none, leaves the github tool out (D-215). */
+    val gitHubToken: String? = null,
     /** One engine per language for run_code; empty leaves run_code out. */
     val codeRuntimes: List<CodeRuntime> = emptyList(),
     /** The off-screen WebView that lets web_fetch run a page's JavaScript (D-131); null reads pages without it. */
@@ -170,6 +173,9 @@ object ToolRegistry {
         }
         if (services.mcpServers.isNotEmpty() && services.mcpToolListFolder != null) {
             tools += McpTool(services.mcpServers, services.mcpToolListFolder)
+        }
+        if (services.gitHubToken != null) {
+            tools += GitHubTool(services.gitHubToken)
         }
         if (services.video != null) {
             tools += GenerateVideoTool(

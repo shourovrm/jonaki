@@ -488,6 +488,7 @@ enum class ApprovalChoice {
 /** Tool names that the word rule below would spell wrong: acronyms and a brand. */
 private val stepLabelExceptions = mapOf(
     "mcp" to "MCP",
+    "github" to "GitHub",
     "export_pdf" to "Export PDF",
     "youtube_summarize" to "YouTube summary",
 )
@@ -520,6 +521,7 @@ fun approvalTitleResource(toolName: String): Int? = when (toolName) {
     "phone" -> R.string.chat_approval_title_phone
     "schedule" -> R.string.chat_approval_title_schedule
     "mcp" -> R.string.chat_approval_title_mcp
+    "github" -> R.string.chat_approval_title_github
     "memory" -> R.string.chat_approval_title_memory
     "generate_image", "generate_vector_image" -> R.string.chat_approval_title_generate_image
     "generate_video" -> R.string.chat_approval_title_generate_video

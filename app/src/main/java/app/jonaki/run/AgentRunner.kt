@@ -101,6 +101,7 @@ import app.jonaki.settings.AnthropicTokens
 import app.jonaki.settings.ChatGptTokens
 import app.jonaki.settings.ChatService
 import app.jonaki.settings.ImageService
+import app.jonaki.settings.Connector
 import app.jonaki.settings.CustomSubagents
 import app.jonaki.settings.McpServerStore
 import app.jonaki.settings.LocalModelToolList
@@ -1038,6 +1039,7 @@ class AgentRunner(
         taskScheduler = taskSchedulerFor?.invoke(thread.id),
         mcpServers = mcpServers.forTools(),
         mcpToolListFolder = mcpServers.toolListFolder,
+        gitHubToken = secrets.read(Connector.GITHUB.secret),
         codeRuntimes = CodeRuntimes.forApp(context),
         pageRenderer = pageRenderer,
         pdfSupport = pdfSupport,
@@ -1150,6 +1152,7 @@ class AgentRunner(
             taskScheduler = taskSchedulerFor?.invoke(NO_THREAD),
             mcpServers = mcpServers.forTools(),
             mcpToolListFolder = mcpServers.toolListFolder,
+            gitHubToken = secrets.read(Connector.GITHUB.secret),
             codeRuntimes = CodeRuntimes.forApp(context),
         )
         return ApprovalRuleChoices.of(ToolRegistry.tools(services))

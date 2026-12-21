@@ -50,6 +50,7 @@ dependencies {
     implementation(project(":tools:schedule"))
     // Scheduled tasks (plan M9).
     implementation(libs.work.runtime)
+    implementation(project(":connectors:github"))
     implementation(project(":tools:mcp"))
     implementation(project(":tools:delegate"))
     implementation(project(":tools:generate-video"))

@@ -63,6 +63,15 @@ class StepDetailTest {
     }
 
     @Test
+    fun gitHubShowsWhatWillBePostedWhere() {
+        val comment = StepDetail.of("github", """{"action":"comment","repo":"me/notes","number":7,"body":"Thanks"}""", englishStepWords)
+        assertEquals("me/notes #7", comment.target)
+        assertEquals("me/notes #7\n\nThanks", comment.approvalText)
+        assertEquals("me/notes docs/a.md", StepDetail.of("github", """{"action":"read","repo":"me/notes","path":"docs/a.md"}""", englishStepWords).target)
+        assertEquals("okhttp cache", StepDetail.of("github", """{"action":"search_repos","query":"okhttp cache"}""", englishStepWords).query)
+    }
+
+    @Test
     fun runCodeShowsTheLanguageAndLineCount() {
         val python = StepDetail.of("run_code", """{"language":"python","code":"import math\nprint(math.pi)\n"}""", englishStepWords)
         val oneLine = StepDetail.of("run_code", """{"language":"js","code":"6 * 7"}""", englishStepWords)

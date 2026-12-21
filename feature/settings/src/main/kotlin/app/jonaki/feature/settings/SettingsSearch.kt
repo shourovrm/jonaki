@@ -133,6 +133,9 @@ object SettingsSearch {
         for (service in state.searchServices) {
             entries += SettingsSearchEntry(service.displayName, SettingsPage.WEB)
         }
+        for (connector in state.connectors) {
+            entries += SettingsSearchEntry(connector.name, SettingsPage.CONNECTORS)
+        }
         for (subagent in state.customSubagents) {
             entries += SettingsSearchEntry(subagent.name, SettingsPage.SUBAGENTS)
         }

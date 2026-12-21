@@ -108,6 +108,7 @@ import app.jonaki.feature.settings.ZoneChoice
 import app.jonaki.feature.settings.AccountLineUi
 import app.jonaki.feature.settings.AddImageModelsScreen
 import app.jonaki.feature.settings.AddModelsScreen
+import app.jonaki.feature.settings.ConnectorUi
 import app.jonaki.feature.settings.ImageGenerationUi
 import app.jonaki.feature.settings.ImageModelRowUi
 import app.jonaki.feature.settings.ImagePickerState
@@ -159,6 +160,7 @@ import app.jonaki.settings.ChatGptSignInStatus
 import app.jonaki.settings.ClaudeSignInStatus
 import app.jonaki.settings.ChatService
 import app.jonaki.settings.PinnedProviders
+import app.jonaki.settings.Connector
 import app.jonaki.settings.CustomSubagents
 import app.jonaki.settings.SearchService
 import app.jonaki.settings.SecretName
@@ -1631,6 +1633,9 @@ private fun SettingsRoute(
             maxRepeats = snapshot.reminderPolicy.maxRepeats,
             maxRepeatsLimit = ReminderPolicy.MAX_REPEATS_LIMIT,
         ),
+        connectors = Connector.entries.map { connector ->
+            ConnectorUi(connector.displayName, stringResource(connector.what), slotFor(connector.secret), connector.tokenPageUrl)
+        },
         mcpServers = mcpServers.map { server ->
             McpServerUi(server.id, server.name, server.url, server.headerName, application.mcpServers.hasHeaderValue(server.id))
         },

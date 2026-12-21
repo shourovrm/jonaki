@@ -33,6 +33,9 @@ enum class SecretName {
     ANONROUTER,
     ANONROUTER_MANAGEMENT,
 
+    /** The access token of the GitHub connector (D-215). */
+    GITHUB,
+
     /** Not a key: the JSON of a Sign in with ChatGPT credential, replaced on every token refresh (D-201). */
     CHATGPT,
 

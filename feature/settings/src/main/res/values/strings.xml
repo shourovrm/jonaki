@@ -32,6 +32,8 @@
     <string name="settings_memory_open">Saved facts</string>
     <string name="settings_section_skills">Skills</string>
     <string name="settings_skills_open">Skill library</string>
+    <string name="settings_connector_token">Access token</string>
+    <string name="settings_connector_make_token">Make a token on %1$s</string>
     <string name="settings_section_mcp">MCP servers</string>
     <string name="settings_mcp_add">Add server</string>
     <string name="settings_mcp_edit">Edit server</string>

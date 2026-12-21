@@ -55,6 +55,7 @@
     <string name="error_no_api_key">No %1$s API key. Add one in Settings.</string>
     <string name="error_free_plan_model">%1$s\'s free plan does not include %2$s.</string>
     <string name="youtube_fallback_note">Used %1$s; %2$s was busy.</string>
+    <string name="connector_github_what">Read your repositories, issues and pull requests. Creating an issue or commenting asks you first.</string>
     <string name="service_ollama_local">Ollama on this network</string>
     <string name="chatgpt_signed_in_short">Signed in</string>
     <!-- Approval card and step track lines: what a phone, schedule or share_file call does. -->

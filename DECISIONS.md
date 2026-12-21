@@ -3379,6 +3379,19 @@ an aspect ratio written in the prompt, and edits a picture it is given.
 Outcome: unit tests, and the card seen on the A059; the sign-in and a picture
 on the phone wait for the user.
 
+## D-215 · 2026-12-21 · Connectors: the user's accounts at other services, GitHub first — proposed
+User ask: "add a new module called connectors; and add github as a
+connector". Each connector is one module under connectors/ with one tool,
+offered while its token is saved; Settings > Connectors lists them. GitHub's
+tool lists and searches repositories, reads files, issues and pull requests,
+creates an issue and comments. Reading runs at once and counts as outside
+content; posting is "very risky", so "Allow all" never covers it.
+Sign-in: a fine-grained token the user makes on GitHub, whose page opens with
+name and permissions filled in. Rejected for now: GitHub's device sign-in
+(needs an app registered in the user's name) and its hosted MCP server, which
+stays in the list of known servers (its tool list costs calls and prompt
+tokens, and every call asks). Left out: writing files to a repository.
+
 ## D-216 · 2026-12-21 · Pictures through AnonRouter; no video — proposed
 User ask: AnonRouter for images and video. AnonRouter becomes an image
 service with the chat key. The picker shows the image models its public

@@ -27,6 +27,7 @@ enum class SettingsPage(val key: String, @StringRes val title: Int, val group: S
     LOCAL_MODELS("local-models", R.string.settings_root_local_models, SettingsGroup.MODELS),
     WEB("web", R.string.settings_root_web, SettingsGroup.CAPABILITIES),
     TOOLS("tools", R.string.settings_root_tools, SettingsGroup.CAPABILITIES),
+    CONNECTORS("connectors", R.string.settings_root_connectors, SettingsGroup.CAPABILITIES),
     /** Limits, the built-in types' models and the user's own types (D-138). */
     SUBAGENTS("subagents", R.string.settings_root_subagents, SettingsGroup.CAPABILITIES),
     REMINDERS("reminders", R.string.settings_root_reminders, SettingsGroup.CAPABILITIES),
@@ -45,7 +46,7 @@ enum class SettingsPage(val key: String, @StringRes val title: Int, val group: S
         /** The home page's groups in order; the order inside a group is the order of its rows. */
         val GROUPS: List<Pair<SettingsGroup, List<SettingsPage>>> = listOf(
             SettingsGroup.MODELS to listOf(MODELS, LOCAL_MODELS),
-            SettingsGroup.CAPABILITIES to listOf(WEB, TOOLS, SUBAGENTS, REMINDERS, FILES),
+            SettingsGroup.CAPABILITIES to listOf(WEB, TOOLS, CONNECTORS, SUBAGENTS, REMINDERS, FILES),
             SettingsGroup.MEMORY to listOf(MEMORY, SKILLS),
             SettingsGroup.SAFETY to listOf(SAFETY, PERMISSIONS),
             SettingsGroup.LOOK to listOf(THEME, ANSWERS),

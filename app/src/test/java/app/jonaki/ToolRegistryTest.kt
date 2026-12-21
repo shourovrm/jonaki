@@ -265,6 +265,12 @@ class ToolRegistryTest {
     }
 
     @Test
+    fun gitHubNeedsItsToken() {
+        assertEquals(false, "github" in namesFor(everything))
+        assertEquals(true, "github" in namesFor(everything.copy(gitHubToken = "token")))
+    }
+
+    @Test
     fun mcpNeedsAtLeastOneServer() {
         val folder = File("unused")
         val server = McpServer(id = "a", name = "deepwiki", url = "https://mcp.deepwiki.com/mcp")
