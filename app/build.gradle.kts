@@ -9,8 +9,8 @@ android {
     ndkVersion = "28.2.13676358"
     defaultConfig {
         applicationId = "app.jonaki"
-        versionCode = 26
-        versionName = "0.9.3"
+        versionCode = 27
+        versionName = "0.9.4"
     }
     packaging {
         resources {
