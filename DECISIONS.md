@@ -3458,3 +3458,6 @@ Add models showed 18 models, 7 new among them (Sonnet 5.6, Opus 5.6, Fable
 5.1, Fable 5, Opus 4.6 and two dated 4.5 ids). ChatGPT showed only its 9
 built-in rows, so either the plan lists nothing new or the request failed;
 not yet told apart.
+The new rows came after the 11 built-in ones, so Opus 5.6 looked missing.
+Claude's rows now follow its own list, newest first, and a dated copy of an
+alias is left out; seen on the A059: Sonnet 5.6 and Opus 5.6 on top, 16 rows.

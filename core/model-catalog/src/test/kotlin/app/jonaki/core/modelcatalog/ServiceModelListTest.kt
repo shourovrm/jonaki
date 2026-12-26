@@ -93,6 +93,24 @@ class ServiceModelListTest {
     }
 
     @Test
+    fun claudesListIsShownNewestFirstWithoutDatedCopies() = runBlocking {
+        server.enqueue(
+            MockResponse().setBody(
+                """{"data":[{"id":"claude-opus-9"},{"id":"claude-opus-5-5"},{"id":"claude-opus-4-5"},{"id":"claude-opus-4-5-20251101"}]}""",
+            ),
+        )
+        val catalog = catalog()
+
+        catalog.refreshServiceModels("claude", server.url("/v1/models").toString(), "token")
+
+        val ids = catalog.models("claude").map { model -> model.modelId }
+        assertEquals(listOf("claude-opus-9", "claude-opus-5-5", "claude-opus-4-5"), ids.take(3))
+        assertFalse("claude-opus-4-5-20251101" in ids)
+        assertTrue("claude-haiku-4-5" in ids)
+        assertEquals(128_000, catalog.find("claude", "claude-opus-5-5")!!.maxOutputTokens)
+    }
+
+    @Test
     fun parserReturnsNothingForABodyThatIsNotAList() {
         assertEquals(emptyList<ModelInfo>(), ServiceModelList.parse("openai", """{"error":"no"}"""))
         assertEquals(emptyList<ModelInfo>(), ServiceModelList.parse("openai", "not json"))

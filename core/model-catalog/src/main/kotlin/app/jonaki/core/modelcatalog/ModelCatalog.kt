@@ -82,8 +82,34 @@ class ModelCatalog(
             return openRouterModels
         }
         val builtIn = BuiltInModels.all.filter { model -> model.serviceKey == serviceKey }
+        val listed = listedModelsOf(serviceKey)
+        if (serviceKey in NEWEST_FIRST_SERVICE_KEYS && listed.isNotEmpty()) {
+            return inListedOrder(builtIn, listed)
+        }
         val builtInIds = builtIn.map { model -> model.modelId }.toSet()
-        return builtIn + listedModelsOf(serviceKey).filter { model -> model.modelId !in builtInIds }
+        return builtIn + listed.filter { model -> model.modelId !in builtInIds }
+    }
+
+    /**
+     * The service's own order, so its newest models come first (D-221). A listed
+     * id keeps its built-in row, which knows the output limit; a dated copy of an
+     * alias (claude-opus-4-5-20251101) is left out; built-in rows the service no
+     * longer lists go last.
+     */
+    private fun inListedOrder(builtIn: List<ModelInfo>, listed: List<ModelInfo>): List<ModelInfo> {
+        val builtInById = builtIn.associateBy { model -> model.modelId }
+        val listedIds = listed.map { model -> model.modelId }.toSet()
+        val knownIds = listedIds + builtInById.keys
+        val ordered = mutableListOf<ModelInfo>()
+        for (model in listed) {
+            val alias = model.modelId.replace(DATE_SUFFIX, "")
+            val isDatedCopy = alias != model.modelId && alias in knownIds
+            if (!isDatedCopy) {
+                ordered += builtInById[model.modelId] ?: model
+            }
+        }
+        ordered += builtIn.filter { model -> model.modelId !in listedIds }
+        return ordered
     }
 
     fun find(serviceKey: String, modelId: String): ModelInfo? =
@@ -133,5 +159,10 @@ class ModelCatalog(
 
     private companion object {
         const val REFRESH_AFTER_MILLIS = 24 * 60 * 60 * 1000L
+
+        /** Anthropic documents its model list as newest first; other services give no useful order. */
+        val NEWEST_FIRST_SERVICE_KEYS = setOf("claude")
+
+        val DATE_SUFFIX = Regex("-\\d{8}$")
     }
 }
