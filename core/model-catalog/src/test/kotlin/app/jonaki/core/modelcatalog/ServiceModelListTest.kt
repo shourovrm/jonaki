@@ -72,6 +72,27 @@ class ServiceModelListTest {
     }
 
     @Test
+    fun anthropicsListGivesTheDisplayName() {
+        val claudeList = """{"data":[{"type":"model","id":"claude-brand-new","display_name":"Claude Brand New","created_at":"2026-12-20T00:00:00Z"}],
+            "has_more":false}"""
+
+        assertEquals("Claude Brand New", ServiceModelList.parse("claude", claudeList).single().displayName)
+    }
+
+    @Test
+    fun extraHeadersAreSentWithTheToken() = runBlocking {
+        server.enqueue(MockResponse().setBody("""{"data":[{"id":"claude-brand-new"}]}"""))
+        val catalog = catalog()
+
+        catalog.refreshServiceModels("claude", server.url("/v1/models").toString(), "token", mapOf("anthropic-version" to "2023-06-01"))
+
+        val request = server.takeRequest()
+        assertEquals("Bearer token", request.getHeader("Authorization"))
+        assertEquals("2023-06-01", request.getHeader("anthropic-version"))
+        assertTrue(catalog.models("claude").any { model -> model.modelId == "claude-brand-new" })
+    }
+
+    @Test
     fun parserReturnsNothingForABodyThatIsNotAList() {
         assertEquals(emptyList<ModelInfo>(), ServiceModelList.parse("openai", """{"error":"no"}"""))
         assertEquals(emptyList<ModelInfo>(), ServiceModelList.parse("openai", "not json"))

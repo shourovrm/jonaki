@@ -160,6 +160,14 @@ import app.jonaki.settings.ChatModels
 import app.jonaki.settings.ChatGptSignInStatus
 import app.jonaki.settings.ClaudeSignInStatus
 import app.jonaki.settings.ChatService
+import app.jonaki.settings.AnthropicTokens
+import app.jonaki.settings.ChatGptTokens
+import app.jonaki.providers.anthropic.AnthropicProvider
+import app.jonaki.providers.anthropic.AnthropicSignIn
+import app.jonaki.providers.anthropic.AnthropicSignInException
+import app.jonaki.providers.chatgptplan.ChatGptPlanProvider
+import app.jonaki.providers.chatgptplan.ChatGptSignIn
+import app.jonaki.providers.chatgptplan.ChatGptSignInException
 import app.jonaki.settings.PinnedProviders
 import app.jonaki.settings.Connector
 import app.jonaki.settings.CustomSubagents
@@ -2305,6 +2313,10 @@ private fun imageServiceHint(service: ImageService): String = when (service) {
  * key is asked only once one is saved; a public list and Ollama Cloud's answer anyone.
  */
 private suspend fun refreshServiceModels(application: JonakiApplication, service: ChatService) {
+    if (service == ChatService.CHATGPT || service == ChatService.CLAUDE) {
+        refreshPlanModels(application, service)
+        return
+    }
     val preset = ChatProviders.presetOrNull(service) ?: return
     if (!preset.listsModels) {
         return
@@ -2320,6 +2332,37 @@ private suspend fun refreshServiceModels(application: JonakiApplication, service
         return
     }
     application.catalog.refreshServiceModels(service.key, preset.baseUrl.trimEnd('/') + "/models", apiKey)
+}
+
+/**
+ * Asks a signed-in plan which models it serves today, so models released after
+ * [app.jonaki.core.modelcatalog.BuiltInModels] was written still appear (D-221).
+ */
+private suspend fun refreshPlanModels(application: JonakiApplication, service: ChatService) {
+    val httpClient = application.httpClient
+    val secrets = application.secrets
+    // Not signed in, or offline: the screen keeps the list it already has, as for every other service.
+    val accessToken = withContext(Dispatchers.IO) {
+        try {
+            if (service == ChatService.CLAUDE) {
+                AnthropicTokens(secrets, AnthropicSignIn(httpClient)).accessToken()
+            } else {
+                ChatGptTokens(secrets, SecretName.CHATGPT, ChatGptSignIn(httpClient)).accessToken()
+            }
+        } catch (signInError: AnthropicSignInException) {
+            null
+        } catch (signInError: ChatGptSignInException) {
+            null
+        } catch (networkError: IOException) {
+            null
+        }
+    } ?: return
+    if (service == ChatService.CLAUDE) {
+        val listUrl = AnthropicProvider.BASE_URL + "/v1/models?limit=1000"
+        application.catalog.refreshServiceModels(service.key, listUrl, accessToken, AnthropicProvider.MODEL_LIST_HEADERS)
+        return
+    }
+    application.catalog.refreshServiceModels(service.key, ChatGptPlanProvider.BASE_URL + "/models", accessToken)
 }
 
 /** "Ollama on this network" is a phrase rather than a brand, so it follows the app's language. */

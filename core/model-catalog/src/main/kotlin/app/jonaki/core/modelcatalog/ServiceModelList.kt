@@ -12,7 +12,8 @@ import kotlinx.serialization.json.intOrNull
 /**
  * Reads a service's own model list in the OpenAI format (GET /models:
  * `{"data": [{"id": "gpt-6-luna"}, …]}`), which OpenAI, MiniMax, Qwen and
- * Ollama answer (D-105). Most lists carry ids only; NanoGPT's also tells each
+ * Ollama answer (D-105). Anthropic's has the same shape with a
+ * `display_name` (D-221). Most lists carry ids only; NanoGPT's also tells each
  * model's context window, abilities and price (D-208), and what a list leaves
  * out stays unknown.
  */
@@ -44,7 +45,7 @@ object ServiceModelList {
         return ModelInfo(
             serviceKey = serviceKey,
             modelId = id,
-            displayName = row.primitive("name")?.contentOrNull ?: id,
+            displayName = row.primitive("name")?.contentOrNull ?: row.primitive("display_name")?.contentOrNull ?: id,
             contextWindowTokens = row.primitive("context_length")?.intOrNull,
             inputUsdPerMillion = prices?.primitive("prompt")?.doubleOrNull,
             outputUsdPerMillion = prices?.primitive("completion")?.doubleOrNull,

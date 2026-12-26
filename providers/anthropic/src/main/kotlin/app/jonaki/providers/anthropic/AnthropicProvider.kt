@@ -102,6 +102,9 @@ class AnthropicProvider(
         const val DEFAULT_MODEL = "claude-sonnet-5"
 
         private const val ANTHROPIC_VERSION = "2023-06-01"
+
+        /** What GET /v1/models needs besides the sign-in token (D-221). */
+        val MODEL_LIST_HEADERS = mapOf("anthropic-version" to ANTHROPIC_VERSION, "anthropic-beta" to "oauth-2025-04-20")
         private const val OAUTH_BETA_FEATURES = "claude-code-20250219,oauth-2025-04-20"
         private const val CLAUDE_CODE_VERSION = "2.1.322"
 

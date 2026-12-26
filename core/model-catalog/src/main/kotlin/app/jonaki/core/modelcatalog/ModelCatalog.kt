@@ -47,13 +47,22 @@ class ModelCatalog(
 
     /**
      * Downloads [serviceKey]'s model list from [listUrl], sending
-     * [apiKey] as a bearer token when there is one. Listing is free on every
-     * service that offers it. A failure keeps the last list.
+     * [apiKey] as a bearer token when there is one, and [headers] when the
+     * service needs more (Claude does). Listing is free on every service that
+     * offers it. A failure keeps the last list.
      */
-    suspend fun refreshServiceModels(serviceKey: String, listUrl: String, apiKey: String?) {
+    suspend fun refreshServiceModels(
+        serviceKey: String,
+        listUrl: String,
+        apiKey: String?,
+        headers: Map<String, String> = emptyMap(),
+    ) {
         val requestBuilder = Request.Builder().url(listUrl)
         if (apiKey != null) {
             requestBuilder.header("Authorization", "Bearer $apiKey")
+        }
+        for ((name, value) in headers) {
+            requestBuilder.header(name, value)
         }
         val body = download(requestBuilder.build()) ?: return
         val models = parseList(serviceKey, body)

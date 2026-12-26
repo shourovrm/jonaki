@@ -3444,3 +3444,14 @@ repeating alarms, timers, and removing an alarm.
 Outcome 2026-12-22: the clock app showed the alarm with its time and label.
 The model sent in_minutes 0 along with the time, which was read as now; at
 now wins, for reminders too.
+
+## D-221 · 2026-12-26 · The ChatGPT and Claude plans list their own models — proposed
+User report: services with a key showed new models in Add models, but the two
+sign-in plans showed only the list typed into BuiltInModels on 2026-12-18,
+because they have no preset and the D-105 refresh skipped them. Add models
+now asks each signed-in plan, as it asks the other services, each time the
+screen opens: ChatGPT at api.openai.com/v1/models, Claude at
+api.anthropic.com/v1/models?limit=1000 with the oauth beta header. Built-in
+rows keep their output limits; new ids join after them. Not signed in or
+offline keeps the last list. Unknown until seen on the phone: whether
+Claude's /v1/models accepts a plan token.
