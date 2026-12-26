@@ -3453,5 +3453,8 @@ now asks each signed-in plan, as it asks the other services, each time the
 screen opens: ChatGPT at api.openai.com/v1/models, Claude at
 api.anthropic.com/v1/models?limit=1000 with the oauth beta header. Built-in
 rows keep their output limits; new ids join after them. Not signed in or
-offline keeps the last list. Unknown until seen on the phone: whether
-Claude's /v1/models accepts a plan token.
+offline keeps the last list. Outcome 2026-12-26 (A059, 0.9.4): Claude's list answered the plan token;
+Add models showed 18 models, 7 new among them (Sonnet 5.6, Opus 5.6, Fable
+5.1, Fable 5, Opus 4.6 and two dated 4.5 ids). ChatGPT showed only its 9
+built-in rows, so either the plan lists nothing new or the request failed;
+not yet told apart.
